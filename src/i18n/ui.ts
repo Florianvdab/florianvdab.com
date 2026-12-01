@@ -16,12 +16,11 @@ const en = {
   meta: {
     title: 'Florian Vandenabeele: full-stack developer',
     description:
-      'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) in West Flanders, Belgium. Also builds fast, affordable static websites.',
+      'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) in West Flanders, Belgium, working with AI coding agents. Also builds fast, affordable static websites.',
     jobTitle: 'Full-stack developer',
   },
   location: 'West Flanders, Belgium',
-  tagline:
-    'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) building reliable software for government, payments and ERP.',
+  tagline: 'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) with an AI-first workflow.',
   skipLink: 'Skip to content',
   nav: {
     label: 'Main',
@@ -151,12 +150,11 @@ const nl = {
   meta: {
     title: 'Florian Vandenabeele: full-stack developer',
     description:
-      'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) uit West-Vlaanderen. Bouwt ook snelle, betaalbare statische websites.',
+      'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) uit West-Vlaanderen die werkt met AI-coding agents. Bouwt ook snelle, betaalbare statische websites.',
     jobTitle: 'Full-stack developer',
   },
   location: 'West-Vlaanderen, België',
-  tagline:
-    'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) die betrouwbare software bouwt voor overheid, betalingen en ERP.',
+  tagline: 'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) met een AI-first workflow.',
   skipLink: 'Naar de inhoud',
   nav: {
     label: 'Hoofdmenu',
