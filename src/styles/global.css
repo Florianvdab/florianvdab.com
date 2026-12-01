@@ -61,7 +61,7 @@
   --content-width: 72ch;
   --wide-width: 68rem;
   --gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem);
-  --header-height: 0px; /* header only sticks from 48rem up */
+  --header-height: 4rem; /* sticky header; also where the phone menu opens */
 }
 
 @media (min-width: 48rem) {

@@ -25,8 +25,10 @@ const en = {
   skipLink: 'Skip to content',
   nav: {
     label: 'Main',
+    menu: 'Menu',
     about: 'About',
     experience: 'Experience',
+    ai: 'AI',
     projects: 'Projects',
     freelance: 'Freelance',
     contact: 'Contact',
@@ -67,6 +69,33 @@ const en = {
     workMode: { 'On-site': 'On-site', Hybrid: 'Hybrid', Remote: 'Remote' },
   },
   skills: { title: 'Skills' },
+  ai: {
+    title: 'AI-assisted development',
+    intro:
+      "My AI work focuses on the development environment: running coding agents safely, making them productive with workflows and choosing the right model for each task. Claude Code is my tool of choice; I've also set up a workspace with oh-my-pi.",
+    points: {
+      sandbox: {
+        title: 'Coding agents in Docker',
+        text: 'Agents run in containers that only see the project they work on. That limits what they can expose or break, and gives every task a clean, reproducible environment.',
+      },
+      workflows: {
+        title: 'Productive workflows',
+        text: 'Project instructions, reusable skills and automated checks, so agents follow the conventions and take over repetitive work.',
+      },
+      docs: {
+        title: 'Documentation with AI agents',
+        text: 'At BOSA I built an in-depth Obsidian knowledge base of the whole software ecosystem. Multiple agents combed through it under my guidance; I set the structure and refined the result.',
+      },
+      models: {
+        title: 'The right model for the job',
+        text: 'With OpenRouter I compare models on quality, speed and cost, and pick per task instead of using one model for everything.',
+      },
+      local: {
+        title: 'Self-hosted AI',
+        text: 'Local models with Ollama, or a complete self-hosted AI workspace with Odysseus.',
+      },
+    },
+  },
   projects: {
     title: 'Projects',
     sourceCode: 'Source code',
@@ -131,8 +160,10 @@ const nl = {
   skipLink: 'Naar de inhoud',
   nav: {
     label: 'Hoofdmenu',
+    menu: 'Menu',
     about: 'Over mij',
     experience: 'Ervaring',
+    ai: 'AI',
     projects: 'Projecten',
     freelance: 'Freelance',
     contact: 'Contact',
@@ -173,6 +204,33 @@ const nl = {
     workMode: { 'On-site': 'Op locatie', Hybrid: 'Hybride', Remote: 'Op afstand' },
   },
   skills: { title: 'Vaardigheden' },
+  ai: {
+    title: 'Ontwikkelen met AI',
+    intro:
+      'Mijn AI-ervaring zit vooral in de ontwikkelomgeving: coding agents veilig laten draaien, ze productief maken met workflows en per taak het juiste model kiezen. Claude Code is mijn favoriete tool; daarnaast heb ik een werkomgeving met oh-my-pi opgezet.',
+    points: {
+      sandbox: {
+        title: 'Coding agents in Docker',
+        text: 'Agents draaien in containers die alleen het project zien waaraan ze werken. Zo beperk je wat ze kunnen lekken of stukmaken, en krijgt elke taak een propere, reproduceerbare omgeving.',
+      },
+      workflows: {
+        title: 'Productieve workflows',
+        text: 'Projectinstructies, herbruikbare skills en automatische checks, zodat agents de afspraken volgen en repetitief werk overnemen.',
+      },
+      docs: {
+        title: 'Documentatie met AI-agents',
+        text: 'Bij BOSA bouwde ik een diepgaande Obsidian-kennisbank van het volledige software-ecosysteem. Meerdere agents spitten het onder mijn begeleiding door; ik bepaalde de structuur en werkte het resultaat af.',
+      },
+      models: {
+        title: 'Het juiste model voor de taak',
+        text: 'Met OpenRouter vergelijk ik modellen op kwaliteit, snelheid en kost, en kies ik per taak in plaats van één model voor alles te gebruiken.',
+      },
+      local: {
+        title: 'Self-hosted AI',
+        text: 'Lokale modellen met Ollama, of een volledige self-hosted AI-werkomgeving met Odysseus.',
+      },
+    },
+  },
   projects: {
     title: 'Projecten',
     sourceCode: 'Broncode',
@@ -235,6 +293,17 @@ export const skillGroups: { name: Localized; skills: (string | Localized)[] }[] 
       'Docker',
       'GitHub Actions',
       { en: 'Linux/home server', nl: 'Linux/homelab' },
+    ],
+  },
+  {
+    name: { en: 'AI', nl: 'AI' },
+    skills: [
+      'Claude Code',
+      'oh-my-pi',
+      'OpenRouter',
+      'Ollama',
+      'Odysseus',
+      { en: 'Multi-agent workflows', nl: 'Multi-agentworkflows' },
     ],
   },
   { name: { en: 'Other', nl: 'Overig' }, skills: ['.NET/C#', 'OCPI'] },

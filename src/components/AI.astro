@@ -1,0 +1,69 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import Section from './Section.astro';
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = useTranslations(Astro.props.locale);
+const { points } = t.ai;
+const items: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'box', ...points.sandbox },
+  { icon: 'workflow', ...points.workflows },
+  { icon: 'book-open', ...points.docs },
+  { icon: 'split', ...points.models },
+  { icon: 'server', ...points.local },
+];
+---
+
+<Section id="ai" title={t.ai.title} wide>
+  <p class="intro">{t.ai.intro}</p>
+  <ul class="points">
+    {items.map((point) => (
+      <li>
+        <Icon name={point.icon} size={28} />
+        <div>
+          <h3>{point.title}</h3>
+          <p>{point.text}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .intro {
+    max-width: 65ch;
+    font-size: var(--step-1);
+  }
+
+  .points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l) var(--space-xl);
+    margin-top: var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li {
+    display: flex;
+    gap: var(--space-m);
+    align-items: flex-start;
+  }
+
+  .points :global(.icon) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  h3 {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--step-0);
+    font-family: var(--font-body);
+    font-weight: 700;
+  }
+</style>

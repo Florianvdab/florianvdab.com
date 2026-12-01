@@ -1,4 +1,4 @@
-// Dark/light toggle: the only JavaScript on the site.
+// Dark/light toggle (+ closing the phone menu after a tap): the only JavaScript on the site.
 // Loaded as a classic blocking script in <head>, so a saved choice applies before first paint
 // (no flash of the wrong theme). Without JS the site simply follows the OS setting.
 // The choice lives in localStorage only after a click; it is never sent anywhere.
@@ -50,5 +50,13 @@
 
     systemDark.addEventListener('change', sync);
     sync();
+
+    // The phone menu is a native popover; close it when a link inside it is followed.
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest && event.target.closest('[popover] a');
+      if (!link) return;
+      var menu = link.closest('[popover]');
+      if (menu.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
+    });
   });
 })();

@@ -16,12 +16,14 @@
   "highlights": {
     "en": [
       "Java/Spring and Nuxt/Vue development on government applications",
-      "Refactoring a monolith and migrating functionality to microservices"
+      "Refactoring a monolith and migrating functionality to microservices",
+      "Built an in-depth Obsidian knowledge base of the whole software ecosystem, using multi-agent AI workflows that I guided and refined"
     ],
     "nl": [
       "Java/Spring- en Nuxt/Vue-ontwikkeling voor overheidsapplicaties",
-      "Een monoliet refactoren en functionaliteit migreren naar microservices"
+      "Een monoliet refactoren en functionaliteit migreren naar microservices",
+      "Een diepgaande Obsidian-kennisbank van het volledige software-ecosysteem opgebouwd met multi-agent AI-workflows die ik aanstuurde en verfijnde"
     ]
   },
-  "skills": ["Java", "Spring", "Nuxt", "Vue", "Microservices"]
+  "skills": ["Java", "Spring", "Nuxt", "Vue", "Microservices", "Obsidian", "AI agents"]
 }

@@ -35,7 +35,7 @@ docker compose -f compose.dev.yaml --profile dev up -d dev     hot-reload dev se
 - Never invent copy (project descriptions, highlights, bios). Use what Florian supplied or ask.
 - **Never publish how the home server is secured** (firewall, tunnel setup, SSH, backups, fail2ban,
   which services are public, the password manager). What it runs is fine; how it's protected is not.
-- **No client JS unless justified.** The only script is `public/theme.js` (dark-mode toggle, classic
+- **No client JS unless justified.** The only script is `public/theme.js` (dark-mode toggle + closing the phone menu, a native `popover`, after a link tap; classic
   blocking `<script is:inline src>` in `<head>`; CI fails on any other `.js` or inline/bundled script). No inline `<script>`/`<style>`/`style=""`:
   the CSP is `script-src 'self'; style-src 'self'` (hence `build.inlineStylesheets: 'never'`).
 - Durations are computed at build time from `start`/`end`, never hard-coded.

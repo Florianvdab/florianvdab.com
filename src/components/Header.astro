@@ -15,6 +15,7 @@ const other = locales.find((l) => l !== locale)!;
 const links = [
   { href: '#about', label: t.nav.about },
   { href: '#experience', label: t.nav.experience },
+  { href: '#ai', label: t.nav.ai },
   { href: '#projects', label: t.nav.projects },
   { href: '#freelance', label: t.nav.freelance },
   { href: '#contact', label: t.nav.contact },
@@ -26,7 +27,7 @@ const links = [
     <a class="wordmark" href="#top">
       {site.name}
     </a>
-    <nav aria-label={t.nav.label}>
+    <nav id="site-nav" aria-label={t.nav.label} popover>
       <ul>
         {links.map((link) => (
           <li>
@@ -58,14 +59,22 @@ const links = [
       >
         {t.switchTo.label}
       </a>
+      <button type="button" class="menu-toggle" popovertarget="site-nav" title={t.nav.menu}>
+        <Icon name="menu" />
+        <span class="visually-hidden">{t.nav.menu}</span>
+      </button>
     </div>
   </div>
 </header>
 
 <style>
-  /* Mobile: static header, links wrap under the name. No JS, no menu that stays open after a tap. */
+  /* Sticky on every screen size: one compact row on phones (name, toggles, menu button). */
   .site-header {
-    background: var(--color-bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    backdrop-filter: blur(6px);
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -86,10 +95,29 @@ const links = [
     text-decoration: none;
   }
 
-  /* Mobile: name + language switch on the first row, nav links wrap below. */
-  nav {
-    order: 3;
-    flex-basis: 100%;
+  /* Mobile: the nav is a popover (no JS needed to open it; public/theme.js closes it after a tap
+     on a link). Browsers without popover support ignore the attribute and show the links inline. */
+  nav[popover] {
+    position: fixed;
+    inset: var(--header-height) var(--space-s) auto auto;
+    width: min(16rem, calc(100vw - 2 * var(--space-s)));
+    margin: 0;
+    padding: var(--space-s) var(--space-m);
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-s);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  }
+
+  nav[popover] ul {
+    flex-direction: column;
+  }
+
+  nav[popover] a {
+    display: block;
+    padding-block: var(--space-xs);
+    font-size: var(--step-0);
   }
 
   ul {
@@ -136,6 +164,25 @@ const links = [
     cursor: pointer;
   }
 
+  .menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    background: none;
+    color: var(--color-text);
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+  }
+
+  .menu-toggle:hover,
+  .menu-toggle:focus-visible {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
   .theme-toggle[hidden] {
     display: none;
   }
@@ -170,18 +217,29 @@ const links = [
       column-gap: var(--space-l);
     }
 
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: color-mix(in srgb, var(--color-bg) 92%, transparent);
-      backdrop-filter: blur(6px);
+    /* Desktop: the popover is always shown inline as a normal nav bar. */
+    nav[popover] {
+      display: block;
+      position: static;
+      width: auto;
+      margin-left: auto;
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
     }
 
-    nav {
-      order: 0;
-      flex-basis: auto;
-      margin-left: auto;
+    nav[popover] ul {
+      flex-direction: row;
+    }
+
+    nav[popover] a {
+      display: inline-block;
+      padding-block: var(--space-2xs);
+    }
+
+    .menu-toggle {
+      display: none;
     }
 
     .tools {
