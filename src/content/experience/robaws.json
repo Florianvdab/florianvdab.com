@@ -1,5 +1,5 @@
 {
-  "role": "Medior Full Stack Developer",
+  "role": "Medior Full-stack Developer",
   "company": "Robaws",
   "start": "2021-08",
   "end": "2023-08",
@@ -7,20 +7,24 @@
   "workMode": "Hybrid",
   "type": "Full-time",
   "summary": {
-    "en": "Worked across the entire stack of a leading Belgian cloud-based ERP: backend, web front-end and mobile.",
-    "nl": "Gewerkt over de volledige stack van een toonaangevende Belgische ERP: backend, webfrontend en mobiel."
+    "en": "A construction-sector ERP platform, where I worked across the backend, web front-end and two mobile apps.",
+    "nl": "Een ERP-platform voor de bouwsector, waar ik werkte aan de backend, de webfrontend en twee mobiele apps."
   },
   "highlights": {
     "en": [
-      "Developed and maintained the core application's back-end and front-end",
-      "Led development of two mobile apps that improved on-site worker productivity",
-      "Integrated third-party services into the platform"
+      "Took ownership of two mobile apps, Robaws App and Wappy, built in Flutter",
+      "Built and maintained Java API microservices",
+      "Developed features across the GWT web front-end and PostgreSQL backend",
+      "Handled customer support and set up integrations with customer systems",
+      "Turned customer feedback into new features and improvements"
     ],
     "nl": [
-      "De backend en frontend van de kernapplicatie ontwikkeld en onderhouden",
-      "De ontwikkeling geleid van twee mobiele apps die de productiviteit van werknemers op de werf verbeterden",
-      "Diensten van derden in het platform geïntegreerd"
+      "Verantwoordelijk voor twee mobiele apps, Robaws App en Wappy, gebouwd in Flutter",
+      "Java API-microservices gebouwd en onderhouden",
+      "Features ontwikkeld over de GWT-webfrontend en de PostgreSQL-backend",
+      "Klantenondersteuning verzorgd en integraties met systemen van klanten opgezet",
+      "Feedback van klanten omgezet in nieuwe features en verbeteringen"
     ]
   },
-  "skills": ["Java", "Flutter", "JavaScript", "REST"]
+  "skills": ["Java", "GWT", "PostgreSQL", "Microservices", "Dart", "Flutter"]
 }

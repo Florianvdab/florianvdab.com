@@ -1,5 +1,5 @@
 {
-  "role": "Full Stack Developer",
+  "role": "Full-stack Java Consultant",
   "company": "The Beehive",
   "client": {
     "en": "BOSA (Belgian federal government)",
@@ -10,20 +10,40 @@
   "location": { "en": "Belgium", "nl": "België" },
   "type": "Full-time",
   "summary": {
-    "en": "Full-stack consultant at BOSA via The Beehive, contributing to the modernization of government systems.",
-    "nl": "Full-stack consultant bij BOSA via The Beehive, meewerkend aan de modernisering van overheidssystemen."
+    "en": "Modernizing the Belgian federal government's systems, moving legacy applications to a modern Spring Boot microservices landscape.",
+    "nl": "De systemen van de Belgische federale overheid moderniseren door legacy-applicaties over te zetten naar een modern Spring Boot-microservicelandschap."
   },
   "highlights": {
     "en": [
-      "Java/Spring and Nuxt/Vue development on government applications",
-      "Refactoring a monolith and migrating functionality to microservices",
-      "Built an in-depth Obsidian knowledge base of the whole software ecosystem, using multi-agent AI workflows that I guided and refined"
+      "Maintained and modernized legacy applications",
+      "Developed new applications from the ground up",
+      "Built integrations with external systems",
+      "Set up and configured a Kubernetes cluster",
+      "Provisioned development and test environments for new applications",
+      "Implemented an Elastic (ELK) observability stack",
+      "Built an Obsidian documentation vault, kept up to date by an agentic AI workflow"
     ],
     "nl": [
-      "Java/Spring- en Nuxt/Vue-ontwikkeling voor overheidsapplicaties",
-      "Een monoliet refactoren en functionaliteit migreren naar microservices",
-      "Een diepgaande Obsidian-kennisbank van het volledige software-ecosysteem opgebouwd met multi-agent AI-workflows die ik aanstuurde en verfijnde"
+      "Legacy-applicaties onderhouden en gemoderniseerd",
+      "Nieuwe applicaties van nul af aan ontwikkeld",
+      "Integraties met externe systemen gebouwd",
+      "Een Kubernetes-cluster opgezet en geconfigureerd",
+      "Ontwikkel- en testomgevingen voor nieuwe applicaties voorzien",
+      "Een Elastic (ELK)-observabilitystack geïmplementeerd",
+      "Een Obsidian-documentatievault gebouwd, up-to-date gehouden door een agentic AI-workflow"
     ]
   },
-  "skills": ["Java", "Spring", "Nuxt", "Vue", "Microservices", "Obsidian", "AI agents"]
+  "skills": [
+    "Java",
+    "Spring Boot",
+    "Nuxt",
+    "Microservices",
+    "PostgreSQL",
+    "OracleDB",
+    "Kubernetes",
+    "ELK",
+    "Claude Code",
+    "oh-my-pi",
+    "Agentic AI"
+  ]
 }

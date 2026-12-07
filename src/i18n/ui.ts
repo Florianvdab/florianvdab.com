@@ -79,15 +79,15 @@ const en = {
       },
       workflows: {
         title: 'Productive workflows',
-        text: 'Project instructions, reusable skills and automated checks, so agents follow the conventions and take over repetitive work.',
+        text: 'Project instructions, reusable skills, AI-driven analysis workflows, and complete testing suites and pipelines around them, so agents follow the conventions and take over repetitive work.',
       },
       docs: {
         title: 'Documentation with AI agents',
-        text: 'At BOSA I built an in-depth Obsidian knowledge base of the whole software ecosystem. Multiple agents combed through it under my guidance; I set the structure and refined the result.',
+        text: 'At BOSA I built an in-depth Obsidian knowledge base of the whole software ecosystem, kept up to date by an agentic AI workflow. Both I and my AI tools draw on it; I set the structure and refine the result.',
       },
       models: {
         title: 'The right model for the job',
-        text: 'With OpenRouter I compare models on quality, speed and cost, and pick per task instead of using one model for everything.',
+        text: 'I built my own AI-powered IDE with an OpenRouter integration, so I can compare models on quality, speed and cost and pick the best one for each task.',
       },
       local: {
         title: 'Self-hosted AI',
@@ -213,15 +213,15 @@ const nl = {
       },
       workflows: {
         title: 'Productieve workflows',
-        text: 'Projectinstructies, herbruikbare skills en automatische checks, zodat agents de afspraken volgen en repetitief werk overnemen.',
+        text: 'Projectinstructies, herbruikbare skills, AI-gedreven analyseworkflows en volledige testsuites en pipelines daarrond, zodat agents de afspraken volgen en repetitief werk overnemen.',
       },
       docs: {
         title: 'Documentatie met AI-agents',
-        text: 'Bij BOSA bouwde ik een diepgaande Obsidian-kennisbank van het volledige software-ecosysteem. Meerdere agents spitten het onder mijn begeleiding door; ik bepaalde de structuur en werkte het resultaat af.',
+        text: 'Bij BOSA bouwde ik een diepgaande Obsidian-kennisbank van het volledige software-ecosysteem, up-to-date gehouden door een agentic AI-workflow. Zowel ik als mijn AI-tools putten eruit; ik bepaal de structuur en werk het resultaat af.',
       },
       models: {
         title: 'Het juiste model voor de taak',
-        text: 'Met OpenRouter vergelijk ik modellen op kwaliteit, snelheid en kost, en kies ik per taak in plaats van één model voor alles te gebruiken.',
+        text: 'Ik bouwde mijn eigen AI-gedreven IDE met een OpenRouter-integratie, zodat ik modellen kan vergelijken op kwaliteit, snelheid en kost en per taak het beste kies.',
       },
       local: {
         title: 'Self-hosted AI',
@@ -279,17 +279,38 @@ export function useTranslations(locale: Locale): Dictionary {
 export const skillGroups: { name: Localized; skills: (string | Localized)[] }[] = [
   {
     name: { en: 'Backend', nl: 'Backend' },
-    skills: ['Java', 'Spring Boot', 'Spring Security', 'JPA/Hibernate', 'REST', 'Microservices'],
+    skills: [
+      'Java',
+      'Kotlin',
+      'Spring Boot',
+      'Spring Security',
+      'JPA/Hibernate',
+      'REST',
+      'SOAP',
+      'Microservices',
+    ],
   },
-  { name: { en: 'Frontend', nl: 'Frontend' }, skills: ['Vue', 'Nuxt', 'React', 'TypeScript'] },
-  { name: { en: 'Mobile', nl: 'Mobiel' }, skills: ['Flutter', 'Android'] },
+  {
+    name: { en: 'Frontend', nl: 'Frontend' },
+    skills: ['Vue', 'Nuxt', 'React', 'TypeScript', 'GWT'],
+  },
+  { name: { en: 'Mobile', nl: 'Mobiel' }, skills: ['Flutter (Dart)', 'Android (Java & Kotlin)'] },
   {
     name: { en: 'Data & Ops', nl: 'Data & Ops' },
     skills: [
       'PostgreSQL',
+      'MariaDB',
+      'MySQL',
+      'OracleDB',
       'Flyway',
       'Docker',
+      'Kubernetes',
+      'OpenShift',
+      'AWS',
+      'Firebase',
+      'Jenkins',
       'GitHub Actions',
+      'Elastic (ELK, APM)',
       { en: 'Linux/home server', nl: 'Linux/homelab' },
     ],
   },
@@ -297,6 +318,7 @@ export const skillGroups: { name: Localized; skills: (string | Localized)[] }[] 
     name: { en: 'AI', nl: 'AI' },
     skills: [
       'Claude Code',
+      'Gemini CLI',
       'oh-my-pi',
       'OpenRouter',
       'Ollama',
@@ -304,5 +326,8 @@ export const skillGroups: { name: Localized; skills: (string | Localized)[] }[] 
       { en: 'Multi-agent workflows', nl: 'Multi-agentworkflows' },
     ],
   },
-  { name: { en: 'Other', nl: 'Overig' }, skills: ['.NET/C#', 'OCPI'] },
+  {
+    name: { en: 'Other', nl: 'Overig' },
+    skills: ['Agile (Scrum)', 'Kanban', 'Jira', 'Confluence', 'Figma', '.NET/C#', 'OCPI'],
+  },
 ];
