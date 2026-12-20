@@ -3,7 +3,8 @@
 Personal portfolio site for Florian Vandenabeele, styled as a pixel-art RPG character screen. Static Astro site, served by nginx in Docker
 on the home server `athena`, public via the host's Cloudflare Tunnel.
 The full roadmap and phase status live in [`docs/PLAN.md`](docs/PLAN.md); the RPG redesign in
-[`docs/RPG-PLAN.md`](docs/RPG-PLAN.md) + [`docs/RPG-DECISIONS.md`](docs/RPG-DECISIONS.md). Read them before starting work.
+[`docs/RPG-PLAN.md`](docs/RPG-PLAN.md) + [`docs/RPG-DECISIONS.md`](docs/RPG-DECISIONS.md); open ideas in
+[`docs/RPG-IDEAS.md`](docs/RPG-IDEAS.md). Read them before starting work.
 
 ## Stack
 
@@ -55,7 +56,7 @@ docker compose -f compose.dev.yaml --profile dev up -d dev     hot-reload dev se
   styles in `global.css` are scoped to `<html class="game">` (`Base` prop `game`), so the classic site
   keeps its original look (Fraunces headings). Content changes show up in both.
 - Components in `src/components/`; `Home.astro` is the whole game page for one locale and renders
-  `rpg/CharacterScreen.astro` (header `Hud`, `TabList`s, `Scene`, `DialogueBox`es, one `Panel` per tab with
+  `rpg/CharacterScreen.astro` (header `Hud`, `TabList`s, `Scene`, the speech bubble `Chat`, one `Panel` per tab with
   its content in `rpg/panels/`). Tabs/panels are defined once in `rpg/tabs.ts`. Panels are anchored
   `<section>`s; the script only adds behaviour. Skill bars (`lib/stats.ts`,
   months of experience per skill, `match` aliases in `skillGroups`) are computed at build time.

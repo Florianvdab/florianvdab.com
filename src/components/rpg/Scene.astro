@@ -652,6 +652,35 @@ const spots = [
     }
   }
 
+  /* Talking (a bubble line is being typed): a quick bob, his hat bobbing along. */
+  :global(.talking) .avatar {
+    animation: talk 0.3s step-end infinite;
+  }
+
+  :global(.talking) .hat-florian {
+    animation: hat-talk 0.3s step-end infinite;
+  }
+
+  @keyframes talk {
+    0% {
+      background-position-x: 0;
+    }
+
+    50% {
+      background-position-x: calc(-1 * var(--w) * var(--px));
+    }
+  }
+
+  @keyframes hat-talk {
+    0% {
+      translate: 0 0;
+    }
+
+    50% {
+      translate: 0 var(--px);
+    }
+  }
+
   /* Glance at the tab under the pointer or keyboard focus. */
   :global(.screen:has(.tabs-left .tab:is(:hover, :focus-visible))) .avatar {
     animation: none;

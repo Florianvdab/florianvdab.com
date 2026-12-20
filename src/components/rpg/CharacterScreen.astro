@@ -4,6 +4,7 @@
 // dialogue shows in full, so the whole CV is readable. src/scripts/character-screen.ts turns the
 // panels into windows over the game screen and the dialogues into conversations under the room.
 // Visitors who'd rather not play get the classic site (/nl/cv/, /en/cv/: components/classic/).
+import Chat from './Chat.astro';
 import DialogueBox from './DialogueBox.astro';
 import Hud from './Hud.astro';
 import Panel from './Panel.astro';
@@ -19,7 +20,7 @@ import SideQuests from './panels/SideQuests.astro';
 import Stats from './panels/Stats.astro';
 import Trophies from './panels/Trophies.astro';
 import { site } from '../../data/site';
-import { cvPath, type Locale } from '../../i18n/locales';
+import type { Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
 
 interface Props {
@@ -49,57 +50,28 @@ const content = {
       <div class="scene-wrap">
         <Scene locale={locale} />
 
-        <!-- First visit: what this site is, then play or go to the classic site. -->
-        <DialogueBox
-          id="quest-dialog"
-          class="scene-dialog welcome"
-          speaker={firstName}
-          portrait="portrait"
-          label={q.name}
-        >
-          <p data-typewriter>{q.line}</p>
-          <p class="ask">{q.ask}</p>
-          <div class="dialog-actions">
-            <button type="button" class="button" data-play>
-              {q.play} <span aria-hidden="true">▸</span>
-            </button>
-            <a class="button secondary" href={cvPath(locale)} data-view="classic">
-              {t.view.classic}
-            </a>
-          </div>
-          <button type="button" class="dialog-close" slot="after" data-dialog-close hidden>
-            <span aria-hidden="true">✕</span>
-            <span class="visually-hidden">{t.rpg.close}</span>
-          </button>
-        </DialogueBox>
+        <!-- With JS: conversations as speech bubbles attached to Florian. -->
+        <Chat locale={locale} />
 
-        <!-- Talking to Florian (click him in the scene): the about text, one page at a time. -->
+        <!-- Without JS: the about text as a plain box under the room (with JS it's a conversation). -->
         <DialogueBox
           id="about-dialog"
-          class="scene-dialog"
+          class="about-box"
           speaker={firstName}
           portrait="portrait"
           label={t.rpg.talk}
         >
           <div class="page" data-page>
-            <p class="greeting" data-typewriter>
-              {t.hero.greeting}
-            </p>
+            <p class="greeting">{t.hero.greeting}</p>
             <p class="tagline">{t.tagline}</p>
           </div>
           {t.about.paragraphs.map((paragraph) => (
             <div class="page" data-page>
-              <p data-typewriter>{paragraph}</p>
+              <p>{paragraph}</p>
             </div>
           ))}
           <div class="dialog-actions">
-            <button type="button" class="next" data-next hidden>
-              {t.rpg.next}{' '}
-              <span class="blink" aria-hidden="true">
-                ▼
-              </span>
-            </button>
-            <div class="cta" data-cta>
+            <div class="cta">
               <a class="button" href="#recruit">
                 {t.hero.hire}
               </a>
@@ -108,10 +80,6 @@ const content = {
               </a>
             </div>
           </div>
-          <button type="button" class="dialog-close" slot="after" data-dialog-close hidden>
-            <span aria-hidden="true">✕</span>
-            <span class="visually-hidden">{t.rpg.close}</span>
-          </button>
         </DialogueBox>
       </div>
       <QuestTracker locale={locale} />
@@ -200,15 +168,6 @@ const content = {
     gap: var(--space-m);
   }
 
-  .ask {
-    font-weight: 600;
-  }
-
-  /* Without JS (or before the script runs) there is no game to start: the welcome stays hidden. */
-  :global(html:not(.js) .welcome) {
-    display: none;
-  }
-
   .dialog-close {
     position: absolute;
     top: var(--space-2xs);
@@ -238,10 +197,6 @@ const content = {
     gap: var(--space-s);
   }
 
-  .page[hidden] {
-    display: none;
-  }
-
   .greeting {
     font-family: var(--font-heading);
     font-size: var(--step-2);
@@ -260,42 +215,6 @@ const content = {
     align-items: center;
     justify-content: space-between;
     gap: var(--space-s);
-  }
-
-  .next {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    margin-left: auto;
-    padding: var(--space-2xs) var(--space-s);
-    background: var(--color-bg);
-    color: var(--color-text);
-    border: 2px solid var(--color-text);
-    box-shadow: 0 3px 0 var(--color-text);
-    font-family: var(--font-heading);
-    font-size: var(--step-0);
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .next:hover {
-    background: var(--color-text);
-    color: var(--color-bg);
-  }
-
-  .next[hidden],
-  .cta[hidden] {
-    display: none;
-  }
-
-  .blink {
-    animation: blink 1s steps(2, jump-none) infinite;
-  }
-
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
   }
 
   .cta {
@@ -402,34 +321,11 @@ const content = {
     }
   }
 
-  /* ---- Typewriter overlay (src/scripts/character-screen.ts) ---- */
-  .stage :global(.typing) {
-    position: relative;
-    color: transparent;
-  }
-
-  .stage :global(.typewriter) {
-    position: absolute;
-    inset: 0;
-    color: var(--color-text);
-  }
-
   /* ==== With JavaScript (html.js, set by public/theme.js) ==== */
 
-  /* Dialogues are conversations under the room (like an RPG's text box): hidden until opened.
-     They hang below the scene's frame, so the room, Florian and Nala stay in view. */
-  :global(.js) .scene-wrap > :global(.scene-dialog:not(.is-open)) {
+  /* With JS the about text is a conversation (Chat.astro); the plain box is the no-JS fallback. */
+  :global(.js) .scene-wrap > :global(.about-box) {
     display: none;
-  }
-
-  :global(.js) .scene-wrap > :global(.scene-dialog) {
-    position: absolute;
-    top: calc(100% + var(--space-xs));
-    left: 0;
-    right: 0;
-    z-index: 30;
-    box-shadow: 0 6px 0 rgb(0 0 0 / 0.2);
-    animation: window-in 0.16s steps(3, end);
   }
 
   /* The quest tracker sits under the room, full width: on top of it, it would cover Florian or the

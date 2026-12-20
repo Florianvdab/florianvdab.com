@@ -1,0 +1,384 @@
+---
+// Conversations in the room: a speech bubble attached to Florian, one short line at a time, with
+// choices inside the bubble (src/scripts/character-screen.ts drives it). The lines live below as
+// hidden script nodes, built from the site's own copy (about, tagline, freelance) split into
+// sentences; the questions and the welcome are UI text in ui.ts (rpg.chat).
+// Big room (4× and up): the bubble floats above Florian's head inside the room. Smaller rooms: it
+// hangs just under the room with its tail pointing up at him. Without JavaScript none of this
+// shows; the about text is a plain box under the room instead (CharacterScreen.astro).
+import { site } from '../../data/site';
+import { cvPath, type Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const c = t.rpg.chat;
+const speaker = site.name.split(' ')[0];
+
+/** One sentence per bubble line, so nothing turns into a wall of text. */
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/);
+
+type Choice =
+  | { label: string; goto: string; primary?: boolean }
+  | { label: string; href: string; view?: string; primary?: boolean };
+
+const nodes: { id: string; lines: string[]; choices: Choice[] }[] = [
+  {
+    id: 'welcome',
+    lines: [t.hero.greeting, ...c.welcome],
+    choices: [
+      { label: c.play, goto: 'play', primary: true },
+      { label: t.view.classic, href: cvPath(locale), view: 'classic' },
+    ],
+  },
+  {
+    id: 'talk',
+    lines: [c.ask],
+    choices: [
+      { label: c.topics.who, goto: 'who' },
+      { label: c.topics.work, goto: 'work' },
+      { label: c.topics.jobs, goto: 'jobs' },
+      { label: c.topics.website, goto: 'website' },
+    ],
+  },
+  {
+    id: 'who',
+    lines: [t.tagline, ...sentences(t.about.paragraphs[0]!)],
+    choices: [
+      { label: c.open.quests, href: '#quests', primary: true },
+      { label: c.more, goto: 'talk' },
+    ],
+  },
+  {
+    id: 'work',
+    lines: sentences(t.about.paragraphs[1]!),
+    choices: [
+      { label: c.open.stats, href: '#stats', primary: true },
+      { label: c.more, goto: 'talk' },
+    ],
+  },
+  {
+    id: 'jobs',
+    lines: [c.jobs],
+    choices: [
+      { label: c.open.quests, href: '#quests', primary: true },
+      { label: c.more, goto: 'talk' },
+    ],
+  },
+  {
+    id: 'website',
+    lines: sentences(t.freelance.intro),
+    choices: [
+      { label: c.open.recruit, href: '#recruit', primary: true },
+      { label: c.more, goto: 'talk' },
+    ],
+  },
+];
+
+// The bubble's tail, drawn as pixels (3 CSS px each, the bubble's border width): w = fill, n = ink.
+const tail = ['nwwwwwn', '.nwwwn.', '..nwwn.', '...nwn.', '....nn.'];
+const tailRects = tail.flatMap((row, y) =>
+  [...row].flatMap((ch, x) =>
+    ch === '.' ? [] : [{ x, y, fill: ch === 'n' ? '#26140b' : '#fffaf0' }],
+  ),
+);
+---
+
+<div class="bubble" data-bubble hidden role="dialog" aria-labelledby="bubble-speaker">
+  <div class="bubble-box" data-bubble-box>
+    <p class="bubble-speaker" id="bubble-speaker">
+      {speaker}
+    </p>
+    <p class="bubble-text">
+      <span class="visually-hidden" data-bubble-say aria-live="polite"></span>
+      <span class="bubble-ghost" data-bubble-ghost aria-hidden="true"></span>
+      <span class="bubble-typed" data-bubble-typed aria-hidden="true"></span>
+    </p>
+    <div class="bubble-choices" data-bubble-choices></div>
+    <button type="button" class="bubble-next" data-bubble-next title={c.next}>
+      <span aria-hidden="true">▼</span>
+      <span class="visually-hidden">{c.next}</span>
+    </button>
+    <button type="button" class="bubble-close" data-bubble-close title={t.rpg.close}>
+      <span aria-hidden="true">✕</span>
+      <span class="visually-hidden">{t.rpg.close}</span>
+    </button>
+  </div>
+  <svg
+    class="bubble-tail"
+    viewBox="0 0 7 5"
+    width="21"
+    height="15"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+  >
+    {tailRects.map((r) => (
+      <rect x={r.x} y={r.y} width="1" height="1" fill={r.fill} />
+    ))}
+  </svg>
+</div>
+
+<div class="chat-script" hidden>
+  {nodes.map((node) => (
+    <div data-node={node.id}>
+      {node.lines.map((line) => (
+        <p>{line}</p>
+      ))}
+      <div data-choices>
+        {node.choices.map((choice) =>
+          'goto' in choice ? (
+            <button
+              type="button"
+              class:list={['choice', { primary: choice.primary }]}
+              data-goto={choice.goto}
+            >
+              {choice.label}
+            </button>
+          ) : (
+            <a
+              class:list={['choice', { primary: choice.primary }]}
+              href={choice.href}
+              data-view={choice.view}
+            >
+              {choice.label}
+            </a>
+          ),
+        )}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  /* Game-style bubble: fixed light colours in both themes (like a game's text box), an ink outline
+     drawn with box-shadows so the corners stay notched like pixel art. The outline and the tail's
+     pixels are one art pixel (--px, at least 3 CSS px), so the bubble matches the room. */
+  .bubble {
+    --ink: #26140b;
+    --paper: #fffaf0;
+    --gold: #f2c94c;
+    --copper: #9d6638;
+    --b: max(3px, var(--px));
+    /* Smaller rooms: under the room, in the flow (it pushes the menus down instead of covering
+       them), the tail drawn at double size so it reads. */
+    --t: calc(2 * var(--b));
+    position: relative;
+    margin: calc(5 * var(--t) + var(--b)) var(--b) var(--b);
+    z-index: 30;
+    animation: pop 0.18s steps(3, end);
+  }
+
+  .bubble[hidden] {
+    display: none;
+  }
+
+  .bubble-box {
+    position: relative;
+    min-height: 5.25rem; /* room for ✕ and ▼ on a one-line bubble */
+    padding: 1rem 2.75rem 1rem 1rem;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow:
+      0 calc(-1 * var(--b)) 0 var(--ink),
+      0 var(--b) 0 var(--ink),
+      calc(-1 * var(--b)) 0 0 var(--ink),
+      var(--b) 0 0 var(--ink),
+      0 calc(3 * var(--b)) 0 rgb(0 0 0 / 0.22);
+    cursor: pointer;
+  }
+
+  .bubble-speaker {
+    position: absolute;
+    top: -0.85rem;
+    left: 0.75rem;
+    padding: 0 0.5rem;
+    background: var(--gold);
+    color: var(--ink);
+    box-shadow:
+      0 -2px 0 var(--ink),
+      0 2px 0 var(--ink),
+      -2px 0 0 var(--ink),
+      2px 0 0 var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .bubble-text {
+    position: relative;
+    font-size: var(--step-0);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  /* The full line keeps the bubble's size; the typed copy is drawn over it. */
+  .bubble-ghost {
+    visibility: hidden;
+  }
+
+  .bubble-typed {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bubble-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.6rem;
+  }
+
+  .bubble-choices:not(:empty) {
+    margin-top: 0.75rem;
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding: 0.2rem 0.75rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: 0;
+    box-shadow: 0 3px 0 var(--copper);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .choice::before {
+    content: '▸';
+    color: var(--gold);
+  }
+
+  .choice.primary {
+    background: var(--gold);
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .choice.primary::before {
+    color: var(--ink);
+  }
+
+  .choice:hover,
+  .choice:focus-visible {
+    background: var(--gold);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .choice:hover::before,
+  .choice:focus-visible::before {
+    color: var(--ink);
+  }
+
+  .choice.primary:hover,
+  .choice.primary:focus-visible {
+    background: var(--paper);
+  }
+
+  .choice:active {
+    translate: 0 2px;
+    box-shadow: 0 1px 0 var(--ink);
+  }
+
+  .bubble-next,
+  .bubble-close {
+    position: absolute;
+    right: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    background: none;
+    color: var(--copper);
+    border: 0;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .bubble-close {
+    top: 0.25rem;
+    color: var(--ink);
+    font-size: 0.875rem;
+  }
+
+  .bubble-next {
+    bottom: 0.25rem;
+  }
+
+  .bubble-next[hidden] {
+    display: none;
+  }
+
+  .bubble-next span:first-child {
+    animation: blink 0.9s steps(2, jump-none) infinite;
+  }
+
+  .bubble-next:hover,
+  .bubble-close:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+
+  /* The tail: under the room it points up at Florian; in the room it points down at his head. */
+  .bubble-tail {
+    position: absolute;
+    bottom: 100%;
+    left: calc(80 * var(--px) - 5 * var(--t)); /* tip under Florian (art x 80) */
+    width: calc(7 * var(--t));
+    height: calc(5 * var(--t));
+    margin-bottom: calc(var(--b) - var(--t));
+    scale: 1 -1;
+  }
+
+  /* Big room (--px ≥ 4, global.css): the bubble floats above Florian's head, inside the room. */
+  @media (min-width: 80rem) and (min-height: 38rem) {
+    .bubble {
+      --t: var(--b);
+      position: absolute;
+      margin: 0;
+      top: auto;
+      bottom: calc(100% - 8px - 39 * var(--px));
+      left: calc(8px + 16 * var(--px));
+      right: auto;
+      width: calc(128 * var(--px));
+    }
+
+    .bubble-text {
+      font-size: clamp(1rem, calc(4 * var(--px)), 1.2rem);
+    }
+
+    .bubble-tail {
+      top: 100%;
+      bottom: auto;
+      left: calc(64 * var(--px) - 5 * var(--b)); /* tip over his head (art x 80) */
+      margin: 0;
+      scale: 1 1;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

@@ -9,10 +9,11 @@
 //   number keys 1–7 open the panels from anywhere.
 // - In the scene: click Florian to talk (the about text, page by page), click Nala to play, click
 //   the bookshelf, monitor, controller, drawers or server rack to open their window.
-// - First visit: a welcome under the room says what this is: Play, or go to the classic site
-//   (public/theme.js remembers that choice). Then the first quest's objective tracker and a reward
-//   toast. Its state is stored in localStorage, never sent anywhere.
-// - Typewriter for dialogue lines and an easter egg (xyzzy or the Konami code). Both respect
+// - Conversations in speech bubbles attached to Florian: a welcome on the first visit (play, or
+//   the classic site; public/theme.js remembers that), and a topic menu when you click him.
+// - First quest: objective tracker and a reward toast. Its state is stored in localStorage, never
+//   sent anywhere.
+// - Typewriter for bubble lines and an easter egg (xyzzy or the Konami code). Both respect
 //   prefers-reduced-motion.
 
 const STORAGE_KEY = 'rpg-quest';
@@ -197,10 +198,8 @@ function initKeyboard() {
   document.addEventListener('keydown', (event) => {
     const target = event.target as Element;
     if (event.key === 'Escape') {
-      const dialog = target.closest<HTMLElement>('.scene-dialog.is-open');
       if (current) closePanel();
-      else if (dialog) closeDialog(dialog);
-      else closeDialogs();
+      else closeBubble();
       return;
     }
     // 1–7 open the panels in menu order (the same number again closes it).
@@ -230,65 +229,105 @@ function initKeyboard() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Dialogues under the room: the welcome (first quest) and talking to Florian
+// Conversations: a speech bubble attached to Florian (rpg/Chat.astro). One short line at a time;
+// click, Enter or ▼ goes on, and the last line shows the choices. A choice goes to another node,
+// opens a panel (#id link) or ends the talk. Without JS the about text is a plain box instead.
 // ---------------------------------------------------------------------------------------------
 
-const questDialog = $('#quest-dialog');
-const aboutDialog = $('#about-dialog');
+const bubble = $('[data-bubble]');
+const bubbleBox = $('[data-bubble-box]');
+const say = $('[data-bubble-say]');
+const ghost = $('[data-bubble-ghost]');
+const typed = $('[data-bubble-typed]');
+const choices = $('[data-bubble-choices]');
+const nextButton = $<HTMLButtonElement>('[data-bubble-next]');
 const tracker = $('[data-tracker]');
 const trackerList = $('#tracker-list');
 const trackerToggle = $<HTMLButtonElement>('[data-tracker-toggle]');
 const toast = $('[data-toast]');
-const pages = aboutDialog ? $$('[data-page]', aboutDialog) : [];
-const next = $<HTMLButtonElement>('[data-next]');
-const cta = $('[data-cta]');
-let page = 0;
+let node: HTMLElement | null = null;
+let lines: string[] = [];
+let line = 0;
+let finishTyping: (() => void) | null = null;
 
-function showDialog(dialog: HTMLElement | null, { focus = false } = {}) {
-  if (!dialog) return;
-  for (const other of [questDialog, aboutDialog]) if (other && other !== dialog) hide(other);
-  dialog.classList.add('is-open');
-  if (dialog === questDialog) typewrite($('[data-typewriter]', dialog));
-  if (focus) dialog.focus();
+/** Starts a conversation node ("welcome", "talk", "who", …). */
+function talkAbout(id: string, { focus = true } = {}) {
+  const next = $(`[data-node="${id}"]`);
+  if (!bubble || !next) return;
+  if (current) closePanel({ updateHash: true });
+  node = next;
+  lines = $$('p', next).map((p) => p.textContent ?? '');
+  bubble.hidden = false;
+  bubble.dataset.node = id;
+  showLine(0, focus);
 }
 
-function hide(dialog: HTMLElement) {
-  if (!dialog.classList.contains('is-open')) return;
-  dialog.classList.remove('is-open');
-  if (dialog === questDialog) {
+function showLine(index: number, focus: boolean) {
+  line = index;
+  const last = index === lines.length - 1;
+  choices?.replaceChildren();
+  if (nextButton) nextButton.hidden = last;
+  type(lines[index] ?? '', () => {
+    if (!last || !node) return;
+    choices?.replaceChildren(...$$('[data-choices] > *', node).map((c) => c.cloneNode(true)));
+    if (focus) $('.choice', choices!)?.focus();
+  });
+  if (focus && !last) nextButton?.focus();
+}
+
+/** ▼ / a click on the bubble: finish the line being typed, else show the next one. */
+function advance() {
+  if (finishTyping) finishTyping();
+  else if (line < lines.length - 1) showLine(line + 1, true);
+}
+
+function closeBubble() {
+  if (!bubble || bubble.hidden) return;
+  const hadFocus = bubble.contains(document.activeElement);
+  finishTyping?.();
+  bubble.hidden = true;
+  if (bubble.dataset.node === 'welcome') {
     state.dismissed = true;
     saveState();
     renderQuest();
   }
-}
-
-/** Closes a dialogue and puts focus somewhere sensible if it was inside. */
-function closeDialog(dialog: HTMLElement) {
-  const hadFocus = dialog.contains(document.activeElement);
-  hide(dialog);
-  if (hadFocus) $(dialog === questDialog ? '[data-tab]' : '[data-talk]')?.focus();
+  if (hadFocus) $(bubble.dataset.node === 'welcome' ? '[data-tab]' : '[data-talk]')?.focus();
 }
 
 function closeDialogs() {
-  for (const dialog of [questDialog, aboutDialog]) if (dialog) closeDialog(dialog);
+  closeBubble();
 }
 
-function showPage(index: number) {
-  page = index;
-  pages.forEach((p, i) => (p.hidden = i !== index));
-  const last = index === pages.length - 1;
-  if (next) next.hidden = last;
-  if (cta) cta.hidden = !last;
-  typewrite($('[data-typewriter]', pages[index]!));
-}
-
-function talk() {
-  state.talked = true;
-  saveState();
-  root.classList.add('talked');
-  for (const typed of $$('[data-typed]', aboutDialog!)) delete typed.dataset.typed;
-  showDialog(aboutDialog, { focus: true });
-  showPage(0);
+/**
+ * Types a line into the bubble. Screen readers get the whole line at once (live region); the
+ * visible copy appears letter by letter over an invisible full copy, so the bubble doesn't grow
+ * while typing. Florian moves while he talks. Reduced motion: the line appears at once.
+ */
+function type(text: string, done: () => void) {
+  finishTyping?.();
+  if (say) say.textContent = text;
+  if (ghost) ghost.textContent = text;
+  if (!typed) return done();
+  if (reducedMotion.matches) {
+    typed.textContent = text;
+    return done();
+  }
+  typed.textContent = '';
+  root.classList.add('talking');
+  let shown = 0;
+  const step = Math.max(1, Math.round(text.length / 60)); // ~1 s whatever the length
+  const timer = window.setInterval(() => {
+    shown += step;
+    typed.textContent = text.slice(0, shown);
+    if (shown >= text.length) finishTyping?.();
+  }, 16);
+  finishTyping = () => {
+    clearInterval(timer);
+    typed.textContent = text;
+    root.classList.remove('talking');
+    finishTyping = null;
+    done();
+  };
 }
 
 function renderQuest() {
@@ -326,35 +365,38 @@ function showToast() {
 }
 
 function initDialogs() {
-  for (const dialog of [questDialog, aboutDialog]) if (dialog) dialog.tabIndex = -1;
-  for (const close of $$<HTMLButtonElement>('[data-dialog-close]')) {
-    close.hidden = false;
-    close.addEventListener('click', () =>
-      closeDialog(close.closest<HTMLElement>('.scene-dialog')!),
-    );
-  }
-  $('[data-play]')?.addEventListener('click', () => closeDialog(questDialog!));
+  // The bubble: ▼, a click anywhere on it (but not on a choice), ✕, and the choices.
+  nextButton?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    advance();
+  });
+  bubbleBox?.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('.choice, [data-bubble-close]')) advance();
+  });
+  $('[data-bubble-close]')?.addEventListener('click', closeBubble);
+  choices?.addEventListener('click', (event) => {
+    const choice = (event.target as Element).closest<HTMLElement>('[data-goto]');
+    if (!choice) return; // links: #panel opens a window (closes the bubble), others navigate
+    const to = choice.dataset.goto!;
+    if (to === 'play') closeBubble();
+    else talkAbout(to);
+  });
 
   // Objects in the room that open a window (bookshelf, monitor, …).
   for (const spot of $$('[data-spot]')) spot.hidden = false;
 
-  // Talking to Florian: the about text, page by page.
+  // Talking to Florian: what would you like to know?
   const talkButton = $<HTMLButtonElement>('[data-talk]');
   if (talkButton) {
     talkButton.hidden = false;
-    talkButton.addEventListener('click', talk);
-  }
-  if (state.talked) root.classList.add('talked');
-  if (next) {
-    next.hidden = false;
-    next.addEventListener('click', () => {
-      showPage(Math.min(page + 1, pages.length - 1));
-      (page === pages.length - 1 ? $('a', cta!) : next)?.focus();
+    talkButton.addEventListener('click', () => {
+      state.talked = true;
+      saveState();
+      root.classList.add('talked');
+      talkAbout(state.dismissed ? 'talk' : 'welcome');
     });
   }
-  // Start on page 1 without typing (the dialogue is still closed).
-  pages.forEach((p, i) => (p.hidden = i !== 0));
-  if (cta) cta.hidden = pages.length > 1;
+  if (state.talked) root.classList.add('talked');
 
   // Nala: play (bark and a lap around the room).
   const petButton = $<HTMLButtonElement>('[data-pet]');
@@ -376,40 +418,8 @@ function initDialogs() {
     });
   }
   renderQuest();
-  if (!state.dismissed && !current) showDialog(questDialog);
-}
-
-// ---------------------------------------------------------------------------------------------
-// Typewriter: the text stays in the DOM (screen readers get it at once); an aria-hidden copy on
-// top reveals it letter by letter. A click or key press finishes it.
-// ---------------------------------------------------------------------------------------------
-
-function typewrite(element: HTMLElement | null) {
-  if (!element || reducedMotion.matches || element.dataset.typed) return;
-  element.dataset.typed = 'true';
-  const text = element.textContent ?? '';
-  const copy = document.createElement('span');
-  copy.className = 'typewriter';
-  copy.setAttribute('aria-hidden', 'true');
-  element.classList.add('typing');
-  element.append(copy);
-  let shown = 0;
-  const step = Math.max(1, Math.round(text.length / 90)); // ~1.5 s whatever the length
-  const box = element.closest('.dialogue');
-  const finish = () => {
-    clearInterval(timer);
-    copy.remove();
-    element.classList.remove('typing');
-    document.removeEventListener('keydown', finish);
-    box?.removeEventListener('click', finish);
-  };
-  const timer = window.setInterval(() => {
-    shown += step;
-    copy.textContent = text.slice(0, shown);
-    if (shown >= text.length) finish();
-  }, 16);
-  document.addEventListener('keydown', finish);
-  box?.addEventListener('click', finish);
+  // First visit: Florian says hello (without taking focus from wherever the visitor is).
+  if (!state.dismissed && !current) talkAbout('welcome', { focus: false });
 }
 
 // ---------------------------------------------------------------------------------------------

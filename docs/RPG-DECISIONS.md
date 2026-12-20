@@ -256,3 +256,33 @@ something more readable".
 - **Tracker** always sits under the room, full width, objectives in two columns: over the room it
   covered Florian (1024 px) or the clickable monitor and server rack (1440 px).
 - Tab labels are 1 rem (was 1.125) so every label fits one line in both languages.
+
+## Round 6: speech bubbles instead of a dialogue box (2026-12-20)
+
+Florian: the dialogue box "breaks the immersion so hard… make them actual chat bubbles attached to
+the sprite of the avatar… the text spam feels so insane". Also: go back to the scratch board for
+more ideas (→ `docs/RPG-IDEAS.md`).
+
+- **Speech bubble attached to Florian** (`rpg/Chat.astro`): a game-style bubble with a pixel tail
+  pointing at him, a gold speaker tag, one sentence per line. Click the bubble, ▼ or Enter for the
+  next line; on the last line the choices appear inside the bubble. ✕ or Esc closes it.
+- **Placement:** when the room is drawn at 4× or more, the bubble floats in the room above his
+  head (over the window and wall), tail pointing down at him. Smaller rooms have no room for it,
+  so it hangs right under the room in the page flow (pushes the menus down), with a double-size
+  tail pointing up at him.
+- **The outline and tail pixels are one art pixel** (`--px`, at least 3 CSS px), so the bubble looks
+  drawn at the same scale as the room. Fixed light colours in both themes, like a game's text box.
+- **Conversations:** welcome on the first visit ("Hi, I'm Florian." → what this is → Let's play /
+  Classic site); clicking Florian later opens a topic menu: Who are you? / What do you work with? /
+  Where have you worked? / Can you build my website? Answers are the tagline, the two about
+  paragraphs and the freelance intro, **split into sentences** (no new facts); each ends with a
+  button that opens the matching window (Quest log, Stats, Recruit me) or "Ask something else".
+  The questions, the welcome lines and "Every job I've had is a quest in my quest log" are my
+  wording, flagged for Florian (`rpg.chat` in `ui.ts`).
+- **Florian talks:** while a line types he bobs quickly (his Santa hat follows). Reduced motion:
+  lines appear at once, no bob.
+- **Screen readers** get each whole line at once through a live region; the typed copy is
+  `aria-hidden`. The bubble is a non-modal `role="dialog"` labelled by the speaker tag. Focus goes
+  to ▼ or the first choice when you open it yourself; the first-visit welcome doesn't take focus.
+- **Without JS** the old about box stays, as a plain box under the room.
+- Removed: the dialogue-box welcome, the paged about dialogue and its Next/CTA logic.

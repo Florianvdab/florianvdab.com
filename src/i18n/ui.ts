@@ -182,11 +182,27 @@ const en = {
       sports: 'Get into sports',
       sportsStatus: 'Status: not started',
     },
+    // Speech-bubble conversations (rpg/Chat.astro). Answers reuse the about/tagline/freelance copy.
+    chat: {
+      welcome: [
+        'This is my CV, as a little game.',
+        'Click around the room to get to know me: the bookshelf, the monitor, the server rack… or me!',
+      ],
+      play: "Let's play",
+      ask: 'What would you like to know?',
+      topics: {
+        who: 'Who are you?',
+        work: 'What do you work with?',
+        jobs: 'Where have you worked?',
+        website: 'Can you build my website?',
+      },
+      jobs: "Every job I've had is a quest in my quest log.",
+      more: 'Ask something else',
+      open: { stats: 'Show my stats', quests: 'Open the quest log', recruit: 'Recruit me' },
+      next: 'Next',
+    },
     quest: {
       name: 'Recruit the developer',
-      line: "Hi, I'm Florian, a full-stack developer. This is my CV as a small game: open the tabs to see my stats, quests and loot, or click around the room.",
-      ask: 'Want to play, or would you rather see the classic website?',
-      play: 'Play',
       objectives: {
         stats: 'Check my stats',
         quests: 'Read the quest log',
@@ -382,11 +398,26 @@ const nl = {
       sports: 'Begin met sporten',
       sportsStatus: 'Status: nog niet gestart',
     },
+    chat: {
+      welcome: [
+        'Dit is mijn cv, als een klein spel.',
+        'Klik rond in de kamer om me te leren kennen: de boekenkast, de monitor, het serverrack… of mij!',
+      ],
+      play: 'Spelen',
+      ask: 'Wat wil je weten?',
+      topics: {
+        who: 'Wie ben je?',
+        work: 'Waarmee werk je?',
+        jobs: 'Waar heb je gewerkt?',
+        website: 'Kun je mijn website bouwen?',
+      },
+      jobs: 'Elke job die ik had, staat als quest in mijn questlog.',
+      more: 'Vraag iets anders',
+      open: { stats: 'Toon mijn stats', quests: 'Open het questlog', recruit: 'Werf me aan' },
+      next: 'Verder',
+    },
     quest: {
       name: 'Rekruteer de developer',
-      line: 'Hoi, ik ben Florian, full-stack developer. Dit is mijn cv als een klein spel: open de tabs voor mijn stats, quests en loot, of klik rond in de kamer.',
-      ask: 'Wil je spelen, of zie je liever de klassieke website?',
-      play: 'Spelen',
       objectives: {
         stats: 'Bekijk mijn stats',
         quests: 'Lees het questlog',
