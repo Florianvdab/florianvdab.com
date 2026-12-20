@@ -46,21 +46,8 @@ const completed = jobs.filter((job) => job.data.end !== null);
     grid-column: 1 / -1;
   }
 
-  /* The current job gets the full width; its objectives flow into two columns on wide screens. */
+  /* The current job gets the full width of the window. */
   .group.current {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  @media (min-width: 64rem) {
-    .group.current :global(.objectives) {
-      display: block;
-      columns: 2;
-      column-gap: var(--space-xl);
-    }
-
-    .group.current :global(.objectives li) {
-      margin-bottom: var(--space-2xs);
-      break-inside: avoid;
-    }
   }
 </style>

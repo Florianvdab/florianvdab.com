@@ -182,3 +182,18 @@ pop-up), black hair on the avatar, and Nala black with a white chin and a little
 - **Weather = a 12×12 tile scrolled down the panes** in `steps()`, so it moves in whole art pixels;
   autumn has two layers (fast rain, slow leaves). Still with reduced motion.
 - `sky-day` was renamed `sky-summer`.
+
+## Round 3: panels as in-game windows (2026-12-20)
+
+Florian found the full-screen panels intrusive: "just have the UI pop up over the game screen,
+nothing bigger".
+
+- **Desktop:** a panel opens as a window exactly over the game screen (the scene's frame). Header and
+  menus stay visible and usable: another tab swaps the window, the same tab closes it. No inert
+  page, no scroll lock.
+- **Title bar** per window: icon + name, ◂ ▸ (previous / next panel) and ✕. The full-screen tab bar is
+  gone. ←/→ step through panels while focus is in the window; Esc closes it and focus returns to
+  what opened it.
+- **Phones and tablets:** the scene is ~320 px wide there, so the window pops up from the bottom
+  (78% of the screen height at most, with a margin all round and a light dim behind it).
+- Panel text is back to the normal size; layouts collapse to one column in the window where needed.

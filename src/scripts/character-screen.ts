@@ -1,9 +1,10 @@
 // The character screen's only module script (bundled by Astro to /_astro/*.js; no inline code, so
 // the CSP stays `script-src 'self'`). Without it everything still works as plain anchored sections.
 //
-// - Panels: one at a time, full screen. A tab (or any in-page link to a panel) opens it; the bar
-//   on top switches panels (also ←/→); Esc / ✕ close it and return focus. The rest of the page is
-//   inert while it's open. The URL hash follows, so #quests links and the back button work.
+// - Panels: one at a time, as a window over the game screen (a pop-up from the bottom on phones).
+//   A tab (or any in-page link to a panel) opens it; ◂ ▸ or ←/→ step through the panels; Esc / ✕
+//   close it and return focus. The menus stay usable. The URL hash follows, so #quests links and
+//   the back button work.
 // - Menu keyboard: ↑/↓ move between tabs in a list, ←/→ jump to the other list (roving tabindex).
 // - In the scene: click Florian to talk (the about text, page by page), click Nala to play.
 // - First quest (docs/RPG-PLAN.md §4a): dialogue with three choices, objective tracker, a reward
@@ -56,17 +57,13 @@ function saveState() {
 const state = loadState();
 
 // ---------------------------------------------------------------------------------------------
-// Panels: a single full-screen overlay
+// Panels: one window over the game screen
 // ---------------------------------------------------------------------------------------------
 
 const overlay = $('[data-panels]');
-const bar = $('[data-panel-bar]');
 const panels = new Map($$('[data-panel]').map((panel) => [panel.id, panel]));
 const order = [...panels.keys()];
 const tabs = $$<HTMLAnchorElement>('[data-tab]');
-/** Everything behind the overlay; made inert while a panel is open. */
-const background = () =>
-  [$('.hud'), ...$$('.tabs'), $('.stage')].filter((el): el is HTMLElement => el !== null);
 let current: HTMLElement | null = null;
 let returnTo: HTMLElement | null = null;
 
@@ -78,21 +75,13 @@ function setHash(id: string | null) {
 function openPanel(id: string, { focus = true, updateHash = true } = {}) {
   const panel = panels.get(id);
   if (!panel || panel === current) return;
-  if (!current) {
-    const active = document.activeElement as HTMLElement | null;
-    returnTo = active && !overlay?.contains(active) ? active : null;
-    for (const el of background()) el.inert = true;
-  }
+  const active = document.activeElement as HTMLElement | null;
+  if (active && !overlay?.contains(active)) returnTo = active;
   current?.classList.remove('is-open');
   current = panel;
   panel.classList.add('is-open');
-  root.classList.add('panel-open');
-  for (const link of $$('[data-panel-link]')) {
-    link.setAttribute('aria-current', String(link.dataset.panelLink === id));
-  }
-  $(`[data-panel-link="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   for (const tab of tabs) tab.setAttribute('aria-expanded', String(tab.dataset.tab === id));
-  $('.panel-frame', panel)?.scrollTo(0, 0);
+  $('.panel-body', panel)?.scrollTo(0, 0);
   if (updateHash) setHash(id);
   tick(id);
   if (focus) panel.focus({ preventScroll: true });
@@ -102,8 +91,6 @@ function closePanel({ updateHash = true } = {}) {
   if (!current) return;
   current.classList.remove('is-open');
   current = null;
-  root.classList.remove('panel-open');
-  for (const el of background()) el.inert = false;
   for (const tab of tabs) tab.setAttribute('aria-expanded', 'false');
   if (updateHash) setHash(null);
   const target = returnTo && document.contains(returnTo) ? returnTo : null;
@@ -114,11 +101,12 @@ function closePanel({ updateHash = true } = {}) {
   }
 }
 
-function step(delta: number) {
+/** Opens the previous/next panel, keeping focus on the same control in the new window. */
+function step(delta: number, control?: string) {
   if (!current) return;
   const next = order[(order.indexOf(current.id) + delta + order.length) % order.length]!;
-  openPanel(next, { focus: false });
-  $<HTMLElement>(`[data-panel-link="${next}"]`)?.focus();
+  openPanel(next, { focus: !control });
+  if (control) $<HTMLElement>(control, panels.get(next)!)?.focus();
 }
 
 /** Opens whatever panel the URL hash names (on load, back/forward and typed hashes). */
@@ -129,13 +117,19 @@ function syncFromHash() {
 }
 
 function initPanels() {
-  if (bar) bar.hidden = false;
   for (const tab of tabs) tab.setAttribute('aria-expanded', 'false');
-  // In the overlay the panels scroll on their own: keyboard users must be able to reach them.
-  for (const frame of $$('.panel-frame')) frame.tabIndex = 0;
-  $('[data-panel-close]')?.addEventListener('click', () => closePanel());
+  // As windows the panel bodies scroll on their own: keyboard users must be able to reach them.
+  for (const body of $$('.panel-body')) body.tabIndex = 0;
+  for (const controls of $$('[data-panel-controls]')) controls.hidden = false;
+  for (const button of $$('[data-panel-close]'))
+    button.addEventListener('click', () => closePanel());
+  for (const button of $$('[data-panel-step]')) {
+    const control = `[data-panel-step="${button.dataset.panelStep}"]`;
+    button.addEventListener('click', () => step(Number(button.dataset.panelStep), control));
+  }
 
-  // Any in-page link to a panel (tabs, the bar, "Hire me", tracker objectives…) opens it.
+  // Any in-page link to a panel (tabs, "Hire me", tracker objectives…) opens it; a second click
+  // on the open panel's tab closes it.
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey) return;
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
@@ -143,7 +137,8 @@ function initPanels() {
     if (!link || !id || !panels.has(id) || link.dataset.choice) return;
     event.preventDefault();
     closeDialogs();
-    openPanel(id, { focus: !link.dataset.panelLink });
+    if (link.dataset.tab && current?.id === id) closePanel();
+    else openPanel(id);
   });
 
   window.addEventListener('popstate', syncFromHash);
@@ -205,8 +200,9 @@ function initKeyboard() {
       else closeDialogs();
       return;
     }
-    // ←/→ switch panels while the overlay is open (not while selecting text in a field).
+    // ←/→ step through the panels while focus is inside the open window.
     if (current && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      if (!current.contains(target)) return;
       if (target.closest('input, textarea, select, [contenteditable]')) return;
       event.preventDefault();
       step(event.key === 'ArrowRight' ? 1 : -1);
