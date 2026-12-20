@@ -41,3 +41,17 @@ stop and ask. Each one is easy to revisit.
 - **Nala's stats:** Guard duty 90, Bark volume 95, Playfulness 85, Cuddle need 100 (shown as MAX),
   in `src/data/site.ts`. Her card says "Keeshond (female)", "2 years", and what she loves, from §9.
 - **Fraunces removed** (dependency and font import); headings, menus and buttons use Pixelify Sans.
+
+## Phase 2: content mapping
+
+- **Skill aliases.** A skill entry in `skillGroups` can be `{ name, match: [...] }` when the experience
+  files call it something else: "Flutter (Dart)" = Flutter or Dart, "Android (Java & Kotlin)" =
+  Android, "Elastic (ELK, APM)" = ELK. Everything else matches by its English name, case-insensitive.
+  No alias invents experience: Vue is not matched to Nuxt, SQL is not matched to MySQL, and so on.
+- **"Self-taught" is literal to the plan:** every skill no experience entry lists (e.g. Vue, React,
+  TypeScript, Docker, Jenkins, Spring Security) shows the "self-taught" tag. If some of those were
+  used at work, add them to that job's `skills` and the bar appears on the next build.
+- **Order inside a stat group:** most months first; self-taught skills as tags under the bars.
+  One bar scale for the whole panel (the top skill fills it). Months are counted like the job
+  durations (start and end month both count).
+- **Unused interface keys removed** (old nav, hero and section titles).

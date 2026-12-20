@@ -1,32 +1,80 @@
 ---
-// Stats: the skill groups (AI and Other live in the Inventory panel).
+// Stats: every skill's bar = months of work experience with it (src/lib/stats.ts), scaled to the
+// highest value. Skills no job lists say "self-taught" instead of showing an invented number.
+// The AI and Other groups live in the Inventory panel.
+import { getCollection } from 'astro:content';
+import StatBar from '../StatBar.astro';
 import type { Locale } from '../../../i18n/locales';
-import { skillGroups, tr } from '../../../i18n/ui';
+import { skillGroups, tr, useTranslations } from '../../../i18n/ui';
+import { formatMonths } from '../../../lib/duration';
+import { groupStats } from '../../../lib/stats';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const groups = skillGroups.filter((group) => !['AI', 'Other'].includes(group.name.en));
+const t = useTranslations(locale);
+const jobs = (await getCollection('experience')).map((job) => job.data);
+const groups = skillGroups
+  .filter((group) => !['AI', 'Other'].includes(group.name.en))
+  .map((group) => ({
+    id: `stats-${group.name.en.toLowerCase().replace(/[^a-z]+/g, '-')}`,
+    name: tr(group.name, locale),
+    stats: groupStats(group.skills, jobs, locale),
+  }));
+const max = Math.max(...groups.flatMap((g) => g.stats.map((s) => s.months ?? 0)));
 ---
 
+<p class="note">{t.rpg.stats.scale}</p>
 {groups.map((group) => {
-  const id = `stats-${group.name.en.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+  const trained = group.stats.filter((s) => s.months !== null);
+  const selfTaught = group.stats.filter((s) => s.months === null);
   return (
-    <section aria-labelledby={id}>
-      <h3 id={id}>{tr(group.name, locale)}</h3>
-      <ul class="chips">
-        {group.skills.map((skill) => (
-          <li>{tr(skill, locale)}</li>
+    <section aria-labelledby={group.id}>
+      <h3 id={group.id}>{group.name}</h3>
+      <div class="bars">
+        {trained.map((stat) => (
+          <StatBar
+            label={stat.name}
+            value={stat.months!}
+            max={max}
+            valueText={formatMonths(stat.months!, locale)}
+          />
         ))}
-      </ul>
+      </div>
+      {selfTaught.length > 0 && (
+        <ul class="chips self-taught" aria-label={`${group.name}: ${t.rpg.stats.selfTaught}`}>
+          {selfTaught.map((stat) => (
+            <li>
+              {stat.name} <span class="tag">{t.rpg.stats.selfTaught}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 })}
 
 <style>
-  h3 {
-    margin-bottom: var(--space-s);
+  .note {
+    font-size: var(--step--1);
+    font-style: italic;
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .bars {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .tag {
+    font-size: 0.8em;
+    font-style: italic;
+    font-weight: 400;
   }
 </style>

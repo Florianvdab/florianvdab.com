@@ -2,6 +2,7 @@
 // Inventory: the AI way of working as equipped items, plus the AI and other tools in the backpack.
 import type { Locale } from '../../../i18n/locales';
 import { skillGroups, tr, useTranslations } from '../../../i18n/ui';
+import { skillName } from '../../../lib/stats';
 
 interface Props {
   locale: Locale;
@@ -33,7 +34,7 @@ const tools = skillGroups.filter((group) => ['AI', 'Other'].includes(group.name.
       <h4 class="group-name">{tr(group.name, locale)}</h4>
       <ul class="chips">
         {group.skills.map((skill) => (
-          <li>{tr(skill, locale)}</li>
+          <li>{skillName(skill, locale)}</li>
         ))}
       </ul>
     </>

@@ -22,27 +22,14 @@ const en = {
   location: 'West Flanders, Belgium',
   tagline: 'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) with an AI-first workflow.',
   skipLink: 'Skip to content',
-  nav: {
-    label: 'Main',
-    menu: 'Menu',
-    about: 'About',
-    experience: 'Experience',
-    ai: 'AI',
-    projects: 'Projects',
-    freelance: 'Freelance',
-    contact: 'Contact',
-  },
   switchTo: { label: 'NL', title: 'Nederlandse versie' },
   darkMode: 'Dark mode',
   hero: {
     greeting: "Hi, I'm Florian.",
-    seeWork: 'See my work',
     hire: 'Hire me for a website',
     downloadCv: 'Download CV',
-    portraitAlt: 'Portrait of Florian Vandenabeele',
   },
   about: {
-    title: 'About',
     paragraphs: [
       "I'm a full-stack developer from West Flanders. Since 2021 I've worked on a cloud-based ERP, payment terminals and an EV-charging backend, and today I help modernise Belgian federal government applications.",
       "Most of my work is Java and Spring on the backend with Vue/Nuxt on the front, plus Flutter and Android when there's a mobile side to it.",
@@ -55,7 +42,6 @@ const en = {
     },
   },
   experience: {
-    title: 'Experience',
     present: 'Present',
     for: 'for',
     skills: 'Skills',
@@ -67,7 +53,6 @@ const en = {
     },
     workMode: { 'On-site': 'On-site', Hybrid: 'Hybrid', Remote: 'Remote' },
   },
-  skills: { title: 'Skills' },
   ai: {
     title: 'AI-assisted development',
     intro:
@@ -96,7 +81,6 @@ const en = {
     },
   },
   projects: {
-    title: 'Projects',
     sourceCode: 'Source code',
     liveDemo: 'Live demo',
     privateRepo: 'Private repo',
@@ -227,27 +211,14 @@ const nl = {
   location: 'West-Vlaanderen, België',
   tagline: 'Full-stack developer (Java/Spring, Vue/Nuxt, Flutter) met een AI-first workflow.',
   skipLink: 'Naar de inhoud',
-  nav: {
-    label: 'Hoofdmenu',
-    menu: 'Menu',
-    about: 'Over mij',
-    experience: 'Ervaring',
-    ai: 'AI',
-    projects: 'Projecten',
-    freelance: 'Freelance',
-    contact: 'Contact',
-  },
   switchTo: { label: 'EN', title: 'English version' },
   darkMode: 'Donkere modus',
   hero: {
     greeting: 'Hoi, ik ben Florian.',
-    seeWork: 'Bekijk mijn werk',
     hire: 'Laat een website maken',
     downloadCv: 'Download cv',
-    portraitAlt: 'Portret van Florian Vandenabeele',
   },
   about: {
-    title: 'Over mij',
     paragraphs: [
       'Ik ben een full-stack developer uit West-Vlaanderen. Sinds 2021 werkte ik aan een cloudgebaseerd ERP, betaalterminals en een backend voor het laden van elektrische voertuigen. Vandaag help ik om applicaties van de Belgische overheid te moderniseren.',
       'Meestal werk ik met Java en Spring in de backend en Vue/Nuxt in de frontend, aangevuld met Flutter en Android als er een mobiele kant aan zit.',
@@ -260,7 +231,6 @@ const nl = {
     },
   },
   experience: {
-    title: 'Ervaring',
     present: 'Heden',
     for: 'voor',
     skills: 'Vaardigheden',
@@ -272,7 +242,6 @@ const nl = {
     },
     workMode: { 'On-site': 'Op locatie', Hybrid: 'Hybride', Remote: 'Op afstand' },
   },
-  skills: { title: 'Vaardigheden' },
   ai: {
     title: 'Ontwikkelen met AI',
     intro:
@@ -301,7 +270,6 @@ const nl = {
     },
   },
   projects: {
-    title: 'Projecten',
     sourceCode: 'Broncode',
     liveDemo: 'Live demo',
     privateRepo: 'Private repo',
@@ -417,8 +385,14 @@ export function useTranslations(locale: Locale): Dictionary {
   return dictionaries[locale] as Dictionary;
 }
 
-/** Skill groups. A plain string is the same in every language. */
-export const skillGroups: { name: Localized; skills: (string | Localized)[] }[] = [
+/**
+ * A skill. A plain string is the same in every language. `match` lists the names this skill has in
+ * the experience collection's `skills` when they differ (used to compute the Stats panel's bars).
+ */
+export type Skill = string | Localized | { name: string | Localized; match: string[] };
+
+/** Skill groups. */
+export const skillGroups: { name: Localized; skills: Skill[] }[] = [
   {
     name: { en: 'Backend', nl: 'Backend' },
     skills: [
@@ -436,7 +410,13 @@ export const skillGroups: { name: Localized; skills: (string | Localized)[] }[] 
     name: { en: 'Frontend', nl: 'Frontend' },
     skills: ['Vue', 'Nuxt', 'React', 'TypeScript', 'GWT'],
   },
-  { name: { en: 'Mobile', nl: 'Mobiel' }, skills: ['Flutter (Dart)', 'Android (Java & Kotlin)'] },
+  {
+    name: { en: 'Mobile', nl: 'Mobiel' },
+    skills: [
+      { name: 'Flutter (Dart)', match: ['Flutter', 'Dart'] },
+      { name: 'Android (Java & Kotlin)', match: ['Android'] },
+    ],
+  },
   {
     name: { en: 'Data & Ops', nl: 'Data & Ops' },
     skills: [
@@ -452,7 +432,7 @@ export const skillGroups: { name: Localized; skills: (string | Localized)[] }[] 
       'Firebase',
       'Jenkins',
       'GitHub Actions',
-      'Elastic (ELK, APM)',
+      { name: 'Elastic (ELK, APM)', match: ['ELK'] },
       { en: 'Linux/home server', nl: 'Linux/homelab' },
     ],
   },
