@@ -1,0 +1,92 @@
+---
+// Companion: Nala, the family Keeshond (docs/RPG-PLAN.md §9 Q-pet). Stats are game flavour.
+import StatBar from '../StatBar.astro';
+import { site } from '../../../data/site';
+import type { Locale } from '../../../i18n/locales';
+import { useTranslations } from '../../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = useTranslations(Astro.props.locale);
+const c = t.rpg.companion;
+const stats = (['guard', 'bark', 'play', 'cuddle'] as const).map((key) => ({
+  label: c.stats[key],
+  value: site.companion[key],
+}));
+---
+
+<div class="card">
+  <slot name="portrait" />
+  <div class="info">
+    <h3>{c.name}</h3>
+    <dl>
+      <div>
+        <dt>{c.species}</dt>
+        <dd>{c.speciesValue}</dd>
+      </div>
+      <div>
+        <dt>{c.age}</dt>
+        <dd>{c.ageValue}</dd>
+      </div>
+      <div>
+        <dt>{c.loves}</dt>
+        <dd>{c.lovesValue}</dd>
+      </div>
+    </dl>
+  </div>
+</div>
+<div class="stats">
+  {stats.map((stat) => (
+    <StatBar
+      label={stat.label}
+      value={stat.value}
+      max={100}
+      valueText={stat.value >= 100 ? c.max : `${stat.value}/100`}
+    />
+  ))}
+</div>
+
+<style>
+  .card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m);
+    align-items: center;
+  }
+
+  .info {
+    display: grid;
+    flex: 1 1 14rem;
+    gap: var(--space-s);
+  }
+
+  h3 {
+    font-size: var(--step-2);
+  }
+
+  dl {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-xs);
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dt::after {
+    content: ':';
+  }
+
+  .stats {
+    display: grid;
+    gap: var(--space-m);
+  }
+</style>

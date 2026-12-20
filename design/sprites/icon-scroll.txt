@@ -1,0 +1,14 @@
+# Tab icon: Quest log (scroll). 12×12.
+---
+..eeeeeeee..
+.eccccccccOe
+eOcecccccceO
+eOcccccccceO
+.ecceeeecce.
+.ecccccccce.
+.ecceeeeece.
+.eccccccce..
+.ecceeeccce.
+eOcccccccceO
+eOcccccccOe.
+.eeeeeeeee..

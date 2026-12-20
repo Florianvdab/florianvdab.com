@@ -1,0 +1,32 @@
+---
+// Trophies: the projects as loot cards, featured first, then by `order`.
+import { getCollection } from 'astro:content';
+import TrophyCard from '../TrophyCard.astro';
+import type { Locale } from '../../../i18n/locales';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const projects = (await getCollection('projects')).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order,
+);
+---
+
+<ul class="trophies">
+  {projects.map((project) => (
+    <li>
+      <TrophyCard project={project} locale={locale} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .trophies {
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+</style>

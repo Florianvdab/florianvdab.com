@@ -16,4 +16,6 @@ export const site = {
     github: 'https://github.com/Florianvdab',
     linkedin: 'https://www.linkedin.com/in/florianvdab/',
   },
+  /** Nala's stats on the Companion card, out of 100. Game flavour, not measurements. */
+  companion: { guard: 90, bark: 95, play: 85, cuddle: 100 },
 } as const;

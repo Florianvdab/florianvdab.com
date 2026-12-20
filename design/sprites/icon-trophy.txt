@@ -1,0 +1,14 @@
+# Tab icon: Trophies (cup). 12×12.
+---
+.eeeeeeeeee.
+eyyyyyyyywye
+eyyyyyyyywye
+eyyyyyyywyye
+.eyyyyyyyye.
+..eYyyyyYe..
+...eYyyYe...
+....eyye....
+....eYYe....
+...eeyyee...
+..eYYYYYYe..
+..eeeeeeee..

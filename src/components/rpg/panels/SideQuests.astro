@@ -1,0 +1,82 @@
+---
+// Side quests: hobbies. Sports is Florian's own joke: an unstarted quest with an empty bar.
+import PixelIcon from '../PixelIcon.astro';
+import StatBar from '../StatBar.astro';
+import type { Locale } from '../../../i18n/locales';
+import { useTranslations } from '../../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = useTranslations(Astro.props.locale);
+const s = t.rpg.sideQuests;
+const quests = [
+  { icon: 'controller', title: t.about.hobbies.gaming, text: s.games },
+  { icon: 'book', title: t.about.hobbies.reading },
+  { icon: 'server', title: t.about.hobbies.server },
+];
+---
+
+<p class="intro">{t.about.outside}</p>
+<ul class="quests">
+  {quests.map((quest) => (
+    <li class="quest">
+      <PixelIcon name={quest.icon} scale={3} />
+      <div>
+        <h3>{quest.title}</h3>
+        {quest.text && <p>{quest.text}</p>}
+      </div>
+    </li>
+  ))}
+  <li class="quest unstarted">
+    <PixelIcon name="dumbbell" scale={3} />
+    <div class="grow">
+      <h3>{s.sports}</h3>
+      <StatBar label={s.sports} value={0} max={100} valueText={s.sportsStatus} muted hideLabel />
+    </div>
+  </li>
+</ul>
+
+<style>
+  .intro {
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .quests {
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .quest {
+    display: flex;
+    gap: var(--space-m);
+    align-items: flex-start;
+    padding: var(--space-s) var(--space-m);
+    background: var(--color-surface);
+    border: 2px solid var(--color-line);
+  }
+
+  .grow {
+    flex: 1;
+  }
+
+  h3 {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+
+  .unstarted {
+    border-style: dashed;
+    background: transparent;
+  }
+
+  .unstarted :global(.pixel-icon) {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+</style>

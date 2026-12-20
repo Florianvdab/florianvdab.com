@@ -1,0 +1,242 @@
+---
+// The character header: name, level and class, XP bar, and the controls that must always be
+// visible (CV, contact, quest, theme, language).
+import { getCollection } from 'astro:content';
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import { homePath, htmlLang, locales, type Locale } from '../../i18n/locales';
+import SegmentBar from './SegmentBar.astro';
+import { useTranslations } from '../../i18n/ui';
+import { formatMonths } from '../../lib/duration';
+import { characterLevel, firstStart } from '../../lib/level';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const other = locales.find((l) => l !== locale)!;
+const jobs = (await getCollection('experience')).map((job) => job.data);
+const level = characterLevel(firstStart(jobs));
+const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)}`;
+---
+
+<header class="hud">
+  <div class="bar container wide">
+    <div class="identity">
+      <h1 class="name">{site.name}</h1>
+      <p class="class-line">
+        <span class="level">
+          <abbr title={t.rpg.levelLong}>{t.rpg.level}</abbr> {level.level}
+        </span>
+        <span class="class">{t.rpg.class}</span>
+        <span class="location">
+          <Icon name="map-pin" size={16} />
+          {t.location}
+        </span>
+      </p>
+      <div class="xp">
+        <span class="xp-label" id="xp-label">
+          {t.rpg.xp}
+        </span>
+        <SegmentBar filled={level.monthsIntoLevel} segments={12} />
+        <progress
+          class="visually-hidden"
+          max="12"
+          value={level.monthsIntoLevel}
+          aria-labelledby="xp-label"
+          aria-describedby="xp-next"
+        ></progress>
+        <span class="xp-next" id="xp-next">
+          {nextLevel}
+        </span>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="hud-button" href={site.cv.href} download>
+        <Icon name="download" size={18} />
+        {t.hero.downloadCv}
+      </a>
+      <a class="hud-button" href={`mailto:${site.email}`}>
+        <Icon name="mail" size={18} />
+        {t.rpg.getInTouch}
+      </a>
+      <button type="button" class="hud-button quest" data-quest-reopen hidden>
+        <span aria-hidden="true">❗</span>
+        {t.rpg.quest.reopen}
+      </button>
+      <button
+        type="button"
+        class="hud-button square"
+        data-theme-toggle
+        aria-pressed="false"
+        title={t.darkMode}
+        hidden
+      >
+        <Icon name="moon" class="when-light" />
+        <Icon name="sun" class="when-dark" />
+        <span class="visually-hidden">{t.darkMode}</span>
+      </button>
+      <a
+        class="hud-button square lang"
+        href={homePath(other)}
+        hreflang={htmlLang[other]}
+        lang={htmlLang[other]}
+        aria-label={t.switchTo.title}
+        title={t.switchTo.title}
+      >
+        {t.switchTo.label}
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hud {
+    background: var(--color-surface);
+    border-bottom: 4px solid var(--color-line);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    padding-block: var(--space-s);
+  }
+
+  .identity {
+    display: grid;
+    gap: var(--space-2xs);
+    min-width: min(100%, 18rem);
+  }
+
+  .name {
+    font-size: clamp(1.35rem, 1rem + 1.6vw, 2rem);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .class-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+  }
+
+  .level {
+    padding: 0 var(--space-xs);
+    background: var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    font-weight: 700;
+  }
+
+  .level abbr {
+    text-decoration: none;
+  }
+
+  .location {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+  }
+
+  .location :global(.icon) {
+    color: var(--color-accent);
+  }
+
+  .xp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    font-size: var(--step--1);
+  }
+
+  .xp-label {
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+
+  .xp :global(.bar) {
+    flex: 1 1 8rem;
+    max-width: 16rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .hud-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 2.5rem;
+    padding: 0 var(--space-s);
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: 2px solid var(--color-text);
+    box-shadow: 0 3px 0 var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .hud-button.square {
+    width: 2.5rem;
+    padding: 0;
+  }
+
+  .hud-button:hover,
+  .hud-button:focus-visible {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .hud-button:active {
+    translate: 0 2px;
+    box-shadow: 0 1px 0 var(--color-text);
+  }
+
+  .hud-button[hidden] {
+    display: none;
+  }
+
+  .hud-button :global(.icon) {
+    flex-shrink: 0;
+  }
+
+  /* Revealed by public/theme.js; the moon shows while light, the sun while dark. */
+  [data-theme-toggle][aria-pressed='true'] :global(.when-light),
+  [data-theme-toggle][aria-pressed='false'] :global(.when-dark) {
+    display: none;
+  }
+
+  .lang {
+    letter-spacing: 0.04em;
+  }
+
+  /* Phones: CV and contact as icon + short label stay; everything fits two rows. */
+  @media (max-width: 29.99rem) {
+    .actions {
+      width: 100%;
+    }
+
+    .hud-button:not(.square) {
+      flex: 1 1 auto;
+    }
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+// MMO-style objective list for the first quest (docs/RPG-PLAN.md §4a). Only shown with JavaScript:
+// the script reveals it after the quest dialogue closes and ticks objectives as panels open.
+import type { Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = useTranslations(Astro.props.locale);
+const q = t.rpg.quest;
+const objectives = [
+  { panel: 'stats', text: q.objectives.stats },
+  { panel: 'quests', text: q.objectives.quests },
+  { panel: 'companion', text: q.objectives.companion },
+  { panel: 'guild', text: q.objectives.guild },
+];
+---
+
+<aside class="tracker frame" data-tracker hidden aria-labelledby="tracker-title">
+  <div class="tracker-head">
+    <p id="tracker-title" class="tracker-title">
+      <span aria-hidden="true">❗</span>
+      {q.name}
+    </p>
+    <button
+      type="button"
+      class="tracker-toggle"
+      data-tracker-toggle
+      aria-expanded="true"
+      aria-controls="tracker-list"
+      data-label-collapse={q.collapse}
+      data-label-expand={q.expand}
+      title={q.collapse}
+    >
+      <span aria-hidden="true" class="when-open">
+        ▾
+      </span>
+      <span aria-hidden="true" class="when-closed">
+        ▸
+      </span>
+      <span class="visually-hidden">{q.collapse}</span>
+    </button>
+  </div>
+  <ul id="tracker-list" class="tracker-list">
+    {objectives.map((objective) => (
+      <li data-objective={objective.panel}>
+        <a href={`#${objective.panel}`}>{objective.text}</a>
+      </li>
+    ))}
+  </ul>
+</aside>
+
+<style>
+  .tracker {
+    width: min(15rem, 100%);
+    padding: var(--space-xs) var(--space-s);
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    font-size: var(--step--1);
+  }
+
+  .tracker[hidden] {
+    display: none;
+  }
+
+  .tracker-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .tracker-title {
+    flex: 1;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .tracker-toggle {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    background: none;
+    color: var(--color-text);
+    border: 2px solid var(--color-text);
+    cursor: pointer;
+  }
+
+  .tracker-toggle[aria-expanded='false'] .when-open,
+  .tracker-toggle[aria-expanded='true'] .when-closed {
+    display: none;
+  }
+
+  .tracker-list {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tracker-list[hidden] {
+    display: none;
+  }
+
+  .tracker-list li {
+    position: relative;
+    padding-left: 1.6em;
+  }
+
+  .tracker-list li::before {
+    content: '';
+    position: absolute;
+    top: 0.3em;
+    left: 0;
+    width: 0.95em;
+    height: 0.95em;
+    border: 2px solid var(--color-text);
+    background: var(--color-bg);
+  }
+
+  .tracker-list li.done::before {
+    content: '✓';
+    display: grid;
+    place-items: center;
+    font-size: 0.8em;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .tracker-list li.done a {
+    text-decoration: line-through;
+  }
+</style>

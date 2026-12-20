@@ -1,0 +1,137 @@
+---
+// One menu panel. Without JavaScript it's a normal section in the page (its id is the tab's anchor);
+// the character-screen script turns it into a panel that slides in from its side.
+import type { Side } from './tabs';
+import type { Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/ui';
+
+interface Props {
+  id: string;
+  title: string;
+  side: Side;
+  locale: Locale;
+}
+
+const { id, title, side, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section
+  id={id}
+  class:list={['panel', `panel-${side}`]}
+  data-panel={id}
+  data-side={side}
+  aria-labelledby={`${id}-title`}
+  tabindex="-1"
+>
+  <div class="panel-frame frame">
+    <header class="panel-head">
+      <button type="button" class="panel-back" data-close hidden>
+        <span aria-hidden="true">◂</span>
+        {t.rpg.back}
+      </button>
+      <h2 id={`${id}-title`}>{title}</h2>
+      <button type="button" class="panel-close" data-close hidden title={t.rpg.close}>
+        <span aria-hidden="true">✕</span>
+        <span class="visually-hidden">{t.rpg.close}</span>
+      </button>
+    </header>
+    <div class="panel-body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .panel {
+    scroll-margin-top: var(--space-m);
+  }
+
+  .panel:focus {
+    outline: none;
+  }
+
+  .panel-frame {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--color-bg);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    border-bottom: 2px solid var(--color-line);
+  }
+
+  h2 {
+    flex: 1;
+    font-size: var(--step-2);
+  }
+
+  .panel-body {
+    display: grid;
+    gap: var(--space-l);
+    padding: var(--space-m);
+  }
+
+  .panel-close,
+  .panel-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 var(--space-s);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .panel-close {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .panel-close:hover,
+  .panel-back:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .panel-close[hidden],
+  .panel-back[hidden] {
+    display: none;
+  }
+
+  /* With JS: the back button on phones/tablets (full-screen sheet), ✕ on desktop (side panel). */
+  :global(.js) .panel-back:not([hidden]) {
+    order: -1;
+  }
+
+  @media (min-width: 64rem) {
+    :global(.js) .panel-back {
+      display: none;
+    }
+  }
+
+  @media (max-width: 63.99rem) {
+    :global(.js) .panel-close {
+      display: none;
+    }
+  }
+
+  /* With JS the panel scrolls inside its own frame. */
+  :global(.js) .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    align-content: start;
+  }
+</style>

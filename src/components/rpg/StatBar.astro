@@ -1,0 +1,65 @@
+---
+// One stat: a label, a segmented pixel bar and its value. A visually hidden native <meter> carries
+// the value for assistive technology.
+import SegmentBar from './SegmentBar.astro';
+
+interface Props {
+  label: string;
+  value: number;
+  max: number;
+  /** Visible value text, e.g. "4 yrs 2 mos" or "MAX". */
+  valueText: string;
+  /** Greyed out (e.g. an unstarted side quest). */
+  muted?: boolean;
+  /** Hide the label visually (when a heading right above already says it). */
+  hideLabel?: boolean;
+}
+
+const { label, value, max, valueText, muted = false, hideLabel = false } = Astro.props;
+const segments = 20;
+---
+
+<div class:list={['stat', { muted }]}>
+  <span class:list={['stat-label', { 'visually-hidden': hideLabel }]} aria-hidden="true">
+    {label}
+  </span>
+  <span class="stat-value" aria-hidden="true">
+    {valueText}
+  </span>
+  <SegmentBar filled={(value / max) * segments} segments={segments} muted={muted} />
+  <meter
+    class="visually-hidden"
+    min="0"
+    max={max}
+    value={value}
+    aria-label={label}
+    aria-valuetext={valueText}
+  ></meter>
+</div>
+
+<style>
+  .stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2xs) var(--space-s);
+    align-items: center;
+  }
+
+  .stat > :global(.bar) {
+    grid-column: 1 / -1;
+  }
+
+  .stat-label {
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-size: var(--step--1);
+    text-align: right;
+  }
+
+  .muted .stat-label,
+  .muted .stat-value {
+    font-style: italic;
+  }
+</style>

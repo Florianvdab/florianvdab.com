@@ -1,0 +1,46 @@
+---
+// One inventory slot: a pixel icon in a framed square, with the item's name under it.
+import PixelIcon from './PixelIcon.astro';
+
+interface Props {
+  name: string;
+  icon: string;
+}
+
+const { name, icon } = Astro.props;
+---
+
+<li class="slot">
+  <span class="slot-box">
+    <PixelIcon name={icon} scale={3} />
+  </span>
+  <span class="slot-name">{name}</span>
+</li>
+
+<style>
+  .slot {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2xs);
+    text-align: center;
+  }
+
+  .slot-box {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    background: var(--color-chip);
+    border: 2px solid var(--color-text);
+    box-shadow:
+      inset 2px 2px 0 var(--color-bg),
+      inset -2px -2px 0 color-mix(in srgb, var(--color-text) 25%, transparent);
+  }
+
+  .slot-name {
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+</style>

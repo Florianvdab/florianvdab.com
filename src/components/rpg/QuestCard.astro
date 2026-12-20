@@ -1,0 +1,145 @@
+---
+// One job as a quest: role and company as the quest title, highlights as ticked objectives.
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../../i18n/locales';
+import { tr, useTranslations } from '../../i18n/ui';
+import { formatDuration, formatYearMonth } from '../../lib/duration';
+
+interface Props {
+  job: CollectionEntry<'experience'>;
+  locale: Locale;
+}
+
+const { job, locale } = Astro.props;
+const { data } = job;
+const t = useTranslations(locale);
+const active = data.end === null;
+const highlights = data.highlights[locale];
+const place = [tr(data.location, locale), data.workMode && t.experience.workMode[data.workMode]];
+const titleId = `quest-${job.id}`;
+---
+
+<article class:list={['quest', { active }]} aria-labelledby={titleId}>
+  <header>
+    <h4 id={titleId}>{tr(data.role, locale)}</h4>
+    <p class="company">
+      {data.company}
+      {data.client && (
+        <span class="client">
+          {' '}
+          · {t.experience.for} {tr(data.client, locale)}
+        </span>
+      )}
+    </p>
+    <p class="meta">
+      <time datetime={data.start}>{formatYearMonth(data.start, locale)}</time>
+      {' – '}
+      {data.end ? (
+        <time datetime={data.end}>{formatYearMonth(data.end, locale)}</time>
+      ) : (
+        <span class="badge">{t.experience.present}</span>
+      )}
+      <span> · {formatDuration(data.start, data.end, undefined, locale)}</span>
+    </p>
+    <p class="meta">{[...place, t.experience.type[data.type]].filter(Boolean).join(' · ')}</p>
+  </header>
+  <p>{data.summary[locale]}</p>
+  {highlights.length > 0 && (
+    <>
+      <p class="objectives-title">{t.rpg.quests.objectives}</p>
+      <ul class="objectives">
+        {highlights.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </>
+  )}
+  <ul class="chips" aria-label={`${t.experience.skills}: ${tr(data.role, locale)}`}>
+    {data.skills.map((skill) => (
+      <li>{skill}</li>
+    ))}
+  </ul>
+</article>
+
+<style>
+  .quest {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    background: var(--color-surface);
+    border: 2px solid var(--color-line);
+  }
+
+  .quest.active {
+    border-color: var(--color-accent);
+    box-shadow: 4px 4px 0 var(--color-accent);
+  }
+
+  header {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  h4 {
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .company {
+    font-weight: 600;
+  }
+
+  .client {
+    font-weight: 400;
+  }
+
+  .meta {
+    font-size: var(--step--1);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0 var(--space-xs);
+    background: var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    font-weight: 600;
+  }
+
+  .objectives-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .objectives {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A ticked box in front of every objective (decorative: the list itself is the content). */
+  .objectives li {
+    position: relative;
+    padding-left: 1.75em;
+  }
+
+  .objectives li::before {
+    content: '✓';
+    position: absolute;
+    top: 0.15em;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 1.15em;
+    height: 1.15em;
+    background: var(--color-bg);
+    border: 2px solid var(--color-text);
+    color: var(--color-text);
+    font-size: 0.85em;
+    font-weight: 800;
+    line-height: 1;
+  }
+</style>

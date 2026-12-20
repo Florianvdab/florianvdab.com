@@ -1,0 +1,14 @@
+# Tab icon: Inventory (leather bag). 12×12.
+---
+....eeee....
+...e....e...
+...e....e...
+..eeeeeeee..
+.eolllllloe.
+eolloyyolloe
+eolloyyolloe
+eoolllllllde
+eoooooooodde
+eodooooodode
+.edddddddde.
+..eeeeeeee..

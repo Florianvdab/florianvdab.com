@@ -1,10 +1,12 @@
-// Dark/light toggle (+ closing the phone menu after a tap): the only JavaScript on the site.
-// Loaded as a classic blocking script in <head>, so a saved choice applies before first paint
-// (no flash of the wrong theme). Without JS the site simply follows the OS setting.
+// Dark/light toggle. Loaded as a classic blocking script in <head>, so a saved choice applies
+// before first paint (no flash of the wrong theme). Without JS the site simply follows the OS setting.
 // The choice lives in localStorage only after a click; it is never sent anywhere.
+// It also marks <html class="js"> before first paint, so the character screen can lay its panels
+// out as sliding panels from the start (the module script in /_astro/ then makes them work).
 (function () {
   var KEY = 'theme';
   var root = document.documentElement;
+  root.classList.add('js');
   var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   function load() {
@@ -50,13 +52,5 @@
 
     systemDark.addEventListener('change', sync);
     sync();
-
-    // The phone menu is a native popover; close it when a link inside it is followed.
-    document.addEventListener('click', function (event) {
-      var link = event.target.closest && event.target.closest('[popover] a');
-      if (!link) return;
-      var menu = link.closest('[popover]');
-      if (menu.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
-    });
   });
 })();

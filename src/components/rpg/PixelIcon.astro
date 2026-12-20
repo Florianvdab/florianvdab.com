@@ -1,0 +1,26 @@
+---
+// A single-frame sprite icon, drawn at a whole-number scale so its pixels stay crisp.
+// Decorative: always next to visible text.
+import { sprite } from '../../lib/sprites';
+
+interface Props {
+  /** Sprite name without the `icon-` prefix, e.g. "sword". */
+  name: string;
+  /** Pixels per sprite pixel. */
+  scale?: 1 | 2 | 3 | 4;
+  class?: string;
+}
+
+const { name, scale = 2, class: className } = Astro.props;
+const image = sprite(`icon-${name}`);
+---
+
+<img
+  src={image.src}
+  width={image.width * scale}
+  height={image.height * scale}
+  alt=""
+  class:list={['pixel', 'pixel-icon', className]}
+  loading="lazy"
+  decoding="async"
+/>

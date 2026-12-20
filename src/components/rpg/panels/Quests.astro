@@ -1,0 +1,42 @@
+---
+// Quest log: the current job as the active quest, earlier jobs as completed quests (newest first).
+import { getCollection } from 'astro:content';
+import QuestCard from '../QuestCard.astro';
+import type { Locale } from '../../../i18n/locales';
+import { useTranslations } from '../../../i18n/ui';
+import { monthIndex } from '../../../lib/duration';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const jobs = (await getCollection('experience')).sort(
+  (a, b) => monthIndex(b.data.start) - monthIndex(a.data.start),
+);
+const active = jobs.filter((job) => job.data.end === null);
+const completed = jobs.filter((job) => job.data.end !== null);
+---
+
+{active.length > 0 && (
+  <section class="group" aria-labelledby="quests-active">
+    <h3 id="quests-active">{t.rpg.quests.active}</h3>
+    {active.map((job) => (
+      <QuestCard job={job} locale={locale} />
+    ))}
+  </section>
+)}
+<section class="group" aria-labelledby="quests-completed">
+  <h3 id="quests-completed">{t.rpg.quests.completed}</h3>
+  {completed.map((job) => (
+    <QuestCard job={job} locale={locale} />
+  ))}
+</section>
+
+<style>
+  .group {
+    display: grid;
+    gap: var(--space-m);
+  }
+</style>

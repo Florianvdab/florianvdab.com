@@ -1,0 +1,75 @@
+---
+// An RPG dialogue box: optional portrait on the left, the speaker's name, then the text.
+import { sprite } from '../../lib/sprites';
+
+interface Props {
+  speaker?: string;
+  /** Sprite name for the portrait (e.g. "portrait"). */
+  portrait?: string;
+  class?: string;
+  id?: string;
+  label?: string;
+}
+
+const { speaker, portrait, class: className, id, label } = Astro.props;
+const image = portrait ? sprite(portrait) : undefined;
+---
+
+<div
+  id={id}
+  class:list={['dialogue', 'frame', className]}
+  aria-label={label}
+  role={label ? 'region' : undefined}
+>
+  {image && (
+    <img
+      class="pixel portrait"
+      src={image.src}
+      width={image.width * 2}
+      height={image.height * 2}
+      alt=""
+    />
+  )}
+  <div class="dialogue-body">
+    {speaker && <p class="speaker">{speaker}</p>}
+    <slot />
+  </div>
+  <slot name="after" />
+</div>
+
+<style>
+  .dialogue {
+    position: relative;
+    display: flex;
+    gap: var(--space-m);
+    align-items: flex-start;
+    padding: var(--space-m);
+    background: var(--color-bg);
+  }
+
+  .portrait {
+    flex-shrink: 0;
+    background: var(--color-surface);
+    outline: 2px solid var(--color-line);
+  }
+
+  .dialogue-body {
+    display: grid;
+    flex: 1;
+    gap: var(--space-s);
+    min-width: 0;
+  }
+
+  .speaker {
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  @media (max-width: 35.99rem) {
+    .portrait {
+      display: none;
+    }
+  }
+</style>

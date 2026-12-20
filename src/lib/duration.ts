@@ -33,7 +33,12 @@ export function formatDuration(
 ): string {
   const months = monthIndex(end ?? currentYearMonth(now)) - monthIndex(start) + 1;
   if (months < 1) throw new Error(`End (${end}) is before start (${start})`);
+  return formatMonths(months, locale);
+}
 
+/** A number of months as "1 yr 4 mos" / "1 jaar 4 maanden". */
+export function formatMonths(months: number, locale: Locale = 'en'): string {
+  if (!Number.isInteger(months) || months < 1) throw new Error(`Expected ≥ 1 month, got ${months}`);
   const years = Math.floor(months / 12);
   const rest = months % 12;
   const { yr, mo } = units[locale];

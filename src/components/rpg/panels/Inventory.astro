@@ -1,0 +1,74 @@
+---
+// Inventory: the AI way of working as equipped items, plus the AI and other tools in the backpack.
+import type { Locale } from '../../../i18n/locales';
+import { skillGroups, tr, useTranslations } from '../../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const { points } = t.ai;
+const equipped = [points.sandbox, points.workflows, points.docs, points.models, points.local];
+const tools = skillGroups.filter((group) => ['AI', 'Other'].includes(group.name.en));
+---
+
+<section aria-labelledby="inventory-ai">
+  <h3 id="inventory-ai">{t.ai.title}</h3>
+  <p class="intro">{t.ai.intro}</p>
+  <ul class="equipped">
+    {equipped.map((item) => (
+      <li>
+        <h4>{item.title}</h4>
+        <p>{item.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+<section aria-labelledby="inventory-tools">
+  <h3 id="inventory-tools">{t.rpg.inventory.tools}</h3>
+  {tools.map((group) => (
+    <>
+      <h4 class="group-name">{tr(group.name, locale)}</h4>
+      <ul class="chips">
+        {group.skills.map((skill) => (
+          <li>{tr(skill, locale)}</li>
+        ))}
+      </ul>
+    </>
+  ))}
+</section>
+
+<style>
+  h3 {
+    margin-bottom: var(--space-s);
+  }
+
+  .intro {
+    margin-bottom: var(--space-m);
+  }
+
+  .equipped {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+
+  .equipped li {
+    padding: var(--space-s) var(--space-m);
+    background: var(--color-surface);
+    border: 2px solid var(--color-line);
+  }
+
+  h4 {
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+
+  .group-name {
+    margin-block: var(--space-m) var(--space-xs);
+  }
+</style>

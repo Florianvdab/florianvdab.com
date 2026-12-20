@@ -1,0 +1,15 @@
+# 9-slice panel frame for CSS border-image: slice 4 px on every side, centre left transparent.
+# Espresso outline, copper band, brass highlight, espresso inner line.
+---
+..eeeeeeee..
+.eooooooooe.
+eoOOOOOOOOoe
+eoOeeeeeeOoe
+eoOe....eOoe
+eoOe....eOoe
+eoOe....eOoe
+eoOe....eOoe
+eoOeeeeeeOoe
+eoOOOOOOOOoe
+.eooooooooe.
+..eeeeeeee..

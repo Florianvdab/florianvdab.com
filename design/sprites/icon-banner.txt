@@ -1,0 +1,14 @@
+# Tab icon: Guild (banner on a pole). 12×12.
+---
+.yy.........
+.ddeeeeeeee.
+.deoooooooe.
+.deoOyyOoe..
+.deooyyooe..
+.deoOyyOoe..
+.deooooooe..
+.deoooooooe.
+.deooe..eoe.
+.dee.....ee.
+.d..........
+.D..........

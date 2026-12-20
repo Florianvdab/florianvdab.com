@@ -1,0 +1,122 @@
+---
+// Guild: the freelance offer ("recruit me") and every way to get in touch.
+import Icon, { type IconName } from '../../Icon.astro';
+import { site } from '../../../data/site';
+import type { Locale } from '../../../i18n/locales';
+import { useTranslations } from '../../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = useTranslations(Astro.props.locale);
+const { points } = t.freelance;
+const offer: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'zap', ...points.fast },
+  { icon: 'wallet', ...points.cheap },
+  { icon: 'key', ...points.yours },
+];
+const mail = `mailto:${site.email}?subject=${encodeURIComponent(t.freelance.mailSubject)}`;
+---
+
+<section aria-labelledby="guild-freelance">
+  <h3 id="guild-freelance">{t.freelance.title}</h3>
+  <p class="intro">{t.freelance.intro}</p>
+  <ul class="points">
+    {offer.map((point) => (
+      <li>
+        <Icon name={point.icon} size={24} />
+        <div>
+          <h4>{point.title}</h4>
+          <p>{point.text}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <a class="button" href={mail}>
+    <Icon name="mail" />
+    {t.freelance.cta}
+  </a>
+</section>
+<section aria-labelledby="guild-contact">
+  <h3 id="guild-contact">{t.contact.title}</h3>
+  <p class="intro">{t.contact.intro}</p>
+  <ul class="channels">
+    <li>
+      <a href={`mailto:${site.email}`}>
+        <Icon name="mail" />
+        {site.email}
+      </a>
+    </li>
+    <li>
+      <a href={site.social.github}>
+        <Icon name="github" />
+        github.com/{site.handle}
+      </a>
+    </li>
+    <li>
+      <a href={site.social.linkedin}>
+        <Icon name="linkedin" />
+        LinkedIn
+      </a>
+    </li>
+    <li>
+      <a href={site.cv.href} download>
+        <Icon name="download" />
+        {t.contact.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+  }
+
+  .points {
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li,
+  .channels a {
+    display: flex;
+    gap: var(--space-s);
+    align-items: flex-start;
+  }
+
+  .points :global(.icon),
+  .channels :global(.icon) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  h4 {
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+
+  .channels {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+
+  .channels a {
+    align-items: center;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .meta {
+    font-size: var(--step--1);
+    font-weight: 400;
+  }
+</style>

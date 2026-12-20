@@ -1,0 +1,32 @@
+---
+// Stats: the skill groups (AI and Other live in the Inventory panel).
+import type { Locale } from '../../../i18n/locales';
+import { skillGroups, tr } from '../../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const groups = skillGroups.filter((group) => !['AI', 'Other'].includes(group.name.en));
+---
+
+{groups.map((group) => {
+  const id = `stats-${group.name.en.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+  return (
+    <section aria-labelledby={id}>
+      <h3 id={id}>{tr(group.name, locale)}</h3>
+      <ul class="chips">
+        {group.skills.map((skill) => (
+          <li>{tr(skill, locale)}</li>
+        ))}
+      </ul>
+    </section>
+  );
+})}
+
+<style>
+  h3 {
+    margin-bottom: var(--space-s);
+  }
+</style>

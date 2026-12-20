@@ -1,0 +1,14 @@
+# Tab icon: Side quests (folded map with a route). 12×12.
+---
+.eee.eee.ee.
+eccceSSSecce
+ecrcesSSecce
+ecrcesrSecce
+eccresSrecce
+eccceSsSerce
+ecccesSSecre
+ecccesSSecce
+ecccesSSecre
+eccceSSSrrce
+.eee.eee.ee.
+............

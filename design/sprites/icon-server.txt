@@ -1,0 +1,14 @@
+# Side quest icon: home server (rack unit with LEDs). 12×12.
+---
+.eeeeeeeeee.
+emmmmmmmmmme
+emvmxxxxxxme
+emmmmmmmmmme
+eMMMMMMMMMMe
+emmmmmmmmmme
+emvmxxxxxxme
+emmmmmmmmmme
+eMMMMMMMMMMe
+emmmmmmmmmme
+emrmxxxxxxme
+.eeeeeeeeee.

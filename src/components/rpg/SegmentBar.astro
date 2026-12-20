@@ -1,0 +1,44 @@
+---
+// A pixel bar of `segments` blocks, `filled` of them lit. Decorative (aria-hidden): pair it with
+// the real value as text or a native <meter>/<progress>. Counts are computed at build time, so it
+// needs no inline style (the CSP forbids those).
+interface Props {
+  filled: number;
+  segments: number;
+  muted?: boolean;
+}
+
+const { segments, muted = false } = Astro.props;
+const filled = Math.max(0, Math.min(segments, Math.round(Astro.props.filled)));
+---
+
+<span class:list={['bar', { muted }]} aria-hidden="true">
+  {Array.from({ length: segments }, (_, i) => (
+    <span class:list={['seg', { on: i < filled }]} />
+  ))}
+</span>
+
+<style>
+  .bar {
+    display: flex;
+    gap: 2px;
+    height: 14px;
+    padding: 2px;
+    background: var(--color-text);
+  }
+
+  .seg {
+    flex: 1;
+    min-width: 2px;
+    background: var(--color-chip);
+  }
+
+  .seg.on {
+    background: var(--color-accent);
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--color-text) 30%, transparent);
+  }
+
+  .muted {
+    opacity: 0.6;
+  }
+</style>

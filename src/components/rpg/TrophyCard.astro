@@ -1,9 +1,10 @@
 ---
+// One project as a loot card: rarity stripe (featured = rare), title, pitch, highlights, tech, links.
 import type { CollectionEntry } from 'astro:content';
-import Icon from './Icon.astro';
-import { site } from '../data/site';
-import type { Locale } from '../i18n/locales';
-import { tr, useTranslations } from '../i18n/ui';
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n/locales';
+import { tr, useTranslations } from '../../i18n/ui';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -12,7 +13,7 @@ interface Props {
 
 const { project, locale } = Astro.props;
 const t = useTranslations(locale);
-const { repo, demo, tech } = project.data;
+const { repo, demo, tech, featured } = project.data;
 const title = tr(project.data.title, locale);
 const badge = project.data.badge && tr(project.data.badge, locale);
 const isPrivate = project.data.private;
@@ -20,7 +21,7 @@ const titleId = `project-${project.id}`;
 const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.projects.demoSubject}: ${title}`)}`;
 ---
 
-<article class="card" aria-labelledby={titleId}>
+<article class:list={['card', { featured }]} aria-labelledby={titleId}>
   <h3 id={titleId}>{title}</h3>
   <p class="pitch">{project.data.pitch[locale]}</p>
   <ul class="highlights">
@@ -80,14 +81,23 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
 
 <style>
   .card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-m);
-    height: 100%;
-    padding: var(--space-l);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-m);
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    padding-left: calc(var(--space-m) + 6px);
+    background: var(--color-surface);
+    border: 2px solid var(--color-line);
+    /* Rarity stripe: sage for common, copper for featured ("rare") loot. */
+    box-shadow: inset 6px 0 0 var(--color-line);
+  }
+
+  .card.featured {
+    border-color: var(--color-accent);
+    box-shadow: inset 6px 0 0 var(--color-accent);
+  }
+
+  h3 {
+    font-size: var(--step-1);
   }
 
   .pitch {
@@ -102,6 +112,7 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
   }
 
   .highlights li::marker {
+    content: '◆ ';
     color: var(--color-accent);
   }
 
@@ -110,9 +121,8 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-s) var(--space-l);
-    margin-top: auto;
-    padding-top: var(--space-m);
-    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-s);
+    border-top: 2px dashed var(--color-line);
   }
 
   .links a {
@@ -127,8 +137,7 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
     align-items: center;
     gap: var(--space-xs);
     padding: var(--space-2xs) var(--space-s);
-    background: var(--color-surface);
-    border-radius: 999px;
+    background: var(--color-chip);
     font-size: var(--step--1);
     font-weight: 500;
   }

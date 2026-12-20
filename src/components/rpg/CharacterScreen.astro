@@ -1,0 +1,260 @@
+---
+// The whole page for one locale: header, the character screen (menu tabs, scene, panels) and footer.
+// Without JavaScript every panel is a normal section below the scene, so the full CV is readable;
+// src/scripts/character-screen.ts turns them into sliding panels.
+import DialogueBox from './DialogueBox.astro';
+import Hud from './Hud.astro';
+import Panel from './Panel.astro';
+import QuestTracker from './QuestTracker.astro';
+import Scene from './Scene.astro';
+import TabList from './TabList.astro';
+import { tabs } from './tabs';
+import Companion from './panels/Companion.astro';
+import Guild from './panels/Guild.astro';
+import Inventory from './panels/Inventory.astro';
+import Quests from './panels/Quests.astro';
+import SideQuests from './panels/SideQuests.astro';
+import Stats from './panels/Stats.astro';
+import Trophies from './panels/Trophies.astro';
+import Footer from '../Footer.astro';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const q = t.rpg.quest;
+const firstName = site.name.split(' ')[0];
+const content = {
+  stats: Stats,
+  quests: Quests,
+  trophies: Trophies,
+  inventory: Inventory,
+  companion: Companion,
+  'side-quests': SideQuests,
+  guild: Guild,
+} as const;
+---
+
+<Hud locale={locale} />
+<main id="main" tabindex="-1">
+  <div class="screen container wide" data-screen>
+    <TabList side="left" locale={locale} />
+    <div class="stage">
+      <Scene locale={locale} />
+      <QuestTracker locale={locale} />
+      <DialogueBox
+        id="quest-dialog"
+        class="quest-dialog"
+        speaker={firstName}
+        label={`${q.badge} ${q.name}`}
+      >
+        <p class="quest-title">
+          <span aria-hidden="true">❗</span>
+          {q.badge} <em>{q.name}</em>
+        </p>
+        <p data-typewriter>{q.line}</p>
+        <ul class="choices">
+          <li>
+            <a href={site.cv.href} download data-choice="recruiter">
+              <span aria-hidden="true">📜</span>
+              {q.choices.recruiter} <span aria-hidden="true">→</span>
+              <em>{q.choices.recruiterAction}</em>
+            </a>
+          </li>
+          <li>
+            <a href="#guild" data-choice="website">
+              <span aria-hidden="true">🔨</span>
+              {q.choices.website}
+            </a>
+          </li>
+          <li>
+            <a href="#quests" data-choice="explore">
+              <span aria-hidden="true">🗺️</span>
+              {q.choices.explore}
+            </a>
+          </li>
+        </ul>
+        <button type="button" class="dialog-close" slot="after" data-quest-close hidden>
+          <span aria-hidden="true">✕</span>
+          <span class="visually-hidden">{t.rpg.close}</span>
+        </button>
+      </DialogueBox>
+    </div>
+    <TabList side="right" locale={locale} />
+    <DialogueBox class="about" speaker={firstName}>
+      <p class="greeting">{t.hero.greeting}</p>
+      <p class="tagline">{t.tagline}</p>
+      {t.about.paragraphs.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+      <div class="cta">
+        <a class="button" href="#guild">
+          {t.hero.hire}
+        </a>
+        <a class="button secondary" href={site.cv.href} download>
+          {t.hero.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
+        </a>
+      </div>
+    </DialogueBox>
+    <div class="panels">
+      {tabs.map((tab) => {
+        const Content = content[tab.id];
+        return (
+          <Panel id={tab.id} title={t.rpg.tabs[tab.key]} side={tab.side} locale={locale}>
+            <Content locale={locale} />
+          </Panel>
+        );
+      })}
+    </div>
+  </div>
+</main>
+<Footer locale={locale} />
+
+<style>
+  /* ---- Layout without JS, phones first: scene, menu (2 columns), intro, then every panel. ---- */
+  .screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'stage stage'
+      'left right'
+      'about about'
+      'panels panels';
+    gap: var(--space-m);
+    padding-block: var(--space-m) var(--space-xl);
+  }
+
+  .screen > :global(.tabs-left) {
+    grid-area: left;
+  }
+
+  .screen > :global(.tabs-right) {
+    grid-area: right;
+  }
+
+  .stage {
+    grid-area: stage;
+    position: relative;
+    display: grid;
+    gap: var(--space-m);
+    min-width: 0;
+  }
+
+  .screen > :global(.about) {
+    grid-area: about;
+  }
+
+  .panels {
+    grid-area: panels;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-l);
+    min-width: 0;
+  }
+
+  .quest-title {
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .choices {
+    display: grid;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .choices a {
+    display: inline-block;
+    padding: var(--space-2xs) var(--space-xs);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .choices a::before {
+    content: '▸ ';
+    color: var(--color-accent);
+    opacity: 0;
+  }
+
+  .choices a:hover,
+  .choices a:focus-visible {
+    background: var(--color-chip);
+  }
+
+  .choices a:hover::before,
+  .choices a:focus-visible::before {
+    opacity: 1;
+  }
+
+  .dialog-close {
+    position: absolute;
+    top: var(--space-2xs);
+    right: var(--space-2xs);
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: 2px solid var(--color-text);
+    cursor: pointer;
+  }
+
+  .dialog-close[hidden] {
+    display: none;
+  }
+
+  .greeting {
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .tagline {
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-xs);
+  }
+
+  .meta {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  /* ---- Desktop without JS: menu | scene | menu, then intro and panels underneath. ---- */
+  @media (min-width: 64rem) {
+    .screen {
+      grid-template-columns: minmax(12.5rem, 1fr) auto minmax(12.5rem, 1fr);
+      grid-template-areas:
+        'left stage right'
+        'about about about'
+        'panels panels panels';
+      gap: var(--space-l);
+    }
+
+    .screen > :global(.tabs-right) :global(ul) {
+      justify-items: end;
+    }
+
+    .screen > :global(.tabs) :global(.tab) {
+      width: 12.5rem;
+    }
+  }
+</style>
