@@ -19,57 +19,66 @@ const offer: { icon: IconName; title: string; text: string }[] = [
 const mail = `mailto:${site.email}?subject=${encodeURIComponent(t.freelance.mailSubject)}`;
 ---
 
-<section aria-labelledby="guild-freelance">
-  <h3 id="guild-freelance">{t.freelance.title}</h3>
-  <p class="intro">{t.freelance.intro}</p>
-  <ul class="points">
-    {offer.map((point) => (
+<div class="layout">
+  <section aria-labelledby="guild-freelance">
+    <h3 id="guild-freelance">{t.freelance.title}</h3>
+    <p class="intro">{t.freelance.intro}</p>
+    <ul class="points">
+      {offer.map((point) => (
+        <li>
+          <Icon name={point.icon} size={24} />
+          <div>
+            <h4>{point.title}</h4>
+            <p>{point.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <a class="button" href={mail}>
+      <Icon name="mail" />
+      {t.freelance.cta}
+    </a>
+  </section>
+  <section aria-labelledby="guild-contact">
+    <h3 id="guild-contact">{t.contact.title}</h3>
+    <p class="intro">{t.contact.intro}</p>
+    <ul class="channels">
       <li>
-        <Icon name={point.icon} size={24} />
-        <div>
-          <h4>{point.title}</h4>
-          <p>{point.text}</p>
-        </div>
+        <a href={`mailto:${site.email}`}>
+          <Icon name="mail" />
+          {site.email}
+        </a>
       </li>
-    ))}
-  </ul>
-  <a class="button" href={mail}>
-    <Icon name="mail" />
-    {t.freelance.cta}
-  </a>
-</section>
-<section aria-labelledby="guild-contact">
-  <h3 id="guild-contact">{t.contact.title}</h3>
-  <p class="intro">{t.contact.intro}</p>
-  <ul class="channels">
-    <li>
-      <a href={`mailto:${site.email}`}>
-        <Icon name="mail" />
-        {site.email}
-      </a>
-    </li>
-    <li>
-      <a href={site.social.github}>
-        <Icon name="github" />
-        github.com/{site.handle}
-      </a>
-    </li>
-    <li>
-      <a href={site.social.linkedin}>
-        <Icon name="linkedin" />
-        LinkedIn
-      </a>
-    </li>
-    <li>
-      <a href={site.cv.href} download>
-        <Icon name="download" />
-        {t.contact.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
-      </a>
-    </li>
-  </ul>
-</section>
+      <li>
+        <a href={site.social.github}>
+          <Icon name="github" />
+          github.com/{site.handle}
+        </a>
+      </li>
+      <li>
+        <a href={site.social.linkedin}>
+          <Icon name="linkedin" />
+          LinkedIn
+        </a>
+      </li>
+      <li>
+        <a href={site.cv.href} download>
+          <Icon name="download" />
+          {t.contact.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</div>
 
 <style>
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-xl) var(--space-2xl);
+    align-items: start;
+  }
+
   section {
     display: grid;
     gap: var(--space-m);

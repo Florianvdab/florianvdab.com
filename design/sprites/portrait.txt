@@ -1,4 +1,6 @@
 # Dialogue portrait: Florian's head, 24×24, cropped from frame 0 of avatar.txt.
+h #1c1817
+H #3b3433
 
 ---
 ........................

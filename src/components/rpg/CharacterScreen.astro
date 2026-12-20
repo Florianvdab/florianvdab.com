@@ -1,10 +1,12 @@
 ---
-// The whole page for one locale: header, the character screen (menu tabs, scene, panels) and footer.
-// Without JavaScript every panel is a normal section below the scene, so the full CV is readable;
-// src/scripts/character-screen.ts turns them into sliding panels.
+// The whole page for one locale: the header and the character screen (menu tabs, scene, dialogues,
+// panels). Without JavaScript every panel is a normal section below the scene and both dialogues
+// show in full, so the whole CV is readable. src/scripts/character-screen.ts turns the panels into
+// one full-screen overlay (with its own tab bar) and the dialogues into in-game conversations.
 import DialogueBox from './DialogueBox.astro';
 import Hud from './Hud.astro';
 import Panel from './Panel.astro';
+import PixelIcon from './PixelIcon.astro';
 import QuestTracker from './QuestTracker.astro';
 import Scene from './Scene.astro';
 import TabList from './TabList.astro';
@@ -16,7 +18,6 @@ import Quests from './panels/Quests.astro';
 import SideQuests from './panels/SideQuests.astro';
 import Stats from './panels/Stats.astro';
 import Trophies from './panels/Trophies.astro';
-import Footer from '../Footer.astro';
 import { site } from '../../data/site';
 import type { Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
@@ -47,9 +48,11 @@ const content = {
     <div class="stage">
       <Scene locale={locale} />
       <QuestTracker locale={locale} />
+
+      <!-- The first quest (docs/RPG-PLAN.md §4a). -->
       <DialogueBox
         id="quest-dialog"
-        class="quest-dialog"
+        class="scene-dialog"
         speaker={firstName}
         portrait="portrait"
         label={`${q.badge} ${q.name}`}
@@ -80,33 +83,79 @@ const content = {
             </a>
           </li>
         </ul>
-        <button type="button" class="dialog-close" slot="after" data-quest-close hidden>
+        <button type="button" class="dialog-close" slot="after" data-dialog-close hidden>
+          <span aria-hidden="true">✕</span>
+          <span class="visually-hidden">{t.rpg.close}</span>
+        </button>
+      </DialogueBox>
+
+      <!-- Talking to Florian (click him in the scene): the about text, one page at a time. -->
+      <DialogueBox
+        id="about-dialog"
+        class="scene-dialog"
+        speaker={firstName}
+        portrait="portrait"
+        label={t.rpg.talk}
+      >
+        <div class="page" data-page>
+          <p class="greeting" data-typewriter>
+            {t.hero.greeting}
+          </p>
+          <p class="tagline">{t.tagline}</p>
+        </div>
+        {t.about.paragraphs.map((paragraph) => (
+          <div class="page" data-page>
+            <p data-typewriter>{paragraph}</p>
+          </div>
+        ))}
+        <div class="dialog-actions">
+          <button type="button" class="next" data-next hidden>
+            {t.rpg.next}{' '}
+            <span class="blink" aria-hidden="true">
+              ▼
+            </span>
+          </button>
+          <div class="cta" data-cta>
+            <a class="button" href="#guild">
+              {t.hero.hire}
+            </a>
+            <a class="button secondary" href={site.cv.href} download>
+              {t.hero.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
+            </a>
+          </div>
+        </div>
+        <button type="button" class="dialog-close" slot="after" data-dialog-close hidden>
           <span aria-hidden="true">✕</span>
           <span class="visually-hidden">{t.rpg.close}</span>
         </button>
       </DialogueBox>
     </div>
     <TabList side="right" locale={locale} />
-    <DialogueBox class="about" speaker={firstName} portrait="portrait">
-      <p class="greeting">{t.hero.greeting}</p>
-      <p class="tagline">{t.tagline}</p>
-      {t.about.paragraphs.map((paragraph) => (
-        <p>{paragraph}</p>
-      ))}
-      <div class="cta">
-        <a class="button" href="#guild">
-          {t.hero.hire}
-        </a>
-        <a class="button secondary" href={site.cv.href} download>
-          {t.hero.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
-        </a>
+
+    <div class="panels" data-panels>
+      <!-- With JS the panels are one full-screen overlay; this bar switches between them. -->
+      <div class="panel-bar" data-panel-bar hidden>
+        <nav aria-label={t.rpg.menu}>
+          <ul>
+            {tabs.map((tab) => (
+              <li>
+                <a href={`#${tab.id}`} data-panel-link={tab.id} title={t.rpg.tabs[tab.key]}>
+                  <PixelIcon name={tab.icon} />
+                  <span class="bar-label">{t.rpg.tabs[tab.key]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <button type="button" class="bar-close" data-panel-close title={t.rpg.close}>
+          <span aria-hidden="true">✕</span>
+          <span class="bar-close-label">{t.rpg.close}</span>
+        </button>
       </div>
-    </DialogueBox>
-    <div class="panels">
       {tabs.map((tab) => {
         const Content = content[tab.id];
         return (
-          <Panel id={tab.id} title={t.rpg.tabs[tab.key]} side={tab.side} locale={locale}>
+          <Panel id={tab.id} title={t.rpg.tabs[tab.key]} icon={tab.icon}>
             <Content locale={locale} />
           </Panel>
         );
@@ -114,7 +163,6 @@ const content = {
     </div>
   </div>
 </main>
-<Footer locale={locale} />
 <div class="toast-region" aria-live="polite">
   <div class="toast frame" data-toast hidden>
     <span class="sparkle" aria-hidden="true"></span>
@@ -142,14 +190,15 @@ const content = {
 </script>
 
 <style>
-  /* ---- Layout without JS, phones first: scene, menu (2 columns), intro, then every panel. ---- */
+  /* ---- Layout without JS, phones first: scene + dialogues, menu (2 columns), every panel. ---- */
   .screen {
+    /* Wider than the usual content width: menus + a scene of up to 160 × 6 px. */
+    width: min(100% - 2 * var(--gutter), 96rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'stage stage'
       'left right'
-      'about about'
       'panels panels';
     gap: var(--space-m);
     padding-block: var(--space-m) var(--space-xl);
@@ -171,10 +220,6 @@ const content = {
     min-width: 0;
   }
 
-  .screen > :global(.about) {
-    grid-area: about;
-  }
-
   .panels {
     grid-area: panels;
     display: grid;
@@ -183,6 +228,11 @@ const content = {
     min-width: 0;
   }
 
+  .panel-bar[hidden] {
+    display: none;
+  }
+
+  /* ---- Dialogue content ---- */
   .quest-title {
     font-family: var(--font-heading);
     font-size: var(--step-1);
@@ -235,7 +285,21 @@ const content = {
     cursor: pointer;
   }
 
+  .dialog-close:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
   .dialog-close[hidden] {
+    display: none;
+  }
+
+  .page {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .page[hidden] {
     display: none;
   }
 
@@ -251,11 +315,54 @@ const content = {
     font-weight: 500;
   }
 
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .next {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-left: auto;
+    padding: var(--space-2xs) var(--space-s);
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: 2px solid var(--color-text);
+    box-shadow: 0 3px 0 var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .next:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .next[hidden],
+  .cta[hidden] {
+    display: none;
+  }
+
+  .blink {
+    animation: blink 1s steps(2, jump-none) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
   .cta {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s);
-    margin-top: var(--space-xs);
   }
 
   .meta {
@@ -264,14 +371,14 @@ const content = {
     font-weight: 500;
   }
 
-  /* ---- Desktop without JS: menu | scene | menu, then intro and panels underneath. ---- */
+  /* ---- Desktop: menu | scene | menu. The scene grows with the screen (--px in global.css). ---- */
   @media (min-width: 64rem) {
     .screen {
       grid-template-columns: minmax(12.5rem, 1fr) auto minmax(12.5rem, 1fr);
       grid-template-areas:
         'left stage right'
-        'about about about'
         'panels panels panels';
+      align-items: center;
       gap: var(--space-l);
     }
 
@@ -283,12 +390,13 @@ const content = {
       width: 12.5rem;
     }
   }
+
   /* ---- Toast (quest complete) ---- */
   .toast {
     position: fixed;
     bottom: var(--space-m);
     left: 50%;
-    z-index: 60;
+    z-index: 70;
     display: grid;
     gap: var(--space-xs);
     width: min(26rem, calc(100vw - 2 * var(--space-m)));
@@ -371,119 +479,192 @@ const content = {
   }
 
   /* ==== With JavaScript (html.js, set by public/theme.js) ==== */
-  :global(.js) .stage > :global(.quest-dialog:not(.is-open)),
-  :global(.js) .stage > :global(.quest-dialog[hidden]) {
+
+  /* Dialogues are conversations in the scene: hidden until opened. */
+  :global(.js) .stage > :global(.scene-dialog:not(.is-open)) {
     display: none;
   }
 
   :global(.js) .stage > :global(.tracker) {
     position: absolute;
-    top: var(--space-s);
-    right: var(--space-s);
+    top: calc(var(--space-s) + 8px);
+    right: calc(var(--space-s) + 8px);
     z-index: 5;
   }
 
-  /* Phones and tablets: the quest docks at the bottom as a sheet, panels are full-screen sheets. */
+  /* Phones and tablets: a dialogue docks at the bottom of the screen as a sheet. */
   @media (max-width: 63.99rem) {
-    :global(.js) .stage > :global(.quest-dialog) {
+    :global(.js) .stage > :global(.scene-dialog) {
       position: fixed;
       inset: auto 0 0 0;
       z-index: 40;
-      max-height: 40svh;
+      max-height: 45svh;
       overflow-y: auto;
       box-shadow: 0 -6px 0 rgb(0 0 0 / 0.15);
     }
 
+    /* The tracker sits under the scene here: on top of it, it would cover Florian. */
     :global(.js) .stage > :global(.tracker) {
-      top: calc(var(--space-2xs) + 4px);
-      right: calc(var(--space-2xs) + 4px);
-    }
-
-    :global(.js) .panels {
-      display: contents;
-    }
-
-    :global(.js) .panels > :global(.panel) {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      visibility: hidden;
-      translate: -100% 0;
-      transition:
-        translate 0.2s steps(5, end),
-        visibility 0.2s;
-    }
-
-    :global(.js) .panels > :global(.panel-right) {
-      translate: 100% 0;
-    }
-
-    :global(.js) .panels > :global(.panel.is-open) {
-      visibility: visible;
-      translate: 0 0;
-    }
-
-    :global(.js.sheet-open) {
-      overflow: hidden;
+      position: static;
+      width: 100%;
     }
   }
 
-  /* Desktop: the quest overlays the bottom of the scene; panels slide over their side of it. */
+  /* Desktop: a dialogue overlays the bottom of the scene, like in a game. */
   @media (min-width: 64rem) {
-    :global(.js) .screen {
-      position: relative;
-    }
-
-    :global(.js) .stage > :global(.quest-dialog) {
+    :global(.js) .stage > :global(.scene-dialog) {
       position: absolute;
       inset: auto calc(var(--space-s) + 8px) calc(var(--space-s) + 8px);
       z-index: 6;
+      max-height: calc(100% - 2 * var(--space-s) - 16px);
+      overflow-y: auto;
       padding: var(--space-s) var(--space-m);
       box-shadow: 0 6px 0 rgb(0 0 0 / 0.25);
-      font-size: var(--step--1);
     }
 
-    :global(.js) .stage > :global(.quest-dialog) .choices {
+    :global(.js) .stage > :global(.scene-dialog) .choices {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2xs) var(--space-s);
     }
+  }
 
-    /* An absolutely positioned grid child is placed in its grid area: row 1, all columns. */
-    :global(.js) .panels {
-      grid-area: 1 / 1 / 2 / -1;
+  /* Panels: one full-screen overlay. The tab bar on top switches panels; ✕ / Esc close it. */
+  :global(.js) .panels {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    background: var(--color-bg);
+  }
+
+  :global(.js.panel-open) {
+    overflow: hidden;
+  }
+
+  :global(.js.panel-open) .panels {
+    display: flex;
+    animation: overlay-in 0.18s steps(3, end);
+  }
+
+  :global(.js) .panels > :global(.panel:not(.is-open)) {
+    display: none;
+  }
+
+  :global(.js) .panels > :global(.panel) {
+    flex: 1;
+    min-height: 0;
+    padding: 0 var(--gutter) var(--gutter);
+  }
+
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  .panel-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--gutter);
+    background: var(--color-surface);
+    border-bottom: 4px solid var(--color-line);
+  }
+
+  .panel-bar nav {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .panel-bar ul {
+    display: flex;
+    gap: var(--space-xs);
+    width: max-content;
+    margin-inline: auto;
+    padding: 2px 2px 6px;
+    list-style: none;
+  }
+
+  .panel-bar a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 2.75rem;
+    padding: 0 var(--space-s);
+    background: var(--color-bg);
+    border: 2px solid var(--color-line);
+    box-shadow: 0 3px 0 var(--color-line);
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .panel-bar a:hover,
+  .panel-bar a:focus-visible {
+    border-color: var(--color-text);
+    box-shadow: 0 3px 0 var(--color-text);
+  }
+
+  .panel-bar a[aria-current='true'] {
+    background: var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    border-color: var(--color-text);
+    box-shadow: 0 3px 0 var(--color-text);
+  }
+
+  .bar-close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 2.75rem;
+    padding: 0 var(--space-s);
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: 2px solid var(--color-text);
+    box-shadow: 0 3px 0 var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .bar-close:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  /* Narrow screens: icon-only tabs (their names stay as accessible names and tooltips). */
+  @media (max-width: 47.99rem) {
+    .bar-label,
+    .bar-close-label {
       position: absolute;
-      inset: 0;
+      width: 1px;
+      height: 1px;
       overflow: hidden;
-      pointer-events: none;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
 
-    :global(.js) .panels > :global(.panel) {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      z-index: 20;
-      width: min(34rem, 38%);
-      pointer-events: auto;
-      visibility: hidden;
-      transition:
-        translate 0.2s steps(5, end),
-        visibility 0.2s;
+    .panel-bar ul {
+      gap: var(--space-2xs);
+      margin-inline: 0;
     }
 
-    :global(.js) .panels > :global(.panel-left) {
-      left: 0;
-      translate: -105% 0;
-    }
-
-    :global(.js) .panels > :global(.panel-right) {
-      right: 0;
-      translate: 105% 0;
-    }
-
-    :global(.js) .panels > :global(.panel.is-open) {
-      visibility: visible;
-      translate: 0 0;
+    .panel-bar a,
+    .bar-close {
+      justify-content: center;
+      min-width: 2.6rem;
+      padding: 0 var(--space-2xs);
     }
   }
 </style>

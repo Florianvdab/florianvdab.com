@@ -134,3 +134,39 @@ stop and ask. Each one is easy to revisit.
   subsets as `data:` URIs, which `font-src 'self'` blocks. `astro.config.mjs` now keeps font files
   external; small sprites may still be inlined (`img-src` allows `data:`). Re-checked in the
   production image: no CSP errors, 32/32 walkthrough checks, Lighthouse mobile 98–99 / 100 / 100 / 100.
+
+## Round 2: Florian's feedback (2026-12-20)
+
+Florian asked for: no card under the scene ("needs to be part of the game"; the header carries the
+key info), full-screen panels because the side panels were hard to read, no footer (or a small
+pop-up), black hair on the avatar, and Nala black with a white chin and a little white on her paws.
+
+- **About text = talking to Florian.** The avatar in the scene is a button ("Talk to Florian"); a
+  speech-bubble hint bobs over his head until the first talk. The dialogue shows the greeting +
+  tagline, then each about paragraph, one page at a time (Next ▼), and ends with "Hire me for a
+  website" and "Download CV". Without JS all pages show as a static dialogue under the scene.
+- **Nala is a button too** ("Pet Nala"): a click makes her bark and run a lap (the easter-egg
+  animation; with reduced motion she only barks).
+- **Panels are one full-screen overlay**, one panel at a time, with a tab bar on top (icons only on
+  phones, names as tooltips and accessible names) and a Close button. ←/→ switch panels, Esc closes,
+  focus returns to whatever opened it. Everything behind the overlay is `inert` and the page doesn't
+  scroll. Panel content is a 78rem-wide column with larger text, laid out in two columns where it
+  fits (stats groups, quests, trophies, AI items, side quests, companion, guild); the current job
+  spans the full width with its objectives in two columns.
+- **Bigger scene:** with the card gone the scene scales up to 5× (≥ 90rem wide and ≥ 46rem tall) and
+  6× (≥ 110rem × 56rem). The character screen and header share a 96rem width.
+- **On phones the quest tracker sits under the scene**, not on it: on top it covered Florian, so he
+  couldn't be tapped.
+- **Footer removed.** Astro's licence (MIT) asks for no visible credit; the © line and "Built with
+  Astro · served from a home server" moved to an ⓘ button in the header that opens a native
+  `popover` (works without JS).
+- **Black hair and beard** on the avatar and portrait (sprite-local palette override, `h`/`H`).
+- **Nala recoloured:** black coat with slightly lighter highlights, white chin tuft and white paw
+  tips. The companion card still says "Keeshond (female)" from §9; change `speciesValue` in `ui.ts` if
+  that's wrong.
+- The OG image was re-rendered with the new colours.
+
+### Later
+
+- **Seasonal rooms** (decorations per season: e.g. a tree in winter, plants in spring) are noted in
+  `docs/RPG-PLAN.md` as a later phase. Weather in the window by season comes first.

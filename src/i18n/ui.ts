@@ -126,10 +126,14 @@ const en = {
     tabsLeft: 'Character',
     tabsRight: 'Gear and guild',
     close: 'Close',
-    back: 'Back',
+    menu: 'Character menu',
+    talk: 'Talk to Florian',
+    petNala: 'Pet Nala',
+    next: 'Next',
+    siteInfo: 'About this site',
     getInTouch: 'Get in touch',
     sceneAlt:
-      'Pixel art: Florian in his room with his dog Nala, a desk, a server rack and a bookshelf.',
+      'Pixel art: Florian in his room with his dog Nala, a desk, a server rack and a bookshelf. Click Florian to talk, or Nala to play.',
     tabs: {
       stats: 'Stats',
       quests: 'Quest log',
@@ -315,10 +319,14 @@ const nl = {
     tabsLeft: 'Personage',
     tabsRight: 'Uitrusting en gilde',
     close: 'Sluiten',
-    back: 'Terug',
+    menu: 'Personagemenu',
+    talk: 'Praat met Florian',
+    petNala: 'Aai Nala',
+    next: 'Verder',
+    siteInfo: 'Over deze site',
     getInTouch: 'Neem contact op',
     sceneAlt:
-      'Pixelart: Florian in zijn kamer met zijn hond Nala, een bureau, een serverrack en een boekenkast.',
+      'Pixelart: Florian in zijn kamer met zijn hond Nala, een bureau, een serverrack en een boekenkast. Klik op Florian om te praten, of op Nala om te spelen.',
     tabs: {
       stats: 'Stats',
       quests: 'Questlog',

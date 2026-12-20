@@ -211,6 +211,15 @@ look like the real one (colours, markings). Optional.
 
 Nothing else needs downloading: the font comes from npm, icons and UI frames are drawn.
 
+### Phase 6: Seasons (requested 2026-12-20, after the panel clean-up)
+
+- **6a, weather by season** (do first): the window shows the season, decided at build time
+  (the nightly rebuild keeps it current): snow in winter, blossom and rain showers in spring, sun in
+  summer, falling leaves and rain in autumn. Night keeps the moon and stars. Reduced motion = still.
+- **6b, seasonal rooms** (later, more work): room decorations per season (e.g. a small tree and
+  lights in December, flowers in spring, a fan in summer, a pumpkin in autumn). Ask Florian which
+  ones before drawing.
+
 ## 7. Self-check
 
 After each phase with visual changes: build, `astro preview`, and take screenshots in the

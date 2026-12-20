@@ -35,37 +35,39 @@ const max = Math.max(...groups.flatMap((g) => g.stats.map((s) => s.months ?? 0))
 ---
 
 <p class="note">{t.rpg.stats.scale}</p>
-{groups.map((group) => {
-  const trained = group.stats.filter((s) => s.months !== null);
-  const selfTaught = group.stats.filter((s) => s.months === null);
-  return (
-    <section aria-labelledby={group.id}>
-      <h3 id={group.id}>
-        <PixelIcon name={group.icon} />
-        {group.name}
-      </h3>
-      <div class="bars">
-        {trained.map((stat) => (
-          <StatBar
-            label={stat.name}
-            value={stat.months!}
-            max={max}
-            valueText={formatMonths(stat.months!, locale)}
-          />
-        ))}
-      </div>
-      {selfTaught.length > 0 && (
-        <ul class="chips self-taught" aria-label={`${group.name}: ${t.rpg.stats.selfTaught}`}>
-          {selfTaught.map((stat) => (
-            <li>
-              {stat.name} <span class="tag">{t.rpg.stats.selfTaught}</span>
-            </li>
+<div class="groups">
+  {groups.map((group) => {
+    const trained = group.stats.filter((s) => s.months !== null);
+    const selfTaught = group.stats.filter((s) => s.months === null);
+    return (
+      <section aria-labelledby={group.id}>
+        <h3 id={group.id}>
+          <PixelIcon name={group.icon} />
+          {group.name}
+        </h3>
+        <div class="bars">
+          {trained.map((stat) => (
+            <StatBar
+              label={stat.name}
+              value={stat.months!}
+              max={max}
+              valueText={formatMonths(stat.months!, locale)}
+            />
           ))}
-        </ul>
-      )}
-    </section>
-  );
-})}
+        </div>
+        {selfTaught.length > 0 && (
+          <ul class="chips self-taught" aria-label={`${group.name}: ${t.rpg.stats.selfTaught}`}>
+            {selfTaught.map((stat) => (
+              <li>
+                {stat.name} <span class="tag">{t.rpg.stats.selfTaught}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  })}
+</div>
 
 <style>
   .note {
@@ -79,8 +81,15 @@ const max = Math.max(...groups.flatMap((g) => g.stats.map((s) => s.months ?? 0))
     gap: var(--space-xs);
   }
 
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: var(--space-xl) var(--space-2xl);
+  }
+
   section {
     display: grid;
+    align-content: start;
     gap: var(--space-s);
   }
 

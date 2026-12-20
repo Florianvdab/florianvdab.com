@@ -17,40 +17,49 @@ const stats = (['guard', 'bark', 'play', 'cuddle'] as const).map((key) => ({
 }));
 ---
 
-<div class="card">
-  <div class="portrait" aria-hidden="true">
-    <div class="nala"></div>
+<div class="layout">
+  <div class="card">
+    <div class="portrait" aria-hidden="true">
+      <div class="nala"></div>
+    </div>
+    <div class="info">
+      <h3>{c.name}</h3>
+      <dl>
+        <div>
+          <dt>{c.species}</dt>
+          <dd>{c.speciesValue}</dd>
+        </div>
+        <div>
+          <dt>{c.age}</dt>
+          <dd>{c.ageValue}</dd>
+        </div>
+        <div>
+          <dt>{c.loves}</dt>
+          <dd>{c.lovesValue}</dd>
+        </div>
+      </dl>
+    </div>
   </div>
-  <div class="info">
-    <h3>{c.name}</h3>
-    <dl>
-      <div>
-        <dt>{c.species}</dt>
-        <dd>{c.speciesValue}</dd>
-      </div>
-      <div>
-        <dt>{c.age}</dt>
-        <dd>{c.ageValue}</dd>
-      </div>
-      <div>
-        <dt>{c.loves}</dt>
-        <dd>{c.lovesValue}</dd>
-      </div>
-    </dl>
+  <div class="stats">
+    {stats.map((stat) => (
+      <StatBar
+        label={stat.label}
+        value={stat.value}
+        max={100}
+        valueText={stat.value >= 100 ? c.max : `${stat.value}/100`}
+      />
+    ))}
   </div>
-</div>
-<div class="stats">
-  {stats.map((stat) => (
-    <StatBar
-      label={stat.label}
-      value={stat.value}
-      max={100}
-      valueText={stat.value >= 100 ? c.max : `${stat.value}/100`}
-    />
-  ))}
 </div>
 
 <style>
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-xl) var(--space-2xl);
+    align-items: start;
+  }
+
   .card {
     display: flex;
     flex-wrap: wrap;

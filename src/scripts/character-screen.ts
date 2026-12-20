@@ -1,15 +1,15 @@
 // The character screen's only module script (bundled by Astro to /_astro/*.js; no inline code, so
 // the CSP stays `script-src 'self'`). Without it everything still works as plain anchored sections.
 //
-// - Panels: a tab opens its panel (one per side), Esc / ✕ / back closes it and returns focus to the
-//   tab; the URL hash follows, so #quests links and the back button work.
-// - Keyboard: ↑/↓ move between tabs in a list, ←/→ jump to the other list (roving tabindex).
+// - Panels: one at a time, full screen. A tab (or any in-page link to a panel) opens it; the bar
+//   on top switches panels (also ←/→); Esc / ✕ close it and return focus. The rest of the page is
+//   inert while it's open. The URL hash follows, so #quests links and the back button work.
+// - Menu keyboard: ↑/↓ move between tabs in a list, ←/→ jump to the other list (roving tabindex).
+// - In the scene: click Florian to talk (the about text, page by page), click Nala to play.
 // - First quest (docs/RPG-PLAN.md §4a): dialogue with three choices, objective tracker, a reward
 //   toast. Its state is the only thing stored (localStorage, never sent anywhere).
-// - Typewriter for the quest line, and an easter egg (xyzzy or the Konami code). Both respect
+// - Typewriter for dialogue lines and an easter egg (xyzzy or the Konami code). Both respect
 //   prefers-reduced-motion.
-
-type Side = 'left' | 'right';
 
 const STORAGE_KEY = 'rpg-quest';
 const OBJECTIVES = ['stats', 'quests', 'companion', 'guild'];
@@ -19,6 +19,7 @@ interface QuestState {
   done: string[];
   completed: boolean;
   collapsed: boolean;
+  talked: boolean;
 }
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,7 +31,13 @@ const $$ = <T extends Element = HTMLElement>(selector: string, scope: ParentNode
 ];
 
 function loadState(): QuestState {
-  const fresh: QuestState = { dismissed: false, done: [], completed: false, collapsed: false };
+  const fresh: QuestState = {
+    dismissed: false,
+    done: [],
+    completed: false,
+    collapsed: false,
+    talked: false,
+  };
   try {
     return { ...fresh, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') };
   } catch {
@@ -49,101 +56,100 @@ function saveState() {
 const state = loadState();
 
 // ---------------------------------------------------------------------------------------------
-// Panels
+// Panels: a single full-screen overlay
 // ---------------------------------------------------------------------------------------------
 
+const overlay = $('[data-panels]');
+const bar = $('[data-panel-bar]');
 const panels = new Map($$('[data-panel]').map((panel) => [panel.id, panel]));
+const order = [...panels.keys()];
 const tabs = $$<HTMLAnchorElement>('[data-tab]');
-const openOn: Record<Side, HTMLElement | null> = { left: null, right: null };
-let lastOpened: HTMLElement | null = null;
-const narrow = window.matchMedia('(max-width: 63.99rem)');
-
-const sideOf = (panel: HTMLElement) => panel.dataset.side as Side;
-const tabFor = (id: string) => tabs.find((tab) => tab.dataset.tab === id);
+/** Everything behind the overlay; made inert while a panel is open. */
+const background = () =>
+  [$('.hud'), ...$$('.tabs'), $('.stage')].filter((el): el is HTMLElement => el !== null);
+let current: HTMLElement | null = null;
+let returnTo: HTMLElement | null = null;
 
 function setHash(id: string | null) {
   const url = id ? `#${id}` : location.pathname + location.search;
   if (id ? location.hash !== url : location.hash) history.pushState(null, '', url);
 }
 
-function syncSheetLock() {
-  root.classList.toggle('sheet-open', narrow.matches && Boolean(openOn.left || openOn.right));
-}
-
 function openPanel(id: string, { focus = true, updateHash = true } = {}) {
   const panel = panels.get(id);
-  if (!panel) return;
-  const side = sideOf(panel);
-  // On phones only one sheet is visible at a time, so close the other side too.
-  for (const s of narrow.matches ? (['left', 'right'] as Side[]) : [side]) {
-    if (openOn[s] && openOn[s] !== panel) closePanel(openOn[s]!, { updateHash: false });
+  if (!panel || panel === current) return;
+  if (!current) {
+    const active = document.activeElement as HTMLElement | null;
+    returnTo = active && !overlay?.contains(active) ? active : null;
+    for (const el of background()) el.inert = true;
   }
-  openOn[side] = panel;
-  lastOpened = panel;
+  current?.classList.remove('is-open');
+  current = panel;
   panel.classList.add('is-open');
-  tabFor(id)?.setAttribute('aria-expanded', 'true');
+  root.classList.add('panel-open');
+  for (const link of $$('[data-panel-link]')) {
+    link.setAttribute('aria-current', String(link.dataset.panelLink === id));
+  }
+  $(`[data-panel-link="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  for (const tab of tabs) tab.setAttribute('aria-expanded', String(tab.dataset.tab === id));
+  $('.panel-frame', panel)?.scrollTo(0, 0);
   if (updateHash) setHash(id);
-  syncSheetLock();
   tick(id);
   if (focus) panel.focus({ preventScroll: true });
 }
 
-function closePanel(panel: HTMLElement, { updateHash = true, returnFocus = false } = {}) {
-  const side = sideOf(panel);
-  if (openOn[side] !== panel) return;
-  openOn[side] = null;
-  panel.classList.remove('is-open');
-  const tab = tabFor(panel.id);
-  tab?.setAttribute('aria-expanded', 'false');
-  if (lastOpened === panel) lastOpened = openOn.left ?? openOn.right;
-  if (updateHash && location.hash === `#${panel.id}`) setHash(lastOpened?.id ?? null);
-  syncSheetLock();
-  if (returnFocus && tab) {
-    rove(tab);
-    tab.focus();
+function closePanel({ updateHash = true } = {}) {
+  if (!current) return;
+  current.classList.remove('is-open');
+  current = null;
+  root.classList.remove('panel-open');
+  for (const el of background()) el.inert = false;
+  for (const tab of tabs) tab.setAttribute('aria-expanded', 'false');
+  if (updateHash) setHash(null);
+  const target = returnTo && document.contains(returnTo) ? returnTo : null;
+  returnTo = null;
+  if (target) {
+    if (target.dataset.tab) rove(target);
+    target.focus({ preventScroll: true });
   }
+}
+
+function step(delta: number) {
+  if (!current) return;
+  const next = order[(order.indexOf(current.id) + delta + order.length) % order.length]!;
+  openPanel(next, { focus: false });
+  $<HTMLElement>(`[data-panel-link="${next}"]`)?.focus();
 }
 
 /** Opens whatever panel the URL hash names (on load, back/forward and typed hashes). */
 function syncFromHash() {
   const id = decodeURIComponent(location.hash.slice(1));
-  if (panels.has(id)) {
-    if (!panels.get(id)!.classList.contains('is-open')) openPanel(id, { updateHash: false });
-  } else {
-    for (const panel of [openOn.left, openOn.right])
-      if (panel) closePanel(panel, { updateHash: false });
-  }
+  if (panels.has(id)) openPanel(id, { updateHash: false });
+  else closePanel({ updateHash: false });
 }
 
 function initPanels() {
-  for (const button of $$('[data-close]')) {
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      const panel = button.closest<HTMLElement>('[data-panel]');
-      if (panel) closePanel(panel, { returnFocus: true });
-    });
-  }
+  if (bar) bar.hidden = false;
   for (const tab of tabs) tab.setAttribute('aria-expanded', 'false');
-  // As panels, the bodies scroll on their own: make them reachable for keyboard scrolling.
-  for (const body of $$('.panel-body')) body.tabIndex = 0;
+  // In the overlay the panels scroll on their own: keyboard users must be able to reach them.
+  for (const frame of $$('.panel-frame')) frame.tabIndex = 0;
+  $('[data-panel-close]')?.addEventListener('click', () => closePanel());
 
-  // Any in-page link to a panel (tabs, "Hire me", tracker objectives, …) opens it instead of jumping.
+  // Any in-page link to a panel (tabs, the bar, "Hire me", tracker objectives…) opens it.
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey) return;
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
     const id = link?.hash.slice(1);
     if (!link || !id || !panels.has(id) || link.dataset.choice) return;
     event.preventDefault();
-    const panel = panels.get(id)!;
-    if (link.dataset.tab && panel.classList.contains('is-open')) closePanel(panel);
-    else openPanel(id);
+    closeDialogs();
+    openPanel(id, { focus: !link.dataset.panelLink });
   });
 
   window.addEventListener('popstate', syncFromHash);
   window.addEventListener('hashchange', syncFromHash);
-  narrow.addEventListener('change', syncSheetLock);
   syncFromHash();
-  // A #panel URL opens the panel in place; undo the browser's jump to the (formerly in-flow) anchor.
+  // A #panel URL opens the panel; undo the browser's jump to the (formerly in-flow) anchor.
   if (panels.has(location.hash.slice(1))) {
     const top = () => window.scrollTo(0, 0);
     top();
@@ -152,7 +158,7 @@ function initPanels() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Keyboard: roving tabindex over both tab lists
+// Keyboard: roving tabindex over both menu lists, Esc, ←/→ in the overlay
 // ---------------------------------------------------------------------------------------------
 
 const lists = $$('[data-tablist]').map((list) => $$<HTMLAnchorElement>('[data-tab]', list));
@@ -164,7 +170,6 @@ function rove(target: HTMLElement) {
 }
 
 function initKeyboard() {
-  // One tab stop per list: the first tab of each.
   for (const list of lists) list.forEach((tab, i) => (tab.tabIndex = i === 0 ? 0 : -1));
 
   for (const [l, list] of lists.entries()) {
@@ -192,27 +197,85 @@ function initKeyboard() {
   }
 
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
     const target = event.target as Element;
-    if (dialog && dialog.contains(target) && !dialog.hidden) {
-      dismissDialog();
+    if (event.key === 'Escape') {
+      const dialog = target.closest<HTMLElement>('.scene-dialog.is-open');
+      if (current) closePanel();
+      else if (dialog) closeDialog(dialog);
+      else closeDialogs();
       return;
     }
-    const panel = target.closest<HTMLElement>('[data-panel].is-open') ?? lastOpened;
-    if (panel) closePanel(panel, { returnFocus: true });
+    // ←/→ switch panels while the overlay is open (not while selecting text in a field).
+    if (current && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      if (target.closest('input, textarea, select, [contenteditable]')) return;
+      event.preventDefault();
+      step(event.key === 'ArrowRight' ? 1 : -1);
+    }
   });
 }
 
 // ---------------------------------------------------------------------------------------------
-// The first quest: dialogue, tracker, reward toast
+// Dialogues in the scene: the first quest and talking to Florian
 // ---------------------------------------------------------------------------------------------
 
-const dialog = $('#quest-dialog');
+const questDialog = $('#quest-dialog');
+const aboutDialog = $('#about-dialog');
 const tracker = $('[data-tracker]');
 const trackerList = $('#tracker-list');
 const trackerToggle = $<HTMLButtonElement>('[data-tracker-toggle]');
 const toast = $('[data-toast]');
 const reopen = $<HTMLButtonElement>('[data-quest-reopen]');
+const pages = aboutDialog ? $$('[data-page]', aboutDialog) : [];
+const next = $<HTMLButtonElement>('[data-next]');
+const cta = $('[data-cta]');
+let page = 0;
+
+function showDialog(dialog: HTMLElement | null, { focus = false } = {}) {
+  if (!dialog) return;
+  for (const other of [questDialog, aboutDialog]) if (other && other !== dialog) hide(other);
+  dialog.classList.add('is-open');
+  if (dialog === questDialog) typewrite($('[data-typewriter]', dialog));
+  if (focus) dialog.focus();
+}
+
+function hide(dialog: HTMLElement) {
+  if (!dialog.classList.contains('is-open')) return;
+  dialog.classList.remove('is-open');
+  if (dialog === questDialog) {
+    state.dismissed = true;
+    saveState();
+    renderQuest();
+  }
+}
+
+/** Closes a dialogue and puts focus somewhere sensible if it was inside. */
+function closeDialog(dialog: HTMLElement) {
+  const hadFocus = dialog.contains(document.activeElement);
+  hide(dialog);
+  if (hadFocus) (dialog === questDialog ? reopen : $('[data-talk]'))?.focus();
+}
+
+function closeDialogs() {
+  for (const dialog of [questDialog, aboutDialog]) if (dialog) closeDialog(dialog);
+}
+
+function showPage(index: number) {
+  page = index;
+  pages.forEach((p, i) => (p.hidden = i !== index));
+  const last = index === pages.length - 1;
+  if (next) next.hidden = last;
+  if (cta) cta.hidden = !last;
+  typewrite($('[data-typewriter]', pages[index]!));
+}
+
+function talk() {
+  state.talked = true;
+  saveState();
+  root.classList.add('talked');
+  for (const typed of $$('[data-typed]', aboutDialog!)) delete typed.dataset.typed;
+  showDialog(aboutDialog, { focus: true });
+  showPage(0);
+}
 
 function renderQuest() {
   if (tracker) tracker.hidden = !state.dismissed || state.completed;
@@ -229,25 +292,6 @@ function renderQuest() {
     const hiddenLabel = $('.visually-hidden', trackerToggle);
     if (hiddenLabel) hiddenLabel.textContent = label ?? '';
   }
-}
-
-function showDialog({ focus = false } = {}) {
-  if (!dialog) return;
-  dialog.hidden = false;
-  dialog.classList.add('is-open');
-  typewrite($('[data-typewriter]', dialog));
-  if (focus) dialog.focus();
-}
-
-function dismissDialog() {
-  if (!dialog) return;
-  const hadFocus = dialog.contains(document.activeElement);
-  dialog.classList.remove('is-open');
-  dialog.hidden = true;
-  state.dismissed = true;
-  saveState();
-  renderQuest();
-  if (hadFocus) reopen?.focus();
 }
 
 function tick(panelId: string) {
@@ -267,28 +311,54 @@ function showToast() {
   toast.classList.add('is-shown');
 }
 
-function initQuest() {
-  if (!dialog) return;
-  dialog.tabIndex = -1;
-  const close = $<HTMLButtonElement>('[data-quest-close]', dialog);
-  if (close) {
+function initDialogs() {
+  for (const dialog of [questDialog, aboutDialog]) if (dialog) dialog.tabIndex = -1;
+  for (const close of $$<HTMLButtonElement>('[data-dialog-close]')) {
     close.hidden = false;
-    close.addEventListener('click', dismissDialog);
+    close.addEventListener('click', () =>
+      closeDialog(close.closest<HTMLElement>('.scene-dialog')!),
+    );
   }
   if (reopen) {
     reopen.hidden = false;
-    reopen.addEventListener('click', () => showDialog({ focus: true }));
+    reopen.addEventListener('click', () => showDialog(questDialog, { focus: true }));
   }
-  for (const choice of $$<HTMLAnchorElement>('[data-choice]', dialog)) {
+  for (const choice of $$<HTMLAnchorElement>('[data-choice]')) {
     choice.addEventListener('click', (event) => {
       const kind = choice.dataset.choice;
       // The recruiter's link downloads the CV (default action) and opens the quest log.
       if (kind !== 'recruiter') event.preventDefault();
-      dismissDialog();
+      hide(questDialog!);
       if (kind === 'recruiter') openPanel('quests');
       if (kind === 'website') openPanel('guild');
     });
   }
+
+  // Talking to Florian: the about text, page by page.
+  const talkButton = $<HTMLButtonElement>('[data-talk]');
+  if (talkButton) {
+    talkButton.hidden = false;
+    talkButton.addEventListener('click', talk);
+  }
+  if (state.talked) root.classList.add('talked');
+  if (next) {
+    next.hidden = false;
+    next.addEventListener('click', () => {
+      showPage(Math.min(page + 1, pages.length - 1));
+      (page === pages.length - 1 ? $('a', cta!) : next)?.focus();
+    });
+  }
+  // Start on page 1 without typing (the dialogue is still closed).
+  pages.forEach((p, i) => (p.hidden = i !== 0));
+  if (cta) cta.hidden = pages.length > 1;
+
+  // Nala: play (bark and a lap around the room).
+  const petButton = $<HTMLButtonElement>('[data-pet]');
+  if (petButton) {
+    petButton.hidden = false;
+    petButton.addEventListener('click', zoomies);
+  }
+
   trackerToggle?.addEventListener('click', () => {
     state.collapsed = !state.collapsed;
     saveState();
@@ -302,7 +372,7 @@ function initQuest() {
     });
   }
   renderQuest();
-  if (!state.dismissed) showDialog();
+  if (!state.dismissed && !current) showDialog(questDialog);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -314,32 +384,40 @@ function typewrite(element: HTMLElement | null) {
   if (!element || reducedMotion.matches || element.dataset.typed) return;
   element.dataset.typed = 'true';
   const text = element.textContent ?? '';
-  const overlay = document.createElement('span');
-  overlay.className = 'typewriter';
-  overlay.setAttribute('aria-hidden', 'true');
+  const copy = document.createElement('span');
+  copy.className = 'typewriter';
+  copy.setAttribute('aria-hidden', 'true');
   element.classList.add('typing');
-  element.append(overlay);
+  element.append(copy);
   let shown = 0;
   const step = Math.max(1, Math.round(text.length / 90)); // ~1.5 s whatever the length
+  const box = element.closest('.dialogue');
   const finish = () => {
     clearInterval(timer);
-    overlay.remove();
+    copy.remove();
     element.classList.remove('typing');
     document.removeEventListener('keydown', finish);
-    element.closest('.dialogue')?.removeEventListener('click', finish);
+    box?.removeEventListener('click', finish);
   };
   const timer = window.setInterval(() => {
     shown += step;
-    overlay.textContent = text.slice(0, shown);
+    copy.textContent = text.slice(0, shown);
     if (shown >= text.length) finish();
   }, 16);
   document.addEventListener('keydown', finish);
-  element.closest('.dialogue')?.addEventListener('click', finish);
+  box?.addEventListener('click', finish);
 }
 
 // ---------------------------------------------------------------------------------------------
-// Easter egg: type "xyzzy" or the Konami code and Nala barks and runs a lap.
+// Nala's zoomies: a click on her, "xyzzy" or the Konami code. With reduced motion she only barks.
 // ---------------------------------------------------------------------------------------------
+
+function zoomies() {
+  root.classList.remove('nala-zoomies');
+  void root.offsetWidth; // restart the animation
+  root.classList.add('nala-zoomies');
+  window.setTimeout(() => root.classList.remove('nala-zoomies'), 2600);
+}
 
 function initEasterEgg() {
   const codes = [
@@ -359,24 +437,21 @@ function initEasterEgg() {
   ];
   const typed: string[] = [];
   document.addEventListener('keydown', (event) => {
-    const target = event.target as Element;
-    if (target.closest('input, textarea, [contenteditable]')) return;
+    if ((event.target as Element).closest('input, textarea, [contenteditable]')) return;
     typed.push(event.key.toLowerCase());
     typed.splice(0, typed.length - 10);
     if (
       codes.some((code) => code.every((key, i) => typed[typed.length - code.length + i] === key))
     ) {
       typed.length = 0;
-      root.classList.remove('nala-zoomies');
-      void root.offsetWidth; // restart the animation
-      root.classList.add('nala-zoomies');
-      window.setTimeout(() => root.classList.remove('nala-zoomies'), 2600);
+      zoomies();
     }
   });
 }
 
 initPanels();
 initKeyboard();
-initQuest();
+initDialogs();
 initEasterEgg();
+
 export {};

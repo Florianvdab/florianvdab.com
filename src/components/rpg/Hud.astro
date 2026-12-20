@@ -19,6 +19,7 @@ const t = useTranslations(locale);
 const other = locales.find((l) => l !== locale)!;
 const jobs = (await getCollection('experience')).map((job) => job.data);
 const level = characterLevel(firstStart(jobs));
+const year = new Date().getFullYear();
 const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)}`;
 ---
 
@@ -78,6 +79,15 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
         <Icon name="sun" class="when-dark" />
         <span class="visually-hidden">{t.darkMode}</span>
       </button>
+      <button
+        type="button"
+        class="hud-button square"
+        popovertarget="site-info"
+        title={t.rpg.siteInfo}
+      >
+        <Icon name="info" />
+        <span class="visually-hidden">{t.rpg.siteInfo}</span>
+      </button>
       <a
         class="hud-button square lang"
         href={homePath(other)}
@@ -90,6 +100,19 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
       </a>
     </div>
   </div>
+  <!-- Native popover: opens without JavaScript. Was the footer. -->
+  <div id="site-info" class="site-info frame" popover>
+    <p class="info-title">{t.rpg.siteInfo}</p>
+    <p>
+      © {year} {site.name}
+    </p>
+    <p>
+      {t.footer.builtWith} <a href="https://astro.build">Astro</a> · {t.footer.servedFrom}
+    </p>
+    <button type="button" class="hud-button" popovertarget="site-info" popovertargetaction="hide">
+      {t.rpg.close}
+    </button>
+  </div>
 </header>
 
 <style>
@@ -100,6 +123,7 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
   }
 
   .bar {
+    width: min(100% - 2 * var(--gutter), 96rem); /* same width as the character screen */
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -223,6 +247,32 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
   [data-theme-toggle][aria-pressed='true'] :global(.when-light),
   [data-theme-toggle][aria-pressed='false'] :global(.when-dark) {
     display: none;
+  }
+
+  /* Site info: the UA centres a popover; give it the pixel frame. */
+  .site-info {
+    margin: auto; /* the UA centres popovers with auto margins; the global reset removed them */
+    width: min(22rem, calc(100vw - 2 * var(--space-m)));
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--step--1);
+  }
+
+  .site-info:popover-open {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+  }
+
+  .site-info::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .info-title {
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: 700;
   }
 
   .lang {

@@ -14,7 +14,7 @@ interface Props {
 const t = useTranslations(Astro.props.locale);
 ---
 
-<div class="scene frame" role="img" aria-label={t.rpg.sceneAlt}>
+<div class="scene frame" role="group" aria-label={t.rpg.sceneAlt}>
   <div class="room">
     <div class="sky"></div>
     <div class="sp sky-day"></div>
@@ -39,6 +39,14 @@ const t = useTranslations(Astro.props.locale);
     <div class="night"></div>
     <div class="glow lamp-glow"></div>
     <div class="glow monitor-glow"></div>
+    <!-- Interactive spots, revealed by the script (there's nothing to click without JS). -->
+    <button type="button" class="hotspot hotspot-avatar" data-talk hidden title={t.rpg.talk}>
+      <span class="visually-hidden">{t.rpg.talk}</span>
+      <span class="hint" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="hotspot hotspot-nala" data-pet hidden title={t.rpg.petNala}>
+      <span class="visually-hidden">{t.rpg.petNala}</span>
+    </button>
   </div>
 </div>
 
@@ -300,6 +308,64 @@ const t = useTranslations(Astro.props.locale);
 
     80% {
       background-position-x: 0;
+    }
+  }
+
+  /* ---- Hotspots: transparent buttons over Florian and Nala, above the lighting layers. ---- */
+  .hotspot {
+    position: absolute;
+    z-index: 4;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .hotspot[hidden] {
+    display: none;
+  }
+
+  .hotspot:hover,
+  .hotspot:focus-visible {
+    background: rgb(255 255 255 / 0.12);
+    outline: var(--px) dashed var(--color-accent);
+    outline-offset: 0;
+    box-shadow: none;
+  }
+
+  .hotspot-avatar {
+    left: calc(62 * var(--px));
+    top: calc(44 * var(--px));
+    width: calc(36 * var(--px));
+    height: calc(52 * var(--px));
+  }
+
+  .hotspot-nala {
+    left: calc(92 * var(--px));
+    top: calc(68 * var(--px));
+    width: calc(38 * var(--px));
+    height: calc(30 * var(--px));
+  }
+
+  /* A speech bubble bobbing over Florian's head until the visitor has talked to him. */
+  .hint {
+    position: absolute;
+    left: calc(22 * var(--px));
+    top: calc(-14 * var(--px));
+    width: calc(12 * var(--px));
+    height: calc(12 * var(--px));
+    background: url('../../assets/sprites/icon-bubble.png') 0 0 / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    animation: bob 1.2s steps(2, jump-none) infinite alternate;
+  }
+
+  :global(.talked) .hint {
+    display: none;
+  }
+
+  @keyframes bob {
+    to {
+      translate: 0 calc(-2 * var(--px));
     }
   }
 

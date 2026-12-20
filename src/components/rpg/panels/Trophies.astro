@@ -25,7 +25,8 @@ const projects = (await getCollection('projects')).sort(
 <style>
   .trophies {
     display: grid;
-    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    gap: var(--space-m) var(--space-l);
     padding: 0;
     list-style: none;
   }

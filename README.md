@@ -9,9 +9,10 @@ full-stack developer in West Flanders, Belgium.
 ![Screenshot of florianvdab.com](docs/screenshot.png)
 
 A single-page static site styled as a pixel-art **RPG character screen**: Florian's avatar (and his
-dog Nala) in a little room, with menu tabs on both sides that slide out panels for stats, quest log
-(experience), trophies (projects), inventory (tools), companion, side quests (hobbies) and the guild
-(freelance + contact). A first-visit "quest" points recruiters to the CV.
+dog Nala) in a little room, with menu tabs on both sides that open full-screen panels for stats,
+quest log (experience), trophies (projects), inventory (tools), companion, side quests (hobbies) and
+the guild (freelance + contact). Click Florian to talk to him, or Nala to play. A first-visit "quest"
+points recruiters to the CV.
 
 It's still a plain document underneath: without JavaScript every panel is a normal section, so the
 whole CV is readable, indexable and screen-reader friendly. The only scripts are a theme toggle and

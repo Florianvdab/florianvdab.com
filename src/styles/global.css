@@ -73,9 +73,22 @@
   }
 }
 
-@media (min-width: 80rem) {
+/* The scene grows with the screen, but only while it still fits next to the menus and under the header. */
+@media (min-width: 80rem) and (min-height: 38rem) {
   :root {
     --px: 4px;
+  }
+}
+
+@media (min-width: 90rem) and (min-height: 46rem) {
+  :root {
+    --px: 5px;
+  }
+}
+
+@media (min-width: 110rem) and (min-height: 56rem) {
+  :root {
+    --px: 6px;
   }
 }
 

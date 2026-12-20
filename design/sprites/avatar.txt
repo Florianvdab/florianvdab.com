@@ -1,6 +1,8 @@
-# Florian, chibi, 32×48. Drawn from src/assets/profile-picture.jpg: slicked-back dark brown hair,
+# Florian, chibi, 32×48. Drawn from src/assets/profile-picture.jpg: slicked-back black hair,
 # short full beard and moustache, olive-green polo. Frames: 0–3 idle (bob, blink), 4 glance left,
 # 5 glance right. Generated symmetric, then edited by hand.
+h #1c1817  # hair and beard: black (Florian, 2026-12-20)
+H #3b3433  # hair highlight
 
 ---
 ................................
