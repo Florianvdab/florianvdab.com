@@ -197,3 +197,32 @@ nothing bigger".
 - **Phones and tablets:** the scene is ~320 px wide there, so the window pops up from the bottom
   (78% of the screen height at most, with a margin all round and a light dim behind it).
 - Panel text is back to the normal size; layouts collapse to one column in the window where needed.
+
+## Round 4: game or classic, no more level/XP (2026-12-20)
+
+Florian: "If they do not want the interactive curriculum, we show them the original website we had.
+If they want it interactive, we show them the game mode." And: drop level and XP.
+
+- **Classic site = the original portfolio from `main`** (72df875), restored as-is into
+  `src/components/classic/` (Fraunces headings, sticky header, sections, round buttons) and served
+  at **`/nl/cv/` and `/en/cv/`**: short, shareable with recruiters, same in both languages. Its
+  header gets a "Game mode" link; its language link stays on the classic site.
+- **Pixel styles are scoped to game pages** (`<html class="game">`, a `Base.astro` prop), so the
+  classic site keeps its original look; the restored i18n keys (`nav`, section titles,
+  `portraitAlt`, `seeWork`) are back. Fraunces is a dependency again.
+- **Welcome dialogue** replaces the quest dialogue and its three choices (recruiter / website /
+  exploring): one line saying what this is, then **Play** or **Classic site**. Copy is mine, flagged
+  for Florian to adjust (`rpg.quest.line` / `ask` in `ui.ts`). Play starts the quest tracker and puts
+  focus on the first tab. Without JS there's no welcome (nothing to play).
+- **Remembered choice:** a `[data-view]` link stores `view` in localStorage (`public/theme.js`, which
+  already runs before first paint). A visitor who chose classic and opens `/nl/` or `/en/` again is
+  sent to the classic page with `location.replace`, unless the URL has a #panel (a link into the
+  game). "Game mode" clears it.
+- **Header (game):** level badge and XP bar removed (`lib/level.ts` deleted); the "Quest" button is
+  gone (the welcome no longer needs reopening) and "Classic site" takes its place. The reward toast
+  lost "+500 XP".
+- **Dialogues under the room:** the welcome and the talk pages hang below the scene's frame (over the
+  page, not the room), so Florian and Nala stay in view, on phones too.
+- **Emoji → pixel icons** (scroll in the tracker); the welcome has none.
+- **Side menus** start at the room's top and sit right next to it on desktop.
+- **hreflang** alternates are per page (`/nl/cv/` ↔ `/en/cv/`).

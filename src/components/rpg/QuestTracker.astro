@@ -1,6 +1,7 @@
 ---
 // MMO-style objective list for the first quest (docs/RPG-PLAN.md §4a). Only shown with JavaScript:
 // the script reveals it after the quest dialogue closes and ticks objectives as panels open.
+import PixelIcon from './PixelIcon.astro';
 import type { Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
 
@@ -21,7 +22,7 @@ const objectives = [
 <aside class="tracker frame" data-tracker hidden aria-labelledby="tracker-title">
   <div class="tracker-head">
     <p id="tracker-title" class="tracker-title">
-      <span aria-hidden="true">❗</span>
+      <PixelIcon name="scroll" />
       {q.name}
     </p>
     <button
@@ -71,6 +72,9 @@ const objectives = [
   }
 
   .tracker-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
     flex: 1;
     font-family: var(--font-heading);
     font-weight: 700;

@@ -27,7 +27,7 @@ const person = {
 };
 ---
 
-<Base locale={locale}>
+<Base locale={locale} game>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
   <CharacterScreen locale={locale} />
 </Base>

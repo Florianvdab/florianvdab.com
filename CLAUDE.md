@@ -9,7 +9,8 @@ The full roadmap and phase status live in [`docs/PLAN.md`](docs/PLAN.md); the RP
 
 - Astro 7 (static output), TypeScript strict, content collections with Zod schemas.
 - Plain CSS: tokens + reset in `src/styles/global.css`, scoped `<style>` in components. No Tailwind.
-- Fonts self-hosted via Fontsource (Inter Variable body, Pixelify Sans headings/menus/buttons). No external requests.
+- Fonts self-hosted via Fontsource (Inter Variable body; Pixelify Sans headings/menus/buttons in game mode,
+  Fraunces Variable headings on the classic site). No external requests.
 - Pixel art as code: `design/sprites/*.txt` → `npm run sprites` → `src/assets/sprites/*.png` (+ favicons). Draw at 1×;
   the scene scales by whole numbers via `--px` (2/3/4 px). No downloaded art; licences go in `design/sprites/CREDITS.md`.
 - Node 24 (`.nvmrc`), managed with fnm on athena.
@@ -38,18 +39,23 @@ docker compose -f compose.dev.yaml --profile dev up -d dev     hot-reload dev se
 - Never invent copy (project descriptions, highlights, bios). Use what Florian supplied or ask.
 - **Never publish how the home server is secured** (firewall, tunnel setup, SSH, backups, fail2ban,
   which services are public, the password manager). What it runs is fine; how it's protected is not.
-- **Client JS: two files, nothing inline.** `public/theme.js` (dark-mode toggle; also sets `<html class="js">`
+- **Client JS: two files, nothing inline.** `public/theme.js` (dark-mode toggle, game/classic choice; also sets `<html class="js">`
   before first paint; classic blocking `<script is:inline src>` in `<head>`) and one bundled module,
-  `src/scripts/character-screen.ts` (panels, keyboard, first quest, typewriter, easter egg; Astro emits it
+  `src/scripts/character-screen.ts` (panels, keyboard, welcome + first quest, typewriter, easter egg; Astro emits it
   to `/_astro/*.js`, keep it < 5 KB gzipped). Everything must still work without JS (panels are plain
   anchored sections). CI fails on any other `.js`, a second bundle, or an inline `<script>`. No inline
   `<style>`/`style=""` either: the CSP is `script-src 'self'; style-src 'self'` (hence
   `build.inlineStylesheets: 'never'`; dynamic widths are segmented bars computed at build time).
 - Durations are computed at build time from `start`/`end`, never hard-coded.
-- Components in `src/components/`; `Home.astro` is the whole page for one locale and renders
+- **Two views of the same content.** Game mode (`/nl/`, `/en/`) is the character screen; the classic
+  site (`/nl/cv/`, `/en/cv/`) is the original portfolio in `src/components/classic/` (its own
+  `Home.astro`). The first-visit welcome offers both; `public/theme.js` remembers the choice. Pixel
+  styles in `global.css` are scoped to `<html class="game">` (`Base` prop `game`), so the classic site
+  keeps its original look (Fraunces headings). Content changes show up in both.
+- Components in `src/components/`; `Home.astro` is the whole game page for one locale and renders
   `rpg/CharacterScreen.astro` (header `Hud`, `TabList`s, `Scene`, `DialogueBox`es, one `Panel` per tab with
   its content in `rpg/panels/`). Tabs/panels are defined once in `rpg/tabs.ts`. Panels are anchored
-  `<section>`s; the script only adds behaviour. Level/XP (`lib/level.ts`) and skill bars (`lib/stats.ts`,
+  `<section>`s; the script only adds behaviour. Skill bars (`lib/stats.ts`,
   months of experience per skill, `match` aliases in `skillGroups`) are computed at build time.
   Shared classes (`.container`, `.wide`, `.button`, `.chips`, `.frame`, `.pixel`) live in `global.css`.
 - Semantic HTML, visible focus (copper outline), respect `prefers-reduced-motion`. Mobile-first, must work at 360px.

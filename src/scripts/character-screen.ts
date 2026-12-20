@@ -7,8 +7,9 @@
 //   the back button work.
 // - Menu keyboard: ↑/↓ move between tabs in a list, ←/→ jump to the other list (roving tabindex).
 // - In the scene: click Florian to talk (the about text, page by page), click Nala to play.
-// - First quest (docs/RPG-PLAN.md §4a): dialogue with three choices, objective tracker, a reward
-//   toast. Its state is the only thing stored (localStorage, never sent anywhere).
+// - First visit: a welcome under the room says what this is: Play, or go to the classic site
+//   (public/theme.js remembers that choice). Then the first quest's objective tracker and a reward
+//   toast. Its state is stored in localStorage, never sent anywhere.
 // - Typewriter for dialogue lines and an easter egg (xyzzy or the Konami code). Both respect
 //   prefers-reduced-motion.
 
@@ -134,7 +135,7 @@ function initPanels() {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey) return;
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
     const id = link?.hash.slice(1);
-    if (!link || !id || !panels.has(id) || link.dataset.choice) return;
+    if (!link || !id || !panels.has(id)) return;
     event.preventDefault();
     closeDialogs();
     if (link.dataset.tab && current?.id === id) closePanel();
@@ -211,7 +212,7 @@ function initKeyboard() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Dialogues in the scene: the first quest and talking to Florian
+// Dialogues under the room: the welcome (first quest) and talking to Florian
 // ---------------------------------------------------------------------------------------------
 
 const questDialog = $('#quest-dialog');
@@ -220,7 +221,6 @@ const tracker = $('[data-tracker]');
 const trackerList = $('#tracker-list');
 const trackerToggle = $<HTMLButtonElement>('[data-tracker-toggle]');
 const toast = $('[data-toast]');
-const reopen = $<HTMLButtonElement>('[data-quest-reopen]');
 const pages = aboutDialog ? $$('[data-page]', aboutDialog) : [];
 const next = $<HTMLButtonElement>('[data-next]');
 const cta = $('[data-cta]');
@@ -248,7 +248,7 @@ function hide(dialog: HTMLElement) {
 function closeDialog(dialog: HTMLElement) {
   const hadFocus = dialog.contains(document.activeElement);
   hide(dialog);
-  if (hadFocus) (dialog === questDialog ? reopen : $('[data-talk]'))?.focus();
+  if (hadFocus) $(dialog === questDialog ? '[data-tab]' : '[data-talk]')?.focus();
 }
 
 function closeDialogs() {
@@ -315,20 +315,7 @@ function initDialogs() {
       closeDialog(close.closest<HTMLElement>('.scene-dialog')!),
     );
   }
-  if (reopen) {
-    reopen.hidden = false;
-    reopen.addEventListener('click', () => showDialog(questDialog, { focus: true }));
-  }
-  for (const choice of $$<HTMLAnchorElement>('[data-choice]')) {
-    choice.addEventListener('click', (event) => {
-      const kind = choice.dataset.choice;
-      // The recruiter's link downloads the CV (default action) and opens the quest log.
-      if (kind !== 'recruiter') event.preventDefault();
-      hide(questDialog!);
-      if (kind === 'recruiter') openPanel('quests');
-      if (kind === 'website') openPanel('guild');
-    });
-  }
+  $('[data-play]')?.addEventListener('click', () => closeDialog(questDialog!));
 
   // Talking to Florian: the about text, page by page.
   const talkButton = $<HTMLButtonElement>('[data-talk]');

@@ -1,8 +1,9 @@
 ---
 // The whole page for one locale: the header and the character screen (menu tabs, scene, dialogues,
-// panels). Without JavaScript every panel is a normal section below the scene and both dialogues
-// show in full, so the whole CV is readable. src/scripts/character-screen.ts turns the panels into
-// windows over the game screen and the dialogues into in-game conversations.
+// panels). Without JavaScript every panel is a normal section below the scene and the about
+// dialogue shows in full, so the whole CV is readable. src/scripts/character-screen.ts turns the
+// panels into windows over the game screen and the dialogues into conversations under the room.
+// Visitors who'd rather not play get the classic site (/nl/cv/, /en/cv/: components/classic/).
 import DialogueBox from './DialogueBox.astro';
 import Hud from './Hud.astro';
 import Panel from './Panel.astro';
@@ -18,7 +19,7 @@ import SideQuests from './panels/SideQuests.astro';
 import Stats from './panels/Stats.astro';
 import Trophies from './panels/Trophies.astro';
 import { site } from '../../data/site';
-import type { Locale } from '../../i18n/locales';
+import { cvPath, type Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
 
 interface Props {
@@ -45,89 +46,75 @@ const content = {
   <div class="screen container wide" data-screen>
     <TabList side="left" locale={locale} />
     <div class="stage">
-      <Scene locale={locale} />
-      <QuestTracker locale={locale} />
+      <div class="scene-wrap">
+        <Scene locale={locale} />
 
-      <!-- The first quest (docs/RPG-PLAN.md §4a). -->
-      <DialogueBox
-        id="quest-dialog"
-        class="scene-dialog"
-        speaker={firstName}
-        portrait="portrait"
-        label={`${q.badge} ${q.name}`}
-      >
-        <p class="quest-title">
-          <span aria-hidden="true">❗</span>
-          {q.badge} <em>{q.name}</em>
-        </p>
-        <p data-typewriter>{q.line}</p>
-        <ul class="choices">
-          <li>
-            <a href={site.cv.href} download data-choice="recruiter">
-              <span aria-hidden="true">📜</span>
-              {q.choices.recruiter} <span aria-hidden="true">→</span>
-              <em>{q.choices.recruiterAction}</em>
+        <!-- First visit: what this site is, then play or go to the classic site. -->
+        <DialogueBox
+          id="quest-dialog"
+          class="scene-dialog welcome"
+          speaker={firstName}
+          portrait="portrait"
+          label={q.name}
+        >
+          <p data-typewriter>{q.line}</p>
+          <p class="ask">{q.ask}</p>
+          <div class="dialog-actions">
+            <button type="button" class="button" data-play>
+              {q.play} <span aria-hidden="true">▸</span>
+            </button>
+            <a class="button secondary" href={cvPath(locale)} data-view="classic">
+              {t.view.classic}
             </a>
-          </li>
-          <li>
-            <a href="#guild" data-choice="website">
-              <span aria-hidden="true">🔨</span>
-              {q.choices.website}
-            </a>
-          </li>
-          <li>
-            <a href="#quests" data-choice="explore">
-              <span aria-hidden="true">🗺️</span>
-              {q.choices.explore}
-            </a>
-          </li>
-        </ul>
-        <button type="button" class="dialog-close" slot="after" data-dialog-close hidden>
-          <span aria-hidden="true">✕</span>
-          <span class="visually-hidden">{t.rpg.close}</span>
-        </button>
-      </DialogueBox>
-
-      <!-- Talking to Florian (click him in the scene): the about text, one page at a time. -->
-      <DialogueBox
-        id="about-dialog"
-        class="scene-dialog"
-        speaker={firstName}
-        portrait="portrait"
-        label={t.rpg.talk}
-      >
-        <div class="page" data-page>
-          <p class="greeting" data-typewriter>
-            {t.hero.greeting}
-          </p>
-          <p class="tagline">{t.tagline}</p>
-        </div>
-        {t.about.paragraphs.map((paragraph) => (
-          <div class="page" data-page>
-            <p data-typewriter>{paragraph}</p>
           </div>
-        ))}
-        <div class="dialog-actions">
-          <button type="button" class="next" data-next hidden>
-            {t.rpg.next}{' '}
-            <span class="blink" aria-hidden="true">
-              ▼
-            </span>
+          <button type="button" class="dialog-close" slot="after" data-dialog-close hidden>
+            <span aria-hidden="true">✕</span>
+            <span class="visually-hidden">{t.rpg.close}</span>
           </button>
-          <div class="cta" data-cta>
-            <a class="button" href="#guild">
-              {t.hero.hire}
-            </a>
-            <a class="button secondary" href={site.cv.href} download>
-              {t.hero.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
-            </a>
+        </DialogueBox>
+
+        <!-- Talking to Florian (click him in the scene): the about text, one page at a time. -->
+        <DialogueBox
+          id="about-dialog"
+          class="scene-dialog"
+          speaker={firstName}
+          portrait="portrait"
+          label={t.rpg.talk}
+        >
+          <div class="page" data-page>
+            <p class="greeting" data-typewriter>
+              {t.hero.greeting}
+            </p>
+            <p class="tagline">{t.tagline}</p>
           </div>
-        </div>
-        <button type="button" class="dialog-close" slot="after" data-dialog-close hidden>
-          <span aria-hidden="true">✕</span>
-          <span class="visually-hidden">{t.rpg.close}</span>
-        </button>
-      </DialogueBox>
+          {t.about.paragraphs.map((paragraph) => (
+            <div class="page" data-page>
+              <p data-typewriter>{paragraph}</p>
+            </div>
+          ))}
+          <div class="dialog-actions">
+            <button type="button" class="next" data-next hidden>
+              {t.rpg.next}{' '}
+              <span class="blink" aria-hidden="true">
+                ▼
+              </span>
+            </button>
+            <div class="cta" data-cta>
+              <a class="button" href="#guild">
+                {t.hero.hire}
+              </a>
+              <a class="button secondary" href={site.cv.href} download>
+                {t.hero.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
+              </a>
+            </div>
+          </div>
+          <button type="button" class="dialog-close" slot="after" data-dialog-close hidden>
+            <span aria-hidden="true">✕</span>
+            <span class="visually-hidden">{t.rpg.close}</span>
+          </button>
+        </DialogueBox>
+      </div>
+      <QuestTracker locale={locale} />
     </div>
     <TabList side="right" locale={locale} />
 
@@ -146,9 +133,7 @@ const content = {
 <div class="toast-region" aria-live="polite">
   <div class="toast frame" data-toast hidden>
     <span class="sparkle" aria-hidden="true"></span>
-    <p class="toast-title">
-      {q.complete} <span class="xp">{q.xp}</span>
-    </p>
+    <p class="toast-title">{q.complete}</p>
     <p>{q.reward}</p>
     <div class="toast-actions">
       <a class="button" href={`mailto:${site.email}`}>
@@ -209,41 +194,19 @@ const content = {
   }
 
   /* ---- Dialogue content ---- */
-  .quest-title {
-    font-family: var(--font-heading);
-    font-size: var(--step-1);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .choices {
+  .scene-wrap {
+    position: relative;
     display: grid;
-    gap: var(--space-xs);
-    padding: 0;
-    list-style: none;
+    gap: var(--space-m);
   }
 
-  .choices a {
-    display: inline-block;
-    padding: var(--space-2xs) var(--space-xs);
+  .ask {
     font-weight: 600;
-    text-decoration: none;
   }
 
-  .choices a::before {
-    content: '▸ ';
-    color: var(--color-accent);
-    opacity: 0;
-  }
-
-  .choices a:hover,
-  .choices a:focus-visible {
-    background: var(--color-chip);
-  }
-
-  .choices a:hover::before,
-  .choices a:focus-visible::before {
-    opacity: 1;
+  /* Without JS (or before the script runs) there is no game to start: the welcome stays hidden. */
+  :global(html:not(.js) .welcome) {
+    display: none;
   }
 
   .dialog-close {
@@ -358,7 +321,13 @@ const content = {
       gap: var(--space-l);
     }
 
-    .screen > :global(.tabs-right) :global(ul) {
+    /* The menus hug the room and line up with its top, like a game's side bars. */
+    .screen > :global(.tabs) {
+      align-self: start;
+      margin-top: var(--space-l);
+    }
+
+    .screen > :global(.tabs-left) :global(ul) {
       justify-items: end;
     }
 
@@ -395,15 +364,6 @@ const content = {
     font-size: var(--step-2);
     font-weight: 700;
     line-height: 1.1;
-  }
-
-  .xp {
-    display: inline-block;
-    padding: 0 var(--space-xs);
-    background: var(--color-inverse-bg);
-    color: var(--color-inverse-text);
-    font-size: var(--step-0);
-    vertical-align: middle;
   }
 
   .toast-actions {
@@ -456,9 +416,20 @@ const content = {
 
   /* ==== With JavaScript (html.js, set by public/theme.js) ==== */
 
-  /* Dialogues are conversations in the scene: hidden until opened. */
-  :global(.js) .stage > :global(.scene-dialog:not(.is-open)) {
+  /* Dialogues are conversations under the room (like an RPG's text box): hidden until opened.
+     They hang below the scene's frame, so the room, Florian and Nala stay in view. */
+  :global(.js) .scene-wrap > :global(.scene-dialog:not(.is-open)) {
     display: none;
+  }
+
+  :global(.js) .scene-wrap > :global(.scene-dialog) {
+    position: absolute;
+    top: calc(100% + var(--space-xs));
+    left: 0;
+    right: 0;
+    z-index: 30;
+    box-shadow: 0 6px 0 rgb(0 0 0 / 0.2);
+    animation: window-in 0.16s steps(3, end);
   }
 
   :global(.js) .stage > :global(.tracker) {
@@ -468,53 +439,11 @@ const content = {
     z-index: 5;
   }
 
-  /* Phones and tablets: a dialogue docks at the bottom of the screen as a sheet. */
+  /* Phones and tablets: the tracker sits under the scene; on top of it, it would cover Florian. */
   @media (max-width: 63.99rem) {
-    :global(.js) .stage > :global(.scene-dialog) {
-      position: fixed;
-      inset: auto 0 0 0;
-      z-index: 40;
-      max-height: 45svh;
-      overflow-y: auto;
-      box-shadow: 0 -6px 0 rgb(0 0 0 / 0.15);
-    }
-
-    /* The tracker sits under the scene here: on top of it, it would cover Florian. */
     :global(.js) .stage > :global(.tracker) {
       position: static;
       width: 100%;
-    }
-  }
-
-  /* Desktop: a dialogue overlays the bottom of the scene, like in a game. */
-  @media (min-width: 64rem) {
-    :global(.js) .stage > :global(.scene-dialog) {
-      position: absolute;
-      inset: auto calc(var(--space-s) + 8px) calc(var(--space-s) + 8px);
-      z-index: 6;
-      max-height: calc(100% - 2 * var(--space-s) - 16px);
-      overflow-y: auto;
-      padding: var(--space-s) var(--space-m);
-      box-shadow: 0 6px 0 rgb(0 0 0 / 0.25);
-    }
-
-    /* Compact text in the scene, so the room stays visible above the dialogue. */
-    :global(.js) .stage > :global(.scene-dialog) .greeting {
-      font-size: var(--step-1);
-    }
-
-    :global(.js) .stage > :global(.scene-dialog) .tagline {
-      font-size: var(--step-0);
-    }
-
-    :global(.js) .stage > :global(.scene-dialog) .quest-title {
-      font-size: var(--step-0);
-    }
-
-    :global(.js) .stage > :global(.scene-dialog) .choices {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2xs) var(--space-s);
     }
   }
 

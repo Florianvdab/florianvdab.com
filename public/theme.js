@@ -1,35 +1,50 @@
-// Dark/light toggle. Loaded as a classic blocking script in <head>, so a saved choice applies
-// before first paint (no flash of the wrong theme). Without JS the site simply follows the OS setting.
-// The choice lives in localStorage only after a click; it is never sent anywhere.
-// It also marks <html class="js"> before first paint, so the character screen can lay its panels
-// out as sliding panels from the start (the module script in /_astro/ then makes them work).
+// Loaded as a classic blocking script in <head> on every page, so what it does applies before first
+// paint. Without JS the site follows the OS theme and shows the game page's plain layout.
+// - Dark/light toggle: a saved choice applies at once (no flash of the wrong theme).
+// - Marks <html class="js">, so the character screen lays out its windows from the start (the module
+//   script in /_astro/ then makes them work).
+// - Game or classic site: a visitor who chose the classic site (a [data-view] link) gets it again
+//   when they come back to the home page, unless the URL points into the game (#panel).
+// - Closes a popover menu when a link inside it is followed (the classic site's phone menu).
+// Choices live in localStorage only after a click; they are never sent anywhere.
 (function () {
-  var KEY = 'theme';
+  var THEME = 'theme';
+  var VIEW = 'view';
   var root = document.documentElement;
   root.classList.add('js');
   var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-  function load() {
+  function load(key) {
     try {
-      return localStorage.getItem(KEY);
+      return localStorage.getItem(key);
     } catch (e) {
-      return null; // private mode or blocked storage: just follow the OS
+      return null; // private mode or blocked storage: just use the defaults
     }
   }
 
-  function save(value) {
+  function save(key, value) {
     try {
-      localStorage.setItem(KEY, value);
+      localStorage.setItem(key, value);
     } catch (e) {
-      /* not persisted; the toggle still works for this page view */
+      /* not persisted; still works for this page view */
     }
+  }
+
+  // Back to the classic site (game home pages only: /en/, /nl/).
+  if (
+    load(VIEW) === 'classic' &&
+    root.classList.contains('game') &&
+    !location.hash &&
+    /^\/(en|nl)\/$/.test(location.pathname)
+  ) {
+    location.replace(location.pathname + 'cv/');
   }
 
   function current() {
     return root.dataset.theme || (systemDark.matches ? 'dark' : 'light');
   }
 
-  var saved = load();
+  var saved = load(THEME);
   if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -45,12 +60,24 @@
       buttons[i].addEventListener('click', function () {
         var next = current() === 'dark' ? 'light' : 'dark';
         root.dataset.theme = next;
-        save(next);
+        save(THEME, next);
         sync();
       });
     }
 
     systemDark.addEventListener('change', sync);
     sync();
+
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest) return;
+      // Remember game or classic.
+      var view = event.target.closest('[data-view]');
+      if (view) save(VIEW, view.getAttribute('data-view'));
+      // The phone menu is a native popover; close it when a link inside it is followed.
+      var link = event.target.closest('[popover] a');
+      if (!link) return;
+      var menu = link.closest('[popover]');
+      if (menu.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
+    });
   });
 })();

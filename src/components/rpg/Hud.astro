@@ -1,14 +1,10 @@
 ---
-// The character header: name, level and class, XP bar, and the controls that must always be
-// visible (CV, contact, quest, theme, language).
-import { getCollection } from 'astro:content';
+// The character header: name, class and location, and the controls that must always be visible
+// (CV, contact, classic site, theme, site info, language).
 import Icon from '../Icon.astro';
 import { site } from '../../data/site';
-import { homePath, htmlLang, locales, type Locale } from '../../i18n/locales';
-import SegmentBar from './SegmentBar.astro';
+import { cvPath, homePath, htmlLang, locales, type Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
-import { formatMonths } from '../../lib/duration';
-import { characterLevel, firstStart } from '../../lib/level';
 
 interface Props {
   locale: Locale;
@@ -17,10 +13,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const other = locales.find((l) => l !== locale)!;
-const jobs = (await getCollection('experience')).map((job) => job.data);
-const level = characterLevel(firstStart(jobs));
 const year = new Date().getFullYear();
-const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)}`;
 ---
 
 <header class="hud">
@@ -28,31 +21,12 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
     <div class="identity">
       <h1 class="name">{site.name}</h1>
       <p class="class-line">
-        <span class="level">
-          <abbr title={t.rpg.levelLong}>{t.rpg.level}</abbr> {level.level}
-        </span>
         <span class="class">{t.rpg.class}</span>
         <span class="location">
           <Icon name="map-pin" size={16} />
           {t.location}
         </span>
       </p>
-      <div class="xp">
-        <span class="xp-label" id="xp-label">
-          {t.rpg.xp}
-        </span>
-        <SegmentBar filled={level.monthsIntoLevel} segments={12} />
-        <progress
-          class="visually-hidden"
-          max="12"
-          value={level.monthsIntoLevel}
-          aria-labelledby="xp-label"
-          aria-describedby="xp-next"
-        ></progress>
-        <span class="xp-next" id="xp-next">
-          {nextLevel}
-        </span>
-      </div>
     </div>
     <div class="actions">
       <a class="hud-button" href={site.cv.href} download>
@@ -63,10 +37,10 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
         <Icon name="mail" size={18} />
         {t.rpg.getInTouch}
       </a>
-      <button type="button" class="hud-button quest" data-quest-reopen hidden>
-        <span aria-hidden="true">❗</span>
-        {t.rpg.quest.reopen}
-      </button>
+      <a class="hud-button" href={cvPath(locale)} data-view="classic">
+        <Icon name="book-open" size={18} />
+        {t.view.classic}
+      </a>
       <button
         type="button"
         class="hud-button square"
@@ -153,17 +127,6 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
     font-size: var(--step-0);
   }
 
-  .level {
-    padding: 0 var(--space-xs);
-    background: var(--color-inverse-bg);
-    color: var(--color-inverse-text);
-    font-weight: 700;
-  }
-
-  .level abbr {
-    text-decoration: none;
-  }
-
   .location {
     display: inline-flex;
     align-items: center;
@@ -174,24 +137,6 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
 
   .location :global(.icon) {
     color: var(--color-accent);
-  }
-
-  .xp {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2xs) var(--space-s);
-    font-size: var(--step--1);
-  }
-
-  .xp-label {
-    font-family: var(--font-heading);
-    font-weight: 700;
-  }
-
-  .xp :global(.bar) {
-    flex: 1 1 8rem;
-    max-width: 16rem;
   }
 
   .actions {

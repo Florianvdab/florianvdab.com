@@ -9,10 +9,11 @@ full-stack developer in West Flanders, Belgium.
 ![Screenshot of florianvdab.com](docs/screenshot.png)
 
 A single-page static site styled as a pixel-art **RPG character screen**: Florian's avatar (and his
-dog Nala) in a little room, with menu tabs on both sides that open full-screen panels for stats,
+dog Nala) in a little room, with menu tabs on both sides that open in-game windows for stats,
 quest log (experience), trophies (projects), inventory (tools), companion, side quests (hobbies) and
-the guild (freelance + contact). Click Florian to talk to him, or Nala to play. A first-visit "quest"
-points recruiters to the CV.
+the guild (freelance + contact). Click Florian to talk to him, or Nala to play. A first-visit welcome
+says what this is and offers a choice: play, or the **classic site** (`/nl/cv/`, `/en/cv/`), a plain
+one-page portfolio with the same content.
 
 It's still a plain document underneath: without JavaScript every panel is a normal section, so the
 whole CV is readable, indexable and screen-reader friendly. The only scripts are a theme toggle and
@@ -170,13 +171,14 @@ docs/                      PLAN.md (roadmap), RPG-PLAN.md + RPG-DECISIONS.md (th
 public/                    favicons, og-image, robots.txt (copied as-is)
 src/
   assets/sprites/          rendered pixel art (from design/sprites)
+  components/classic/      the classic site (/nl/cv/, /en/cv/): the original portfolio
   components/rpg/          the character screen: header, tabs, scene, panels, dialogue, quest
   content/                 experience (JSON) and projects (Markdown), text in { en, nl }
   content.config.ts        Zod schemas
   data/site.ts             name, email, links, CV
   i18n/                    locales and all interface text (ui.ts)
   layouts/Base.astro       <head>: SEO, Open Graph, icons
-  lib/                     durations, level/XP, skill stats (+ tests)
+  lib/                     durations, seasons, skill stats (+ tests)
   scripts/                 the one client module (panels, keyboard, first quest)
   pages/                   /nl/, /en/, the bilingual 404 and a dev-only fallback for /
   styles/global.css        design tokens, reset, shared classes

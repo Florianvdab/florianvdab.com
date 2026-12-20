@@ -37,8 +37,7 @@
   --color-inverse-text: var(--color-bg);
 
   --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Pixel font for headings and menus; long text stays in Inter, which reads better. */
-  --font-heading: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+  --font-heading: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
   /* Fluid type scale, 360px → 1280px viewport */
   --step--1: clamp(0.875rem, 0.85rem + 0.11vw, 0.94rem);
@@ -62,8 +61,10 @@
   --content-width: 72ch;
   --wide-width: 68rem;
   --gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem);
+  --header-height: 4rem; /* sticky header; also where the phone menu opens */
 
-  /* Size of one art pixel in the scene. Always a whole number of CSS pixels, so sprites stay crisp. */
+  /* Game mode: size of one art pixel in the scene. Always a whole number of CSS pixels, so sprites
+     stay crisp. */
   --px: 2px;
 }
 
@@ -92,6 +93,12 @@
   }
 }
 
+@media (min-width: 48rem) {
+  :root {
+    --header-height: 4.5rem;
+  }
+}
+
 :root[data-theme='light'] {
   color-scheme: light;
 }
@@ -114,6 +121,7 @@
 }
 
 html {
+  scroll-padding-top: var(--header-height);
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
   scroll-behavior: smooth;
@@ -141,7 +149,6 @@ body {
   font-size: var(--step-0);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  font-variant-ligatures: no-common-ligatures; /* Pixelify Sans' "fl" ligature is hard to read */
 }
 
 img,
@@ -175,7 +182,7 @@ h2,
 h3,
 h4 {
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -207,12 +214,10 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
-/* Pixel focus ring: square, thick, with a gap in the page colour so it reads on any surface. */
 :focus-visible {
   outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--color-bg);
-  border-radius: 0;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 ::selection {
@@ -232,19 +237,17 @@ a:hover {
   width: min(100% - 2 * var(--gutter), var(--wide-width));
 }
 
-/* Buttons, pixel style: square, hard shadow that "presses" on click.
-   Light: cream on copper is ~4.2:1, so labels stay bold and ≥ 19px (WCAG large text). */
+/* Buttons. Light: cream on copper is ~4.2:1, so labels stay bold and ≥ 19px (WCAG large text). */
 .button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-m);
+  padding: var(--space-s) var(--space-l);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  border: 3px solid var(--color-text);
-  box-shadow: 0 4px 0 var(--color-text);
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-s);
+  font-size: 1.2rem;
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -258,11 +261,6 @@ a:hover {
   border-color: var(--color-text);
   color: var(--color-bg);
   text-decoration: none;
-}
-
-.button:active {
-  translate: 0 3px;
-  box-shadow: 0 1px 0 var(--color-text);
 }
 
 .button.secondary {
@@ -288,22 +286,9 @@ a:hover {
 .chips li {
   padding: 0.1rem var(--space-s);
   background: var(--color-chip);
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-text) 20%, transparent);
+  border-radius: 999px;
   font-size: var(--step--1);
   font-weight: 500;
-}
-
-/* Sprites: scaled by whole numbers only, never smoothed. */
-.pixel {
-  image-rendering: pixelated;
-}
-
-/* Pixel frame: a 12×12 sprite cut into a 9-slice border (4 sprite px = 8 CSS px per side). */
-.frame {
-  border: 8px solid transparent;
-  border-image: url('../assets/sprites/frame.png') 4 / 8px / 0 stretch;
-  background-clip: padding-box;
-  image-rendering: pixelated;
 }
 
 .visually-hidden {
@@ -335,4 +320,61 @@ a:hover {
 
 main:focus {
   outline: none;
+}
+
+/* ==========================================================================
+   Game mode (the character screen and the 404): <html class="game">, set by Base.astro.
+   The classic site (/nl/cv/, /en/cv/) keeps the original look above.
+   ========================================================================== */
+:root.game {
+  /* Pixel font for headings and menus; long text stays in Inter, which reads better. */
+  --font-heading: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+}
+
+.game body {
+  font-variant-ligatures: no-common-ligatures; /* Pixelify Sans' "fl" ligature is hard to read */
+}
+
+.game :is(h1, h2, h3, h4) {
+  font-weight: 700;
+}
+
+/* Pixel focus ring: square, thick, with a gap in the page colour so it reads on any surface. */
+.game :focus-visible {
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-bg);
+  border-radius: 0;
+}
+
+/* Buttons, pixel style: square, hard shadow that "presses" on click. */
+.game .button {
+  padding: var(--space-xs) var(--space-m);
+  border: 3px solid var(--color-text);
+  border-radius: 0;
+  box-shadow: 0 4px 0 var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+
+.game .button:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--color-text);
+}
+
+.game .chips li {
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-text) 20%, transparent);
+}
+
+/* Sprites: scaled by whole numbers only, never smoothed. */
+.pixel {
+  image-rendering: pixelated;
+}
+
+/* Pixel frame: a 12×12 sprite cut into a 9-slice border (4 sprite px = 8 CSS px per side). */
+.frame {
+  border: 8px solid transparent;
+  border-image: url('../assets/sprites/frame.png') 4 / 8px / 0 stretch;
+  background-clip: padding-box;
+  image-rendering: pixelated;
 }

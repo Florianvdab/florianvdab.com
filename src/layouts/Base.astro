@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
 import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/700.css';
 import '../styles/global.css';
@@ -13,9 +14,13 @@ interface Props {
   description?: string;
   /** Keep a page out of search results (e.g. the 404). */
   noindex?: boolean;
+  /** Game mode: pixel fonts, buttons and focus ring (global.css). The classic site leaves it off. */
+  game?: boolean;
+  /** This page's path in a locale, for the hreflang alternates. Defaults to the home page. */
+  pathIn?: (locale: Locale) => string;
 }
 
-const { locale, noindex = false } = Astro.props;
+const { locale, noindex = false, game = false, pathIn = homePath } = Astro.props;
 const t = useTranslations(locale);
 const title = Astro.props.title ?? t.meta.title;
 const description = Astro.props.description ?? t.meta.description;
@@ -24,7 +29,7 @@ const ogImage = new URL('/og-image.png', site.url).href;
 ---
 
 <!doctype html>
-<html lang={htmlLang[locale]}>
+<html lang={htmlLang[locale]} class:list={[{ game }]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,7 +42,7 @@ const ogImage = new URL('/og-image.png', site.url).href;
       <>
         <link rel="canonical" href={canonical} />
         {locales.map((l) => (
-          <link rel="alternate" hreflang={htmlLang[l]} href={new URL(homePath(l), site.url).href} />
+          <link rel="alternate" hreflang={htmlLang[l]} href={new URL(pathIn(l), site.url).href} />
         ))}
         {/* `/` redirects each visitor to their language, which is what x-default is for. */}
         <link rel="alternate" hreflang="x-default" href={new URL('/', site.url).href} />

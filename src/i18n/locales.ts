@@ -15,5 +15,10 @@ export function homePath(locale: Locale): string {
   return `/${locale}/`;
 }
 
+/** Path of the classic (non-game) site for a locale: `/en/cv/` or `/nl/cv/`. */
+export function cvPath(locale: Locale): string {
+  return `/${locale}/cv/`;
+}
+
 export const htmlLang: Record<Locale, string> = { en: 'en', nl: 'nl-BE' };
 export const ogLocale: Record<Locale, string> = { en: 'en_GB', nl: 'nl_BE' };

@@ -220,6 +220,21 @@ Nothing else needs downloading: the font comes from npm, icons and UI frames are
   lights in December, flowers in spring, a fan in summer, a pumpkin in autumn). Ask Florian which
   ones before drawing.
 
+### Phase 7: game or classic (feedback round, 2026-12-20)
+
+1. **Fix first** _(done 2026-12-20)_: pixel icons instead of emoji (they showed as empty boxes
+   without an emoji font); dialogues hang under the room instead of covering it; the side menus
+   hug the room and line up with its top.
+2. **Game or classic** _(done 2026-12-20)_: the first visit gets one short welcome (what this site
+   is) with two buttons: **Play** or **Classic site**. The classic site is the original portfolio
+   (pre-RPG design, `src/components/classic/`) at `/nl/cv/` and `/en/cv/`; its header links back
+   to game mode. The choice is remembered (`public/theme.js`). **Level and XP are gone** (Florian:
+   they add little, visitors check the resume anyway).
+3. **The room as the menu** (next): monitor → Side quests, bookshelf → Trophies, server rack →
+   Guild, Nala → Companion; the side menus stay for keyboard and screen readers. Number keys 1–7.
+4. **Seasonal rooms** (= 6b): December first (tree, window lights, Santa hats), then Halloween,
+   spring, summer; one-day extras need dates from Florian.
+
 ## 7. Self-check
 
 After each phase with visual changes: build, `astro preview`, and take screenshots in the
