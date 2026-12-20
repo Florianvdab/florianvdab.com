@@ -6,19 +6,28 @@
 // lamp and monitor glow. The avatar glances at a hovered/focused tab with :has(), no JS needed.
 import type { Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
+import { seasonOf } from '../../lib/season';
 
 interface Props {
   locale: Locale;
 }
 
 const t = useTranslations(Astro.props.locale);
+// The window's weather follows the season at build time (the nightly rebuild keeps it current).
+const season = seasonOf();
 ---
 
-<div class="scene frame" role="group" aria-label={t.rpg.sceneAlt}>
+<div
+  class:list={['scene', 'frame', `season-${season}`]}
+  role="group"
+  aria-label={t.rpg.sceneAlt}
+  data-season={season}
+>
   <div class="room">
     <div class="sky"></div>
     <div class="sp sky-day"></div>
     <div class="sp sky-night"></div>
+    <div class="weather"></div>
     <div class="sp window"></div>
     <div class="sp bookshelf"></div>
     <div class="sp plant"></div>
@@ -99,7 +108,69 @@ const t = useTranslations(Astro.props.locale);
     top: calc(13 * var(--px));
     width: calc(24 * var(--px));
     height: calc(20 * var(--px));
-    background: light-dark(#9fd0ea, #1e2a4a);
+    background: light-dark(var(--sky-day), #1e2a4a);
+  }
+
+  /* ---- Seasons: sky colour, daytime sky details and the weather falling past the window. ---- */
+  .season-winter {
+    --sky-day: #c7d3de;
+    --sky-sprite: url('../../assets/sprites/sky-winter.png');
+    --weather: url('../../assets/sprites/weather-snow.png');
+    --fall: 3.6s;
+  }
+
+  .season-spring {
+    --sky-day: #a6d6ee;
+    --sky-sprite: url('../../assets/sprites/sky-spring.png');
+    --weather: url('../../assets/sprites/weather-petals.png');
+    --fall: 4.8s;
+  }
+
+  .season-summer {
+    --sky-day: #8fcff0;
+    --sky-sprite: url('../../assets/sprites/sky-summer.png');
+    --weather: none;
+    --fall: 1s;
+  }
+
+  .season-autumn {
+    --sky-day: #b4c1ca;
+    --sky-sprite: url('../../assets/sprites/sky-autumn.png');
+    --weather:
+      url('../../assets/sprites/weather-rain.png'), url('../../assets/sprites/weather-leaves.png');
+    --fall: 1.2s;
+  }
+
+  .weather {
+    position: absolute;
+    left: calc(47 * var(--px));
+    top: calc(13 * var(--px));
+    width: calc(24 * var(--px));
+    height: calc(20 * var(--px));
+    background-image: var(--weather);
+    background-size: calc(12 * var(--px)) calc(12 * var(--px));
+    image-rendering: pixelated;
+    /* One tile per cycle, in whole art pixels so the flakes stay on the pixel grid. */
+    animation: fall var(--fall) steps(12) infinite;
+  }
+
+  /* Autumn: the leaves drift slower than the rain (second background layer). */
+  .season-autumn .weather {
+    animation: fall-autumn 4.8s steps(48) infinite;
+  }
+
+  @keyframes fall {
+    to {
+      background-position: 0 calc(12 * var(--px));
+    }
+  }
+
+  @keyframes fall-autumn {
+    to {
+      background-position:
+        0 calc(48 * var(--px)),
+        calc(-12 * var(--px)) calc(12 * var(--px));
+    }
   }
 
   .sky-day {
@@ -107,7 +178,7 @@ const t = useTranslations(Astro.props.locale);
     --y: 13;
     --w: 24;
     --h: 20;
-    background-image: url('../../assets/sprites/sky-day.png');
+    background-image: var(--sky-sprite);
   }
 
   .sky-night {
@@ -490,6 +561,7 @@ const t = useTranslations(Astro.props.locale);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .weather,
     .sp {
       animation: none !important;
     }

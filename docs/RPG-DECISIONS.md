@@ -170,3 +170,15 @@ pop-up), black hair on the avatar, and Nala black with a white chin and a little
 
 - **Seasonal rooms** (decorations per season: e.g. a tree in winter, plants in spring) are noted in
   `docs/RPG-PLAN.md` as a later phase. Weather in the window by season comes first.
+
+## Phase 6a: weather by season
+
+- **Season at build time** (`src/lib/season.ts`, tested): meteorological seasons in UTC, Dec–Feb
+  winter, Mar–May spring, Jun–Aug summer, Sep–Nov autumn. The nightly rebuild switches it; no JS.
+- **Window per season** (daytime sky colour + details): winter overcast with snow piled on the sill
+  and falling snow; spring sun, small clouds, a blossom branch and drifting petals; summer the old
+  sun-and-clouds sky; autumn low grey clouds, rain and falling leaves. At night the moon and stars
+  stay and the season's weather falls past them.
+- **Weather = a 12×12 tile scrolled down the panes** in `steps()`, so it moves in whole art pixels;
+  autumn has two layers (fast rain, slow leaves). Still with reduced motion.
+- `sky-day` was renamed `sky-summer`.

@@ -1,4 +1,4 @@
-# Daytime sky details for the window panes, 24×20.
+# Summer daytime sky for the window panes (sun and clouds), 24×20.
 
 ---
 ........................
