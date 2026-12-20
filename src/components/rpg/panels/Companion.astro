@@ -47,74 +47,97 @@ const stats = (['guard', 'bark', 'play', 'cuddle'] as const).map((key) => ({
         value={stat.value}
         max={100}
         valueText={stat.value >= 100 ? c.max : `${stat.value}/100`}
+        tone="companion"
       />
     ))}
   </div>
 </div>
 
 <style>
+  /* A pet card (docs/RPG-V2.md §2.6): Nala large on her own little stage, then her details and
+     stats in the companion's green. */
   .layout {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: var(--space-xl) var(--space-2xl);
+    gap: var(--space-l) var(--space-xl);
     align-items: start;
   }
 
   .card {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: var(--space-m);
-    align-items: center;
+    padding: var(--space-m);
+    background: var(--color-surface);
+    box-shadow:
+      0 0 0 3px var(--color-line),
+      inset 0 5px 0 var(--accent);
   }
 
   .portrait {
     display: grid;
-    place-items: center;
-    width: calc(34 * 3px + 2 * var(--space-s));
-    height: calc(26 * 3px + 2 * var(--space-s));
-    background: var(--color-chip);
-    border: 2px solid var(--color-text);
+    place-items: end center;
+    height: 12rem;
+    padding-bottom: 1rem;
+    background:
+      radial-gradient(ellipse 40% 9% at 50% 88%, rgb(0 0 0 / 0.28), transparent 70%),
+      linear-gradient(transparent 70%, color-mix(in srgb, var(--accent) 30%, transparent) 70%),
+      radial-gradient(
+        circle at 50% 35%,
+        color-mix(in srgb, var(--accent) 18%, transparent),
+        transparent 65%
+      );
+    box-shadow: inset 0 0 0 2px var(--color-line);
   }
 
-  /* First frame of the Nala sprite sheet at 3×. */
+  /* First frame of the Nala sprite sheet at 5×. */
   .nala {
-    width: calc(34 * 3px);
-    height: calc(26 * 3px);
-    background: url('../../../assets/sprites/nala.png') 0 0 / calc(34 * 6 * 3px) 100% no-repeat;
+    width: calc(34 * 5px);
+    height: calc(26 * 5px);
+    background: url('../../../assets/sprites/nala.png') 0 0 / calc(34 * 6 * 5px) 100% no-repeat;
     image-rendering: pixelated;
   }
 
   .info {
     display: grid;
-    flex: 1 1 14rem;
     gap: var(--space-s);
   }
 
   h3 {
     font-size: var(--step-2);
+    font-weight: 800;
+    line-height: 1.1;
   }
 
   dl {
     display: grid;
-    gap: var(--space-2xs);
+    gap: 0.4rem;
+    margin: 0;
   }
 
   dl div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-xs);
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-s);
+    padding: 0.35rem 0.6rem;
+    background: var(--color-bg);
   }
 
   dt {
-    font-weight: 700;
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
-  dt::after {
-    content: ':';
+  dd {
+    margin: 0;
   }
 
   .stats {
     display: grid;
     gap: var(--space-m);
+    padding: var(--space-m);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 3px var(--color-line);
   }
 </style>

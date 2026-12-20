@@ -1,47 +1,107 @@
 ---
-// One inventory slot: a pixel icon in a framed square, with the item's name under it.
+// One backpack slot: a pixel icon in a dark socket framed in its rarity colour (docs/RPG-V2.md
+// §2.3), the item's name, and a detail line (time used, or "self-taught"). The rarity word is
+// there for screen readers; sighted users get the frame colour plus the detail line.
 import PixelIcon from './PixelIcon.astro';
+import type { Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/ui';
+import type { Rarity } from '../../lib/stats';
 
 interface Props {
   name: string;
   icon: string;
+  rarity?: Rarity | null;
+  detail?: string;
+  locale?: Locale;
 }
 
-const { name, icon } = Astro.props;
+const { name, icon, rarity, detail, locale = 'en' } = Astro.props;
+const t = useTranslations(locale);
 ---
 
-<li class="slot">
+<li class:list={['slot', rarity ?? 'none']}>
   <span class="slot-box">
     <PixelIcon name={icon} scale={3} />
   </span>
   <span class="slot-name">{name}</span>
+  {detail && (
+    <span class="slot-detail">
+      {detail}
+      {rarity && <span class="visually-hidden"> ({t.rpg.rarity[rarity]})</span>}
+    </span>
+  )}
 </li>
 
 <style>
   .slot {
+    --gem: var(--color-line);
     display: grid;
     justify-items: center;
-    gap: var(--space-2xs);
+    align-content: start;
+    gap: 0.3rem;
     text-align: center;
+  }
+
+  .common {
+    --gem: var(--rarity-common);
+  }
+
+  .magic {
+    --gem: var(--rarity-magic);
+  }
+
+  .rare {
+    --gem: var(--rarity-rare);
+  }
+
+  .legendary {
+    --gem: var(--rarity-legendary);
   }
 
   .slot-box {
     display: grid;
     place-items: center;
-    width: 4rem;
-    height: 4rem;
-    /* Lighter than the dark-theme chip so dark metal sprites (gears, rune) stay visible. */
-    background: light-dark(var(--color-chip), #7a6a55);
-    border: 2px solid var(--color-text);
+    width: 4.5rem;
+    height: 4.5rem;
+    background: radial-gradient(
+      circle at 50% 40%,
+      color-mix(in srgb, var(--gem) 35%, #3a2416) 0,
+      var(--ui-chrome-lo) 75%
+    );
     box-shadow:
-      inset 2px 2px 0 var(--color-bg),
-      inset -2px -2px 0 color-mix(in srgb, var(--color-text) 25%, transparent);
+      0 0 0 3px var(--gem),
+      0 0 0 5px var(--ui-ink),
+      inset 0 3px 0 rgb(0 0 0 / 0.5);
+  }
+
+  .slot-box :global(.pixel-icon) {
+    filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.5));
+  }
+
+  .legendary .slot-box {
+    box-shadow:
+      0 0 0 3px var(--gem),
+      0 0 0 5px var(--ui-ink),
+      0 0 14px 4px color-mix(in srgb, var(--gem) 45%, transparent),
+      inset 0 3px 0 rgb(0 0 0 / 0.5);
   }
 
   .slot-name {
+    margin-top: 0.3rem;
     font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     overflow-wrap: anywhere;
+  }
+
+  .slot-detail {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: 0.85;
+  }
+
+  .none .slot-detail {
+    font-style: italic;
   }
 </style>

@@ -20,13 +20,15 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(t.freelance.mail
 ---
 
 <div class="layout">
-  <section aria-labelledby="recruit-freelance">
+  <section class="offer website" aria-labelledby="recruit-freelance">
     <h3 id="recruit-freelance">{t.freelance.title}</h3>
     <p class="intro">{t.freelance.intro}</p>
     <ul class="points">
       {offer.map((point) => (
         <li>
-          <Icon name={point.icon} size={24} />
+          <span class="perk-icon">
+            <Icon name={point.icon} size={22} />
+          </span>
           <div>
             <h4>{point.title}</h4>
             <p>{point.text}</p>
@@ -34,35 +36,35 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(t.freelance.mail
         </li>
       ))}
     </ul>
-    <a class="button" href={mail}>
+    <a class="btn gold big" href={mail}>
       <Icon name="mail" />
       {t.freelance.cta}
     </a>
   </section>
-  <section aria-labelledby="recruit-contact">
+  <section class="offer contact" aria-labelledby="recruit-contact">
     <h3 id="recruit-contact">{t.contact.title}</h3>
     <p class="intro">{t.contact.intro}</p>
     <ul class="channels">
       <li>
-        <a href={`mailto:${site.email}`}>
+        <a class="btn channel" href={`mailto:${site.email}`}>
           <Icon name="mail" />
           {site.email}
         </a>
       </li>
       <li>
-        <a href={site.social.github}>
+        <a class="btn channel" href={site.social.github}>
           <Icon name="github" />
           github.com/{site.handle}
         </a>
       </li>
       <li>
-        <a href={site.social.linkedin}>
+        <a class="btn channel" href={site.social.linkedin}>
           <Icon name="linkedin" />
           LinkedIn
         </a>
       </li>
       <li>
-        <a href={site.cv.href} download>
+        <a class="btn gold channel" href={site.cv.href} download>
           <Icon name="download" />
           {t.contact.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
         </a>
@@ -72,17 +74,41 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(t.freelance.mail
 </div>
 
 <style>
+  /* Recruit me (docs/RPG-V2.md §2.6): two offers side by side. Hire me for a website (perks and a
+     mail button) and get in touch (big buttons for every channel). */
   .layout {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: var(--space-xl) var(--space-2xl);
-    align-items: start;
+    gap: var(--space-l);
+    align-items: stretch;
   }
 
-  section {
+  .offer {
     display: grid;
-    gap: var(--space-m);
+    align-content: start;
     justify-items: start;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    background: var(--color-surface);
+    box-shadow:
+      0 0 0 3px var(--color-line),
+      inset 0 6px 0 var(--accent);
+  }
+
+  .offer.contact {
+    box-shadow:
+      0 0 0 3px var(--color-line),
+      inset 0 6px 0 var(--ui-gold);
+  }
+
+  h3 {
+    font-size: var(--step-2);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .intro {
+    font-size: var(--step-0);
   }
 
   .points {
@@ -92,40 +118,55 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(t.freelance.mail
     list-style: none;
   }
 
-  .points li,
-  .channels a {
+  .points li {
     display: flex;
     gap: var(--space-s);
     align-items: flex-start;
   }
 
-  .points :global(.icon),
-  .channels :global(.icon) {
+  .perk-icon {
+    display: grid;
     flex-shrink: 0;
-    color: var(--color-accent);
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--ui-chrome);
+    color: var(--ui-gold);
+    box-shadow: 0 0 0 2px var(--ui-ink);
   }
 
   h4 {
-    font-family: var(--font-heading);
     font-size: var(--step-0);
-    font-weight: 700;
+    font-weight: 800;
+  }
+
+  .big {
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    font-size: 1.0625rem;
   }
 
   .channels {
     display: grid;
-    gap: var(--space-s);
+    gap: 0.9rem;
+    width: 100%;
     padding: 0;
     list-style: none;
   }
 
-  .channels a {
-    align-items: center;
-    font-weight: 600;
+  .channel {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 3rem;
+    padding-inline: 1rem;
+    font-size: 1rem;
+    white-space: normal;
     overflow-wrap: anywhere;
+    text-align: left;
   }
 
   .meta {
     font-size: var(--step--1);
-    font-weight: 400;
+    font-weight: 500;
   }
 </style>

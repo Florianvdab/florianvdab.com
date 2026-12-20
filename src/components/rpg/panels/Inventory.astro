@@ -1,9 +1,14 @@
 ---
-// Inventory: the AI way of working as equipped items, plus the AI and other tools in the backpack.
+// Inventory (docs/RPG-V2.md §2.6): the AI way of working as five equipped items (a socket with an
+// icon, the title and its text), then the AI and other tools in the backpack, each slot framed in
+// the rarity of Florian's work experience with it, or marked self-taught.
+import { getCollection } from 'astro:content';
 import ItemSlot from '../ItemSlot.astro';
+import PixelIcon from '../PixelIcon.astro';
 import type { Locale } from '../../../i18n/locales';
 import { skillGroups, tr, useTranslations, type Skill } from '../../../i18n/ui';
-import { skillName } from '../../../lib/stats';
+import { formatMonths } from '../../../lib/duration';
+import { rarityOf, skillAliases, skillMonths, skillName } from '../../../lib/stats';
 
 interface Props {
   locale: Locale;
@@ -12,7 +17,14 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const { points } = t.ai;
-const equipped = [points.sandbox, points.workflows, points.docs, points.models, points.local];
+const jobs = (await getCollection('experience')).map((job) => job.data);
+const equipped = [
+  { ...points.sandbox, icon: 'chest' },
+  { ...points.workflows, icon: 'gears' },
+  { ...points.docs, icon: 'quill' },
+  { ...points.models, icon: 'orb' },
+  { ...points.local, icon: 'server' },
+];
 const tools = skillGroups.filter((group) => ['AI', 'Other'].includes(group.name.en));
 
 /** A generic item sprite per tool, by English name. Never a product logo. */
@@ -32,75 +44,144 @@ const itemIcons: Record<string, string> = {
   '.NET/C#': 'rune',
   OCPI: 'bolt',
 };
-const iconFor = (skill: Skill) => itemIcons[skillName(skill, 'en')] ?? 'gem';
+const item = (skill: Skill) => {
+  const months = skillMonths(skillAliases(skill), jobs);
+  return {
+    name: skillName(skill, locale),
+    icon: itemIcons[skillName(skill, 'en')] ?? 'gem',
+    rarity: rarityOf(months),
+    detail: months === null ? t.rpg.stats.selfTaught : formatMonths(months, locale),
+  };
+};
 ---
 
-<section aria-labelledby="inventory-ai">
-  <h3 id="inventory-ai">{t.ai.title}</h3>
-  <p class="intro">{t.ai.intro}</p>
+<section class="equipment" aria-labelledby="inventory-ai">
+  <div class="section-head">
+    <h3 id="inventory-ai">{t.ai.title}</h3>
+    <p class="intro">{t.ai.intro}</p>
+  </div>
   <ul class="equipped">
-    {equipped.map((item) => (
+    {equipped.map((thing) => (
       <li>
-        <h4>{item.title}</h4>
-        <p>{item.text}</p>
+        <span class="socket" aria-hidden="true">
+          <PixelIcon name={thing.icon} scale={3} />
+        </span>
+        <div>
+          <h4>{thing.title}</h4>
+          <p>{thing.text}</p>
+        </div>
       </li>
     ))}
   </ul>
 </section>
-<section aria-labelledby="inventory-tools">
+<section class="backpack" aria-labelledby="inventory-tools">
   <h3 id="inventory-tools">{t.rpg.inventory.tools}</h3>
   {tools.map((group) => (
-    <>
-      <h4 class="group-name">{tr(group.name, locale)}</h4>
+    <div class="pocket">
+      <h4 class="pocket-name">{tr(group.name, locale)}</h4>
       <ul class="slots">
-        {group.skills.map((skill) => (
-          <ItemSlot name={skillName(skill, locale)} icon={iconFor(skill)} />
-        ))}
+        {group.skills.map((skill) => {
+          const thing = item(skill);
+          return <ItemSlot {...thing} locale={locale} />;
+        })}
       </ul>
-    </>
+    </div>
   ))}
 </section>
 
 <style>
   h3 {
-    margin-bottom: var(--space-s);
+    font-size: var(--step-1);
+    font-weight: 800;
   }
 
-  .intro {
-    max-width: 70ch;
+  .section-head {
+    display: grid;
+    gap: 0.4rem;
     margin-bottom: var(--space-m);
   }
 
+  .intro {
+    max-width: 75ch;
+  }
+
+  /* Equipped: five cards with an item socket, two or three per row. */
   .equipped {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: var(--space-s) var(--space-m);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
     padding: 0;
     list-style: none;
   }
 
   .equipped li {
-    padding: var(--space-s) var(--space-m);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m) var(--space-m) var(--space-s);
     background: var(--color-surface);
-    border: 2px solid var(--color-line);
-    box-shadow: inset 4px 0 0 var(--color-accent);
+    box-shadow:
+      0 0 0 3px var(--color-line),
+      inset 0 5px 0 var(--accent);
   }
 
-  h4 {
-    font-family: var(--font-heading);
+  .socket {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-top: 0.4rem;
+    background: radial-gradient(circle at 50% 40%, #3a2416 0, var(--ui-chrome-lo) 75%);
+    box-shadow:
+      0 0 0 3px var(--accent),
+      0 0 0 5px var(--ui-ink),
+      inset 0 3px 0 rgb(0 0 0 / 0.5);
+  }
+
+  .socket :global(.pixel-icon) {
+    filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.5));
+  }
+
+  .equipped h4 {
+    margin: 0.4rem 0 0.25rem;
     font-size: var(--step-0);
-    font-weight: 700;
+    font-weight: 800;
+  }
+
+  .equipped p {
+    font-size: var(--step--1);
+  }
+
+  /* The backpack: a dark grid of slots, like a game inventory. */
+  .backpack {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .pocket {
+    padding: var(--space-m);
+    background: var(--ui-chrome);
+    color: var(--ui-cream);
+    box-shadow:
+      0 0 0 3px var(--ui-ink),
+      inset 0 0 0 2px rgb(242 201 76 / 0.25);
+  }
+
+  .pocket-name {
+    margin-bottom: var(--space-m);
+    color: var(--ui-gold);
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .slots {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-    gap: var(--space-m) var(--space-s);
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--space-l) var(--space-s);
     padding: 0;
     list-style: none;
-  }
-
-  .group-name {
-    margin-block: var(--space-m) var(--space-xs);
   }
 </style>

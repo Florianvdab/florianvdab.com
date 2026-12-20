@@ -1,14 +1,17 @@
 ---
-// Stats: every skill's bar = months of work experience with it (src/lib/stats.ts), scaled to the
-// highest value. Skills no job lists say "self-taught" instead of showing an invented number.
-// The AI and Other groups live in the Inventory panel.
+// Stats as a character sheet (docs/RPG-V2.md §2.6). Left: Florian on a pedestal with totals
+// computed from the data and the rarity legend. Right: the skill groups; every skill's bar and
+// rarity come from its months of work experience (src/lib/stats.ts). Skills no job lists are
+// "self-taught" chips: no invented numbers. The AI and Other groups live in the Inventory.
 import { getCollection } from 'astro:content';
 import PixelIcon from '../PixelIcon.astro';
+import RarityTag from '../RarityTag.astro';
 import StatBar from '../StatBar.astro';
+import { site } from '../../../data/site';
 import type { Locale } from '../../../i18n/locales';
 import { skillGroups, tr, useTranslations } from '../../../i18n/ui';
 import { formatMonths } from '../../../lib/duration';
-import { groupStats } from '../../../lib/stats';
+import { experienceMonths, groupStats, rarities, rarityOf } from '../../../lib/stats';
 
 interface Props {
   locale: Locale;
@@ -16,7 +19,9 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+const s = t.rpg.sheet;
 const jobs = (await getCollection('experience')).map((job) => job.data);
+const projects = await getCollection('projects');
 const groupIcons: Record<string, string> = {
   Backend: 'gears',
   Frontend: 'browser',
@@ -31,76 +36,266 @@ const groups = skillGroups
     icon: groupIcons[group.name.en] ?? 'sword',
     stats: groupStats(group.skills, jobs, locale),
   }));
-const max = Math.max(...groups.flatMap((g) => g.stats.map((s) => s.months ?? 0)));
+const all = groups.flatMap((g) => g.stats);
+const max = Math.max(...all.map((stat) => stat.months ?? 0));
+const trained = all.filter((stat) => stat.months !== null).length;
+const active = jobs.filter((job) => job.end === null).length;
+const fill = (template: string, n: number | string) => template.replace(/\{[nt]\}/, String(n));
+const totals = [
+  { label: s.experience, value: formatMonths(experienceMonths(jobs), locale) },
+  { label: s.quests, value: `${jobs.length} · ${fill(t.rpg.sub.active, active)}` },
+  { label: s.trophies, value: String(projects.length) },
+  { label: s.skills, value: `${trained} · ${fill(s.selfTaught, all.length - trained)}` },
+];
 ---
 
-<p class="note">{t.rpg.stats.scale}</p>
-<div class="groups">
-  {groups.map((group) => {
-    const trained = group.stats.filter((s) => s.months !== null);
-    const selfTaught = group.stats.filter((s) => s.months === null);
-    return (
-      <section aria-labelledby={group.id}>
-        <h3 id={group.id}>
-          <PixelIcon name={group.icon} />
-          {group.name}
-        </h3>
-        <div class="bars">
-          {trained.map((stat) => (
-            <StatBar
-              label={stat.name}
-              value={stat.months!}
-              max={max}
-              valueText={formatMonths(stat.months!, locale)}
-            />
-          ))}
+<div class="sheet">
+  <aside class="card" aria-labelledby="stats-who">
+    <div class="pedestal" aria-hidden="true">
+      <div class="hero"></div>
+    </div>
+    <h3 id="stats-who">{site.name}</h3>
+    <p class="class">{t.rpg.class}</p>
+    <dl class="totals">
+      {totals.map((total) => (
+        <div>
+          <dt>{total.label}</dt>
+          <dd>{total.value}</dd>
         </div>
-        {selfTaught.length > 0 && (
-          <ul class="chips self-taught" aria-label={`${group.name}: ${t.rpg.stats.selfTaught}`}>
-            {selfTaught.map((stat) => (
-              <li>
-                {stat.name} <span class="tag">{t.rpg.stats.selfTaught}</span>
-              </li>
+      ))}
+    </dl>
+    <div class="legend">
+      <p class="legend-title">{t.rpg.rarity.legend}</p>
+      <ul>
+        {rarities.map((rarity) => (
+          <li>
+            <RarityTag rarity={rarity} locale={locale} />
+            <span>{t.rpg.rarity.ranges[rarity]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </aside>
+
+  <div class="groups">
+    {groups.map((group) => {
+      const withBars = group.stats.filter((stat) => stat.months !== null);
+      const selfTaught = group.stats.filter((stat) => stat.months === null);
+      return (
+        <section class="group" aria-labelledby={group.id}>
+          <h3 id={group.id}>
+            <span class="group-icon">
+              <PixelIcon name={group.icon} />
+            </span>
+            {group.name}
+          </h3>
+          <div class="bars">
+            {withBars.map((stat) => (
+              <StatBar
+                label={stat.name}
+                value={stat.months!}
+                max={max}
+                valueText={formatMonths(stat.months!, locale)}
+                rarity={rarityOf(stat.months)}
+                locale={locale}
+              />
             ))}
-          </ul>
-        )}
-      </section>
-    );
-  })}
+          </div>
+          {selfTaught.length > 0 && (
+            <div class="self-taught">
+              <p class="self-taught-title">{t.rpg.stats.selfTaught}</p>
+              <ul class="chips" aria-label={`${group.name}: ${t.rpg.stats.selfTaught}`}>
+                {selfTaught.map((stat) => (
+                  <li>{stat.name}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      );
+    })}
+  </div>
 </div>
 
 <style>
-  .note {
-    font-size: var(--step--1);
-    font-style: italic;
+  .sheet {
+    display: grid;
+    gap: var(--space-l);
   }
 
-  h3 {
+  /* The character card: Florian on a pedestal, totals, legend. */
+  .card {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    background: var(--color-surface);
+    box-shadow:
+      0 0 0 3px var(--color-line),
+      inset 0 -4px 0 color-mix(in srgb, var(--color-text) 10%, transparent);
+    text-align: center;
+  }
+
+  .pedestal {
+    display: grid;
+    place-items: end center;
+    width: 100%;
+    height: 13.5rem;
+    /* The room's wall and floorboards, so he stands in his own room. */
+    background:
+      radial-gradient(ellipse 40% 7% at 50% 93%, rgb(0 0 0 / 0.3), transparent 70%),
+      linear-gradient(transparent 80%, #8a5a36 80%, #8a5a36 82%, transparent 82%),
+      repeating-linear-gradient(180deg, #946139 0 3px, #a8744a 3px 18px) 0 100% / 100% 18% no-repeat,
+      repeating-linear-gradient(90deg, #e2d6b8 0 4px, #e9dfc4 4px 32px);
+    box-shadow: inset 0 0 0 2px var(--color-line);
+  }
+
+  /* Florian at 4×: frame 0 of the avatar sheet (6 frames of 32 × 48). */
+  .hero {
+    width: 128px;
+    height: 192px;
+    margin-bottom: 0.4rem;
+    background: url('../../../assets/sprites/avatar.png') 0 0 / 768px 192px no-repeat;
+    image-rendering: pixelated;
+  }
+
+  .card h3 {
+    font-size: var(--step-1);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .class {
+    margin-top: -0.4rem;
+    color: var(--color-text);
+    text-decoration: underline 3px var(--color-accent);
+    text-underline-offset: 4px;
+    font-weight: 700;
+  }
+
+  .totals {
+    display: grid;
+    gap: 0.4rem;
+    width: 100%;
+    margin: var(--space-2xs) 0 0;
+  }
+
+  .totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: 0.35rem 0.6rem;
+    background: var(--color-bg);
+    font-size: var(--step--1);
+    text-align: left;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 800;
+    text-align: right;
+  }
+
+  .legend {
+    width: 100%;
+    margin-top: var(--space-2xs);
+    text-align: left;
+  }
+
+  .legend-title {
+    margin-bottom: 0.4rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+
+  .legend ul {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Skill groups: cards with a header strip. */
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: var(--space-l);
+    align-items: start;
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0 var(--space-m) var(--space-m);
+    background: var(--color-bg);
+    box-shadow: 0 0 0 3px var(--color-line);
+  }
+
+  .group h3 {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
+    margin: 0 calc(-1 * var(--space-m));
+    padding: 0.55rem var(--space-m);
+    background: color-mix(in srgb, var(--accent) 14%, var(--color-surface));
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+    font-size: var(--step-0);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
-  .groups {
+  .group-icon {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: var(--space-xl) var(--space-2xl);
-  }
-
-  section {
-    display: grid;
-    align-content: start;
-    gap: var(--space-s);
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--ui-chrome-lo);
+    box-shadow: 0 0 0 2px var(--ui-ink);
   }
 
   .bars {
     display: grid;
-    gap: var(--space-s);
+    gap: 0.8rem;
   }
 
-  .tag {
-    font-size: 0.8em;
+  .self-taught {
+    display: grid;
+    gap: 0.4rem;
+    padding-top: var(--space-xs);
+    border-top: 2px dashed var(--color-line);
+  }
+
+  .self-taught-title {
+    font-size: var(--step--1);
     font-style: italic;
-    font-weight: 400;
+    font-weight: 600;
+  }
+
+  @media (min-width: 60rem) {
+    .sheet {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      align-items: start;
+    }
+
+    /* The card stays in view while the skills scroll (the window body is the scroller). */
+    .card {
+      position: sticky;
+      top: 0;
+    }
   }
 </style>

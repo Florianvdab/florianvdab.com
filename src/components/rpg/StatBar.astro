@@ -1,7 +1,10 @@
 ---
 // One stat: a label, a segmented pixel bar and its value. A visually hidden native <meter> carries
 // the value for assistive technology.
+import RarityTag from './RarityTag.astro';
 import SegmentBar from './SegmentBar.astro';
+import type { Locale } from '../../i18n/locales';
+import type { Rarity } from '../../lib/stats';
 
 interface Props {
   label: string;
@@ -13,9 +16,24 @@ interface Props {
   muted?: boolean;
   /** Hide the label visually (when a heading right above already says it). */
   hideLabel?: boolean;
+  /** Colour the bar by rarity and show its tag (needs `locale`). */
+  rarity?: Rarity | null;
+  /** Colour the bar in the companion's green. */
+  tone?: 'companion';
+  locale?: Locale;
 }
 
-const { label, value, max, valueText, muted = false, hideLabel = false } = Astro.props;
+const {
+  label,
+  value,
+  max,
+  valueText,
+  muted = false,
+  hideLabel = false,
+  rarity,
+  tone,
+  locale = 'en',
+} = Astro.props;
 const segments = 20;
 ---
 
@@ -24,9 +42,15 @@ const segments = 20;
     {label}
   </span>
   <span class="stat-value" aria-hidden="true">
+    {rarity && <RarityTag rarity={rarity} locale={locale} />}
     {valueText}
   </span>
-  <SegmentBar filled={(value / max) * segments} segments={segments} muted={muted} />
+  <SegmentBar
+    filled={(value / max) * segments}
+    segments={segments}
+    muted={muted}
+    tone={rarity ?? tone ?? 'accent'}
+  />
   <meter
     class="visually-hidden"
     min="0"
@@ -54,8 +78,13 @@ const segments = 20;
   }
 
   .stat-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
     text-align: right;
+    white-space: nowrap;
   }
 
   .muted .stat-label,

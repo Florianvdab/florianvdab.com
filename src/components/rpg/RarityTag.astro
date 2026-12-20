@@ -1,0 +1,61 @@
+---
+// A rarity label (docs/RPG-V2.md §2.3): a coloured gem plus the word, so the colour never carries
+// the meaning alone. Text stays in the page's text colour for contrast.
+import type { Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/ui';
+import type { Rarity } from '../../lib/stats';
+
+interface Props {
+  rarity: Rarity;
+  locale: Locale;
+}
+
+const { rarity, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<span class:list={['rarity', rarity]}>{t.rpg.rarity[rarity]}</span>
+
+<style>
+  .rarity {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0 0.45em 0 0.35em;
+    background: color-mix(in srgb, var(--gem) 14%, transparent);
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--gem) 55%, transparent);
+    color: var(--color-text);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* The gem: a small pixel diamond in the rarity colour. */
+  .rarity::before {
+    content: '';
+    width: 0.6em;
+    height: 0.6em;
+    background: var(--gem);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  .common {
+    --gem: var(--rarity-common);
+  }
+
+  .magic {
+    --gem: var(--rarity-magic);
+  }
+
+  .rare {
+    --gem: var(--rarity-rare);
+  }
+
+  .legendary {
+    --gem: var(--rarity-legendary);
+  }
+</style>

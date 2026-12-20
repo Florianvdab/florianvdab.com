@@ -1,7 +1,11 @@
 ---
-// One project as a loot card: rarity stripe (featured = rare), title, pitch, highlights, tech, links.
+// One project as a trophy (docs/RPG-V2.md §2.6): an icon in a socket, a rarity frame (featured
+// projects are legendary, the others rare), the pitch, highlights, tech and links as game buttons.
+// Icons are generic pixel items, never a product logo.
 import type { CollectionEntry } from 'astro:content';
 import Icon from '../Icon.astro';
+import PixelIcon from './PixelIcon.astro';
+import RarityTag from './RarityTag.astro';
 import { site } from '../../data/site';
 import type { Locale } from '../../i18n/locales';
 import { tr, useTranslations } from '../../i18n/ui';
@@ -19,10 +23,27 @@ const badge = project.data.badge && tr(project.data.badge, locale);
 const isPrivate = project.data.private;
 const titleId = `project-${project.id}`;
 const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.projects.demoSubject}: ${title}`)}`;
+const rarity = featured ? 'legendary' : 'rare';
+
+/** A pixel item per project (by content id); a trophy for anything new. */
+const icons: Record<string, string> = {
+  'personal-expense-tracker': 'chest',
+  polly: 'pie',
+  'home-server': 'server',
+  'florianvdab-com': 'browser',
+};
 ---
 
-<article class:list={['card', { featured }]} aria-labelledby={titleId}>
-  <h3 id={titleId}>{title}</h3>
+<article class:list={['trophy', rarity]} aria-labelledby={titleId}>
+  <header class="head">
+    <span class="socket" aria-hidden="true">
+      <PixelIcon name={icons[project.id] ?? 'trophy'} scale={3} />
+    </span>
+    <div class="title">
+      <RarityTag rarity={rarity} locale={locale} />
+      <h3 id={titleId}>{title}</h3>
+    </div>
+  </header>
   <p class="pitch">{project.data.pitch[locale]}</p>
   <ul class="highlights">
     {project.data.highlights[locale].map((item) => (
@@ -36,7 +57,7 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
   </ul>
   <div class="links">
     {repo && (
-      <a href={repo}>
+      <a class="btn" href={repo}>
         <Icon name="github" size={18} />
         {t.projects.sourceCode}
         <span class="visually-hidden">
@@ -46,7 +67,7 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
       </a>
     )}
     {demo && (
-      <a href={demo}>
+      <a class="btn gold" href={demo}>
         <Icon name="arrow-up-right" size={18} />
         {t.projects.liveDemo}
         <span class="visually-hidden">
@@ -57,11 +78,12 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
     )}
     {isPrivate && (
       <>
-        <span class="badge">
+        <span class="note">
           <Icon name="lock" size={16} />
           {t.projects.privateRepo}
         </span>
-        <a href={demoMail}>
+        <a class="btn" href={demoMail}>
+          <Icon name="mail" size={18} />
           {t.projects.demoOnRequest}
           <span class="visually-hidden">
             {' '}
@@ -71,7 +93,7 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
       </>
     )}
     {badge && (
-      <span class="badge">
+      <span class="note">
         <Icon name="server" size={16} />
         {badge}
       </span>
@@ -80,65 +102,111 @@ const demoMail = `mailto:${site.email}?subject=${encodeURIComponent(`${t.project
 </article>
 
 <style>
-  .card {
+  .trophy {
+    --gem: var(--rarity-rare);
     display: grid;
+    grid-template-rows: auto auto 1fr auto auto;
     gap: var(--space-s);
+    height: 100%;
     padding: var(--space-m);
-    padding-left: calc(var(--space-m) + 6px);
     background: var(--color-surface);
-    border: 2px solid var(--color-line);
-    /* Rarity stripe: sage for common, copper for featured ("rare") loot. */
-    box-shadow: inset 6px 0 0 var(--color-line);
+    box-shadow:
+      0 0 0 3px var(--gem),
+      inset 0 0 0 2px color-mix(in srgb, var(--gem) 25%, transparent),
+      0 6px 0 3px color-mix(in srgb, var(--gem) 30%, transparent);
   }
 
-  .card.featured {
-    border-color: var(--color-accent);
-    box-shadow: inset 6px 0 0 var(--color-accent);
+  .trophy.legendary {
+    --gem: var(--rarity-legendary);
+    background:
+      radial-gradient(
+        circle at 0 0,
+        color-mix(in srgb, var(--gem) 14%, transparent),
+        transparent 55%
+      ),
+      var(--color-surface);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .socket {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    background: radial-gradient(circle at 50% 40%, #3a2416 0, var(--ui-chrome-lo) 75%);
+    box-shadow:
+      0 0 0 3px var(--gem),
+      0 0 0 5px var(--ui-ink),
+      inset 0 3px 0 rgb(0 0 0 / 0.5);
+  }
+
+  .socket :global(.pixel-icon) {
+    filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.5));
+  }
+
+  .title {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    min-width: 0;
   }
 
   h3 {
     font-size: var(--step-1);
+    font-weight: 800;
+    line-height: 1.2;
   }
 
   .pitch {
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .highlights {
     display: grid;
-    gap: var(--space-2xs);
-    padding-left: 1.2em;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
     font-size: var(--step--1);
   }
 
-  .highlights li::marker {
-    content: '◆ ';
-    color: var(--color-accent);
+  .highlights li {
+    position: relative;
+    padding-left: 1.2rem;
+  }
+
+  /* A gem in the trophy's rarity colour in front of each highlight. */
+  .highlights li::before {
+    content: '';
+    position: absolute;
+    top: 0.45em;
+    left: 0.1rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--gem);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
 
   .links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-s) var(--space-l);
+    gap: 0.75rem 1rem;
     padding-top: var(--space-s);
     border-top: 2px dashed var(--color-line);
   }
 
-  .links a {
+  .note {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xs);
-    font-weight: 600;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    padding: var(--space-2xs) var(--space-s);
-    background: var(--color-chip);
+    gap: 0.4rem;
     font-size: var(--step--1);
-    font-weight: 500;
+    font-weight: 600;
   }
 </style>
