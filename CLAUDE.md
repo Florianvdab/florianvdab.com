@@ -56,11 +56,18 @@ docker compose -f compose.dev.yaml --profile dev up -d dev     hot-reload dev se
   styles in `global.css` are scoped to `<html class="game">` (`Base` prop `game`), so the classic site
   keeps its original look (Fraunces headings). Content changes show up in both.
 - Components in `src/components/`; `Home.astro` is the whole game page for one locale and renders
-  `rpg/CharacterScreen.astro` (header `Hud`, `TabList`s, `Scene`, the speech bubble `Chat`, one `Panel` per tab with
-  its content in `rpg/panels/`). Tabs/panels are defined once in `rpg/tabs.ts`. Panels are anchored
-  `<section>`s; the script only adds behaviour. Skill bars (`lib/stats.ts`,
-  months of experience per skill, `match` aliases in `skillGroups`) are computed at build time.
-  Shared classes (`.container`, `.wide`, `.button`, `.chips`, `.frame`, `.pixel`) live in `global.css`.
+  `rpg/CharacterScreen.astro` (docs/RPG-V2.md): `Hud` (character plate + tray), `Scene` (the room,
+  filling the window on the game screen), the speech bubble `Chat`, `QuestTracker`, `Hotbar` (the
+  menu), one `Panel` (window) per tab with its content in `rpg/panels/`, and `TitleScreen` (first
+  visit). Tabs/windows are defined once in `rpg/tabs.ts`. Windows are anchored `<section>`s; the
+  script only adds behaviour. Skill months, rarity and total experience (`lib/stats.ts`, `match`
+  aliases in `skillGroups`) are computed at build time.
+- **Two layouts:** the _game screen_ (≥ 48 rem wide and ≥ 34 rem tall: one viewport, no page scroll
+  with JS) and _handheld_ (stacked, scrolls). The same media query appears in several components;
+  `--px` (global.css) sizes the room by viewport.
+- Shared classes live in `global.css`: `.container`, `.wide`, `.button`, `.chips`, `.frame`, `.pixel`,
+  and the game UI kit under `html.game` (`.chrome`, `.btn`, `.btn.gold`, `.accent-*`, rarity and
+  accent colour tokens).
 - Semantic HTML, visible focus (copper outline), respect `prefers-reduced-motion`. Mobile-first, must work at 360px.
 
 ## Palette and contrast (WCAG AA)

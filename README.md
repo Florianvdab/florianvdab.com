@@ -8,17 +8,19 @@ full-stack developer in West Flanders, Belgium.
 
 ![Screenshot of florianvdab.com](docs/screenshot.png)
 
-A single-page static site styled as a pixel-art **RPG character screen**: Florian's avatar (and his
-dog Nala) in a little room, with menu tabs on both sides that open in-game windows for stats,
-quest log (experience), trophies (projects), inventory (tools), companion, side quests (hobbies) and
-recruit me (freelance + contact). Click Florian to talk to him, or Nala to play. A first-visit welcome
-says what this is and offers a choice: play, or the **classic site** (`/nl/cv/`, `/en/cv/`), a plain
-one-page portfolio with the same content.
+A single-page static site that is a small pixel-art **RPG**: the browser window is Florian's room
+(his avatar and his dog Nala), with a character plate and a tray of buttons on top and a hotbar
+at the bottom. The hotbar, or the things in the room, open big game windows: a character sheet
+(skills by rarity), a quest log (experience), trophies (projects), an inventory (AI workflow and
+tools), the companion, side quests (hobbies) and Recruit me (freelance + contact). First-time
+visitors get a title screen and a short guided tour; click Florian to ask him things, or Nala to
+play. Prefer a normal page? The **classic site** (`/nl/cv/`, `/en/cv/`) is the same content as a
+plain one-page portfolio.
 
 It's still a plain document underneath: without JavaScript every panel is a normal section, so the
 whole CV is readable, indexable and screen-reader friendly. The only scripts are a theme toggle and
-one small bundled module (~2.4 KB gzipped). It scores 98–100 on Lighthouse (mobile) and runs as a
-~13 MB non-root nginx container on a home server, published through a Cloudflare Tunnel.
+one small bundled module (~3.2 KB gzipped). It scores 100 on Lighthouse (mobile) and runs as a
+~20 MB non-root nginx container on a home server, published through a Cloudflare Tunnel.
 
 ## Tech stack
 

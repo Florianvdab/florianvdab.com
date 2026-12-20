@@ -143,14 +143,14 @@ colour with its icon at 3×, the title, a **computed subtitle** (e.g. "4 quests 
 Each step ends with: format, check, test, build, scripted walkthrough + axe, screenshots at
 1440×900, 1920×1080, 1024×768, 768×1024, 390×844 and 360×780 (nl + en, light + dark), commit.
 
-1. **v2-1 Stage:** full-screen room (wall/floor layers, origin-aligned sprites), `--px` by
+1. ✅ **v2-1 Stage:** full-screen room (wall/floor layers, origin-aligned sprites), `--px` by
    viewport, new objects (quest board, trophy shelf, bowl) and hotspots, game-screen vs handheld
    layouts, page scroll lock in game-screen mode.
-2. **v2-2 HUD:** character plate, tray, hotbar (replaces the side menus), tracker overlay,
+2. ✅ **v2-2 HUD:** character plate, tray, hotbar (replaces the side menus), tracker overlay,
    button system (slot, chrome, gold), bubble restyle to match.
-3. **v2-3 Windows:** big window shell with accent title bands and computed subtitles.
-4. **v2-4 Window contents:** character sheet, journal, trophy hall, equipment + backpack, pet
+3. ✅ **v2-3 Windows:** big window shell with accent title bands and computed subtitles.
+4. ✅ **v2-4 Window contents:** character sheet, journal, trophy hall, equipment + backpack, pet
    card, side quests, recruit; rarity system (tested lib).
-5. **v2-5 Boot + tutorial:** title screen, spotlight tutorial, skip, state.
-6. **v2-6 Polish & verify:** no-JS, reduced motion, keyboard paths, contrast, performance, docs,
+5. ✅ **v2-5 Boot + tutorial:** title screen, spotlight tutorial, skip, state.
+6. ✅ **v2-6 Polish & verify:** no-JS, reduced motion, keyboard paths, contrast, performance, docs,
    README screenshot, production image.

@@ -286,3 +286,55 @@ more ideas (→ `docs/RPG-IDEAS.md`).
   to ▼ or the first choice when you open it yourself; the first-visit welcome doesn't take focus.
 - **Without JS** the old about box stays, as a plain box under the room.
 - Removed: the dialogue-box welcome, the paged about dialogue and its Next/CTA logic.
+
+## v2: the whole screen is the game (2026-12-20)
+
+Florian: make the whole screen a game, a tutorial when someone boots in, more beautiful buttons,
+room for the long content, more love for the big pages; analyse and design first, "go hard, no
+mistakes, make it beautiful". Analysis, design and plan: `docs/RPG-V2.md`. What I decided:
+
+- **Two layouts, one breakpoint:** the _game screen_ at ≥ 48 rem wide **and** ≥ 34 rem tall (one
+  viewport, no page scroll with JS), _handheld_ below that (stacked, scrolls). Landscape phones are
+  handheld: 390 px of height can't hold a room and a HUD.
+- **The room fills the window:** wall, skirting and floor are separate layers spanning the screen,
+  aligned to the room box, which sits in the middle at 46% height. `--px` goes up to 8 by viewport
+  height and width (global.css). The night overlay, glows and a soft vignette cover the whole screen.
+- **Every window has an object** (design §2.4): bookshelf → Stats (was Trophies), new quest board →
+  Quest log (was the monitor), new trophy shelf → Trophies, monitor → Inventory (was the drawers),
+  new bowl → Companion, controller → Side quests, rack → Recruit me. Nala stays zoomies.
+- **HUD instead of a web header:** a character plate (portrait, name, class, location) and a tray
+  (Download CV in gold, contact, classic site, theme, info, language). Below 72 rem contact and
+  classic show icons only. Phones: Download CV gets a full row, five equal buttons under it.
+- **Hotbar instead of side menus:** seven slots with key, icon and name; lit in the window's accent
+  when open; ←/→ move, number keys open. Phones: a 4 + 3 grid, labels may wrap.
+- **Game UI kit** (global.css, scoped to `html.game`): chrome panels, `.btn` / `.btn.gold`, notched
+  outlines, accent per window, rarity colours. Chrome looks the same by day and night; window
+  contents follow the theme.
+- **Windows:** centred over the dimmed room (the dim is a `::after` on the screen; the hotbar stays
+  above it and usable), 72 rem wide, from the top to just above the hotbar; full-screen sheets on
+  phones. Title band in the accent colour with the icon in a socket and a subtitle computed from
+  the data. Recruit me's copper was darkened to `#8a552e` for 4.5:1 with white subtitle text.
+- **Rarity:** months of work experience, < 12 common, 12–23 magic, 24–47 rare, ≥ 48 legendary
+  (`rarityOf`, tested); self-taught has none. Always shown with a word (tag) or a text line, never
+  colour alone. Projects: featured = legendary, others rare (game flavour, no new facts).
+- **Contents:** Stats = character sheet with totals (work experience via `experienceMonths`, a
+  union of job months, tested); Quest log = journal with CSS-only selection (radio group +
+  `:has()`, works without JS; ←/→ inside it don't switch windows because the radios are inputs);
+  Inventory slots show time used under each item instead of hover-only tooltips (keyboard and
+  touch users would miss those).
+- **Tracker:** top right on the game screen; starts collapsed when it would cover the room's
+  furniture (`collapsed: null` = not chosen yet), stacked under the room on phones.
+- **Title screen:** decided before the first paint by `theme.js` (`html.boot`: game home page, no
+  hash, no finished welcome), so there's no flash. Header and main are `inert` behind it; number
+  keys are ignored. Safety net: if the module never runs (`html.ready`), the title hides itself
+  after 4 s. Start or Enter; the title slides away in 5 steps (instant with reduced motion).
+- **Tutorial** (copy mine, flagged: `rpg.chat.tutorial`, `rpg.boot`): the welcome conversation with
+  a spotlight per line (`data-spot` on the line): hotbar, quest board (all object names shown), tray.
+  The spotlight is positioned through CSSOM (allowed by the CSP, unlike style attributes) and only
+  scrolls when its target is off-screen (on the game screen nothing may move). Phones: the bubble
+  sits fixed at the bottom during the tour.
+- **Bubble in the room** is 96 art px wide (was 128) so the bookshelf's and rack's labels stay
+  visible; object labels are smaller (3.4 art px, at least 12 px) and placed per object.
+- **Tests:** `game.mjs` (99 checks: boot, tutorial, windows, keys, hash/back, objects, talking,
+  quest, layouts at 6 sizes, phones, no-JS, a blocked script) and axe over 21 page states replace
+  the v1 walkthrough.
