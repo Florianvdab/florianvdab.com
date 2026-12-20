@@ -1,0 +1,39 @@
+# Shared sprite palette: one character per colour. Built around the site's four colours
+# (cream, sage, copper, espresso) plus skin, hair, the olive shirt, wood and a server-LED green.
+# Sprites may add or override entries in their own header. "." is always transparent.
+
+# Site palette
+c #f7f1de  # cream
+s #b0ba99  # sage
+S #7d8a66  # sage, shadow
+o #9d6638  # copper
+O #d4975f  # copper, light (brass highlight)
+e #4e220f  # espresso
+n #26140b  # night (darkest outline)
+
+# People
+k #f0c3a0  # skin
+K #d39a78  # skin, shadow
+h #3a2314  # hair, dark brown
+H #563621  # hair, highlight
+b #2e1c12  # beard
+g #5b5e3c  # olive shirt
+G #43462b  # olive shirt, shadow
+j #6f734a  # olive shirt, highlight
+p #2f2a2a  # trousers
+P #1f1b1b  # trousers, shadow
+w #ffffff  # white (eyes, glints)
+
+# Room
+d #8a5a36  # wood
+D #6b4127  # wood, shadow
+l #a8744a  # wood, light
+m #3b3f4a  # metal / monitor bezel
+M #262931  # metal, dark
+x #59606e  # metal, light
+v #6fd27a  # LED green
+r #e06b4a  # LED red / accent
+y #f2c94c  # yellow (lamp, gold)
+Y #c8962e  # gold, shadow
+u #7fb3d5  # screen blue
+U #4f7fa3  # screen blue, dark

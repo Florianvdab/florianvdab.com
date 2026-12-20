@@ -1,0 +1,11 @@
+# Pipeline smoke test: a 4×4 copper/cream checker, two frames. Rendered by `npm run sprites`.
+---
+oocc
+oocc
+ccoo
+ccoo
+---
+ccoo
+ccoo
+oocc
+oocc
