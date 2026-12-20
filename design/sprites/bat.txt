@@ -1,0 +1,14 @@
+# Bat, 9×5, 2 frames (wings up, wings down). Halloween; flies past outside the window.
+
+---
+n.......n
+nn.n.n.nn
+.nnnnnnn.
+..nn.nn..
+.........
+---
+.........
+...n.n...
+nnnnnnnnn
+.n.nnn.n.
+....n....

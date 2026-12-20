@@ -6,19 +6,32 @@
 // lamp and monitor glow. The avatar glances at a hovered/focused tab with :has(), no JS needed.
 import type { Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
-import { seasonOf } from '../../lib/season';
+import { decorOf, seasonOf } from '../../lib/season';
+import { tab } from './tabs';
 
 interface Props {
   locale: Locale;
 }
 
 const t = useTranslations(Astro.props.locale);
-// The window's weather follows the season at build time (the nightly rebuild keeps it current).
-const season = seasonOf();
+// The window's weather and the room's decorations follow the date at build time (the nightly
+// rebuild keeps them current). Preview another date with SCENE_DATE=2026-10-20 npm run build.
+const date = process.env.SCENE_DATE ? new Date(process.env.SCENE_DATE) : new Date();
+const season = seasonOf(date);
+const decor = decorOf(date);
+
+// Things in the room that open a window (the menus do the same for keyboard and screen readers).
+const spots = [
+  { id: 'trophies', area: 'bookshelf' },
+  { id: 'quests', area: 'monitor' },
+  { id: 'side-quests', area: 'controller' },
+  { id: 'inventory', area: 'drawers' },
+  { id: 'recruit', area: 'rack' },
+] as const;
 ---
 
 <div
-  class:list={['scene', 'frame', `season-${season}`]}
+  class:list={['scene', 'frame', `season-${season}`, decor && `decor-${decor}`]}
   role="group"
   aria-label={t.rpg.sceneAlt}
   data-season={season}
@@ -28,10 +41,17 @@ const season = seasonOf();
     <div class="sp sky-day"></div>
     <div class="sp sky-night"></div>
     <div class="weather"></div>
+    {decor === 'halloween' && <div class="sp bat" />}
     <div class="sp window"></div>
+    {decor === 'christmas' && <div class="sp lights" />}
     <div class="sp bookshelf"></div>
     <div class="sp plant"></div>
+    {decor === 'spring' && <div class="sp flowers" />}
+    {decor === 'summer' && <div class="sunbeam" />}
     <div class="sp rug"></div>
+    {decor === 'christmas' && <div class="sp tree" />}
+    {decor === 'halloween' && <div class="sp pumpkin" />}
+    {decor === 'summer' && <div class="sp fan" />}
     <div class="sp desk"></div>
     <div class="sp lamp"></div>
     <div class="sp monitor"></div>
@@ -39,8 +59,11 @@ const season = seasonOf();
     <div class="sp controller"></div>
     <div class="sp mug"></div>
     <div class="sp rack"></div>
-    <div class="sp avatar" data-avatar></div>
+    <div class="sp avatar" data-avatar>
+      {decor === 'christmas' && <div class="sp hat-florian" />}
+    </div>
     <div class="sp nala" data-nala>
+      {decor === 'christmas' && <div class="sp hat-nala" />}
       <span class="woof" aria-hidden="true">
         WOOF!
       </span>
@@ -48,7 +71,20 @@ const season = seasonOf();
     <div class="night"></div>
     <div class="glow lamp-glow"></div>
     <div class="glow monitor-glow"></div>
-    <!-- Interactive spots, revealed by the script (there's nothing to click without JS). -->
+    <!-- Interactive spots, revealed by the script (there's nothing to click without JS). The objects
+         are shortcuts for the mouse; the menus next to the room offer the same to everyone else. -->
+    {spots.map((spot) => (
+      <a
+        class:list={['hotspot', 'spot', `spot-${spot.area}`]}
+        href={`#${spot.id}`}
+        data-spot
+        tabindex="-1"
+        aria-hidden="true"
+        hidden
+      >
+        <span class="spot-label">{t.rpg.tabs[tab(spot.id).key]}</span>
+      </a>
+    ))}
     <button type="button" class="hotspot hotspot-avatar" data-talk hidden title={t.rpg.talk}>
       <span class="visually-hidden">{t.rpg.talk}</span>
       <span class="hint" aria-hidden="true"></span>
@@ -416,6 +452,182 @@ const season = seasonOf();
     top: calc(68 * var(--px));
     width: calc(38 * var(--px));
     height: calc(30 * var(--px));
+  }
+
+  /* Objects that open a window: a label over the object on hover. */
+  .spot-bookshelf {
+    left: calc(6 * var(--px));
+    top: calc(32 * var(--px));
+    width: calc(28 * var(--px));
+    height: calc(46 * var(--px));
+  }
+
+  .spot-monitor {
+    left: calc(108 * var(--px));
+    top: calc(37 * var(--px));
+    width: calc(24 * var(--px));
+    height: calc(17 * var(--px));
+  }
+
+  .spot-controller {
+    left: calc(131 * var(--px));
+    top: calc(50 * var(--px));
+    width: calc(8 * var(--px));
+    height: calc(7 * var(--px));
+  }
+
+  .spot-drawers {
+    left: calc(123 * var(--px));
+    top: calc(58 * var(--px));
+    width: calc(17 * var(--px));
+    height: calc(17 * var(--px));
+  }
+
+  .spot-rack {
+    left: calc(144 * var(--px));
+    top: calc(32 * var(--px));
+    width: calc(16 * var(--px));
+    height: calc(46 * var(--px));
+  }
+
+  .spot-label {
+    position: absolute;
+    bottom: calc(100% + 2 * var(--px));
+    left: 50%;
+    display: none;
+    padding: var(--px) calc(2 * var(--px));
+    background: #fff;
+    color: #26140b;
+    border: var(--px) solid #26140b;
+    font-family: var(--font-heading);
+    font-size: max(0.8rem, calc(5 * var(--px)));
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+
+  .spot-rack .spot-label {
+    left: auto;
+    right: 0;
+    translate: none;
+  }
+
+  .spot-bookshelf .spot-label {
+    left: 0;
+    translate: none;
+  }
+
+  .spot:hover .spot-label {
+    display: block;
+  }
+
+  /* ---- Decorations (src/lib/season.ts decorOf) ---- */
+  .tree {
+    --x: 46;
+    --y: 46;
+    --w: 17;
+    --h: 32;
+    --frames: 2;
+    z-index: 2; /* the lights glow at night, like the monitor */
+    background-image: url('../../assets/sprites/tree.png');
+    animation: sheet 1.4s steps(2, jump-none) infinite alternate;
+  }
+
+  .lights {
+    --x: 42;
+    --y: 9;
+    --w: 34;
+    --h: 6;
+    --frames: 2;
+    z-index: 2;
+    background-image: url('../../assets/sprites/lights.png');
+    animation: sheet 1.1s steps(2, jump-none) infinite alternate;
+  }
+
+  .hat-florian {
+    --x: 5;
+    --y: -5;
+    --w: 22;
+    --h: 11;
+    background-image: url('../../assets/sprites/hat-florian.png');
+    animation: hat-bob 4.2s step-end infinite; /* follows the head in avatar-idle */
+  }
+
+  .hat-nala {
+    --x: 1;
+    --y: -2;
+    --w: 12;
+    --h: 8;
+    background-image: url('../../assets/sprites/hat-nala.png');
+  }
+
+  @keyframes hat-bob {
+    0% {
+      translate: 0 0;
+    }
+
+    30% {
+      translate: 0 var(--px);
+    }
+
+    42% {
+      translate: 0 0;
+    }
+  }
+
+  .pumpkin {
+    --x: 48;
+    --y: 68;
+    --w: 14;
+    --h: 11;
+    z-index: 2; /* lit from inside */
+    background-image: url('../../assets/sprites/pumpkin.png');
+  }
+
+  .bat {
+    --x: 52;
+    --y: 17;
+    --w: 9;
+    --h: 5;
+    --frames: 2;
+    background-image: url('../../assets/sprites/bat.png');
+    animation:
+      sheet 0.3s steps(2, jump-none) infinite alternate,
+      bat-fly 6s steps(24) infinite;
+  }
+
+  @keyframes bat-fly {
+    50% {
+      translate: calc(8 * var(--px)) calc(-3 * var(--px));
+    }
+  }
+
+  .flowers {
+    --x: 34;
+    --y: 59;
+    --w: 12;
+    --h: 9;
+    background-image: url('../../assets/sprites/flowers.png');
+  }
+
+  .fan {
+    --x: 47;
+    --y: 54;
+    --w: 14;
+    --h: 24;
+    --frames: 2;
+    background-image: url('../../assets/sprites/fan.png');
+    animation: sheet 0.2s steps(2, jump-none) infinite alternate;
+  }
+
+  /* Summer sun falling from the window onto the floor (daytime only). */
+  .sunbeam {
+    position: absolute;
+    inset: 0;
+    background: light-dark(rgb(255 236 170 / 0.28), transparent);
+    clip-path: polygon(29% 32%, 45% 32%, 62% 100%, 36% 100%);
+    pointer-events: none;
   }
 
   /* A speech bubble bobbing over Florian's head until the visitor has talked to him. */

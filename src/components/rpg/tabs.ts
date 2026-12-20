@@ -9,7 +9,7 @@ export const tabs = [
   { id: 'inventory', key: 'inventory', side: 'right', icon: 'bag' },
   { id: 'companion', key: 'companion', side: 'right', icon: 'paw' },
   { id: 'side-quests', key: 'sideQuests', side: 'right', icon: 'map' },
-  { id: 'guild', key: 'guild', side: 'right', icon: 'banner' },
+  { id: 'recruit', key: 'recruit', side: 'right', icon: 'banner' },
 ] as const;
 
 export type Tab = (typeof tabs)[number];

@@ -47,17 +47,17 @@ right). The avatar stays visible. One panel per side open at a time; Esc / the c
 
 ### Tab → content mapping
 
-| Tab (en / nl)                | Content                                                                                                         | Source                                        |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Character** (header)       | Name, class = job title, **Level** = full years since first job, **XP bar** = progress to next work anniversary | `site.ts`, experience collection (build time) |
-| **Stats / Stats**            | Skill groups as stat bars (see §9 Q-stats)                                                                      | `skillGroups` + experience `skills`           |
-| **Quest log / Questlog**     | Experience as quests: active quest = current job, completed quests below; highlights = objectives (✓)           | experience collection                         |
-| **Trophies / Trofeeën**      | Projects as achievements / loot cards                                                                           | projects collection                           |
-| **Inventory / Inventaris**   | AI tooling + tools as item slots (grid of icons with tooltips)                                                  | AI section + skillGroups "AI"/"Other"         |
-| **Companion / Gezel**        | The pet: portrait, name, species, stats/traits                                                                  | §9 answers                                    |
-| **Side quests / Zijmissies** | Hobbies: reading, gaming, home server (+ more from §9)                                                          | `about` + §9                                  |
-| **Guild / Gilde**            | Freelance offer + contact (email, GitHub, LinkedIn, CV) = "Recruit me"                                          | freelance + contact sections                  |
-| About text                   | Dialogue box under the scene (typewriter effect is off with reduced motion)                                     | `about.paragraphs`                            |
+| Tab (en / nl)                            | Content                                                                                                         | Source                                        |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Character** (header)                   | Name, class = job title, **Level** = full years since first job, **XP bar** = progress to next work anniversary | `site.ts`, experience collection (build time) |
+| **Stats / Stats**                        | Skill groups as stat bars (see §9 Q-stats)                                                                      | `skillGroups` + experience `skills`           |
+| **Quest log / Questlog**                 | Experience as quests: active quest = current job, completed quests below; highlights = objectives (✓)           | experience collection                         |
+| **Trophies / Trofeeën**                  | Projects as achievements / loot cards                                                                           | projects collection                           |
+| **Inventory / Inventaris**               | AI tooling + tools as item slots (grid of icons with tooltips)                                                  | AI section + skillGroups "AI"/"Other"         |
+| **Companion / Gezel**                    | The pet: portrait, name, species, stats/traits                                                                  | §9 answers                                    |
+| **Side quests / Zijmissies**             | Hobbies: reading, gaming, home server (+ more from §9)                                                          | `about` + §9                                  |
+| **Recruit me / Werf me aan** (was Guild) | Freelance offer + contact (email, GitHub, LinkedIn, CV) = "Recruit me"                                          | freelance + contact sections                  |
+| About text                               | Dialogue box under the scene (typewriter effect is off with reduced motion)                                     | `about.paragraphs`                            |
 
 ## 3. Technology
 
@@ -230,10 +230,15 @@ Nothing else needs downloading: the font comes from npm, icons and UI frames are
    (pre-RPG design, `src/components/classic/`) at `/nl/cv/` and `/en/cv/`; its header links back
    to game mode. The choice is remembered (`public/theme.js`). **Level and XP are gone** (Florian:
    they add little, visitors check the resume anyway).
-3. **The room as the menu** (next): monitor → Side quests, bookshelf → Trophies, server rack →
-   Guild, Nala → Companion; the side menus stay for keyboard and screen readers. Number keys 1–7.
-4. **Seasonal rooms** (= 6b): December first (tree, window lights, Santa hats), then Halloween,
-   spring, summer; one-day extras need dates from Florian.
+3. **The room as the menu** _(done 2026-12-20)_: bookshelf → Trophies, monitor → Quest log,
+   controller → Side quests, desk drawers → Inventory, server rack → Recruit me; Nala still plays.
+   The side menus stay for keyboard and screen readers. Number keys 1–7 open the panels.
+4. **Seasonal rooms** (= 6b) _(done 2026-12-20)_: December = tree, fairy lights on the window,
+   Santa hats on Florian and Nala; 15–31 October = jack-o'-lantern and a bat at the window;
+   spring = blossoms on the plant; summer = a floor fan and a sunbeam. One-day extras (birthdays,
+   New Year) still need dates from Florian.
+5. **Guild → Recruit me** (Florian, 2026-12-20): nl "Werf me aan"; anchor `#recruit`.
+6. **Font:** Pixelify Sans read badly (Florian, 2026-12-20); game mode uses Inter bold.
 
 ## 7. Self-check
 

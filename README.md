@@ -11,7 +11,7 @@ full-stack developer in West Flanders, Belgium.
 A single-page static site styled as a pixel-art **RPG character screen**: Florian's avatar (and his
 dog Nala) in a little room, with menu tabs on both sides that open in-game windows for stats,
 quest log (experience), trophies (projects), inventory (tools), companion, side quests (hobbies) and
-the guild (freelance + contact). Click Florian to talk to him, or Nala to play. A first-visit welcome
+recruit me (freelance + contact). Click Florian to talk to him, or Nala to play. A first-visit welcome
 says what this is and offers a choice: play, or the **classic site** (`/nl/cv/`, `/en/cv/`), a plain
 one-page portfolio with the same content.
 
@@ -28,7 +28,7 @@ one small bundled module (~2.4 KB gzipped). It scores 98–100 on Lighthouse (mo
 | Content   | Astro content collections: JSON and Markdown, validated with Zod at build time                |
 | Styling   | Plain CSS with custom properties, scoped component styles. No framework                       |
 | Pixel art | Sprites drawn as text grids, rendered to PNG by a dependency-free Node script                 |
-| Fonts     | Pixelify Sans (headings, menus) and Inter (text), self-hosted via Fontsource                  |
+| Fonts     | Inter (game mode), Fraunces + Inter (classic site), self-hosted via Fontsource                |
 | Tests     | Vitest, `astro check`, Prettier                                                               |
 | Serving   | `nginx-unprivileged` (alpine-slim) with a strict CSP and long-lived caching for hashed assets |
 | CI        | GitHub Actions: checks, tests, build, Docker build + smoke test                               |

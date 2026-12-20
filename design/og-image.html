@@ -1,16 +1,10 @@
 <!doctype html>
 <!-- Source of public/og-image.png (1200×630). Regenerate: see design/README.md.
-     Pixel style: sprites from src/assets/sprites (npm run sprites first), Pixelify Sans + Inter. -->
+     Pixel style: sprites from src/assets/sprites (npm run sprites first), Inter. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <style>
-      @font-face {
-        font-family: 'Pixelify Sans';
-        src: url('../node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2')
-          format('woff2');
-        font-weight: 700;
-      }
       @font-face {
         font-family: 'Inter';
         src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
@@ -35,23 +29,22 @@
         background: #f7f1de;
         color: #4e220f;
         font-family: 'Inter', sans-serif;
-        font-variant-ligatures: no-common-ligatures; /* Pixelify's "fl" ligature is hard to read */
         border: 24px solid transparent;
         border-image: url('../src/assets/sprites/frame.png') 4 / 24px stretch;
         image-rendering: pixelated;
       }
       .eyebrow {
-        font-family: 'Pixelify Sans', monospace;
+        font-family: 'Inter', sans-serif;
         font-size: 30px;
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: 0.04em;
         text-transform: uppercase;
       }
       h1 {
         margin-top: 16px;
-        font-family: 'Pixelify Sans', monospace;
-        font-size: 76px;
-        font-weight: 700;
+        font-weight: 800;
+        font-family: 'Inter', sans-serif;
+        font-size: 72px;
         line-height: 1.05;
         text-transform: uppercase;
         max-width: 640px;
@@ -68,9 +61,9 @@
         gap: 18px;
         margin-top: auto;
         padding-bottom: 48px;
-        font-family: 'Pixelify Sans', monospace;
+        font-family: 'Inter', sans-serif;
         font-size: 30px;
-        font-weight: 700;
+        font-weight: 800;
       }
       footer img {
         width: 48px;

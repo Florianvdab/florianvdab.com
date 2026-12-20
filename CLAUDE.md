@@ -9,8 +9,9 @@ The full roadmap and phase status live in [`docs/PLAN.md`](docs/PLAN.md); the RP
 
 - Astro 7 (static output), TypeScript strict, content collections with Zod schemas.
 - Plain CSS: tokens + reset in `src/styles/global.css`, scoped `<style>` in components. No Tailwind.
-- Fonts self-hosted via Fontsource (Inter Variable body; Pixelify Sans headings/menus/buttons in game mode,
-  Fraunces Variable headings on the classic site). No external requests.
+- Fonts self-hosted via Fontsource: Inter Variable everywhere in game mode (bold for headings, menus,
+  buttons; a pixel font was tried and read badly), Fraunces Variable headings on the classic site.
+  No external requests.
 - Pixel art as code: `design/sprites/*.txt` → `npm run sprites` → `src/assets/sprites/*.png` (+ favicons). Draw at 1×;
   the scene scales by whole numbers via `--px` (2/3/4 px). No downloaded art; licences go in `design/sprites/CREDITS.md`.
 - Node 24 (`.nvmrc`), managed with fnm on athena.
@@ -24,6 +25,7 @@ npm run build          static build to dist/
 npm run check          astro check (types + templates)
 npm test               vitest run (src/**/*.test.ts)
 npm run format         prettier --write (format:check in CI)
+SCENE_DATE=2026-10-20 npm run build   build as if it were that date (season weather, room decorations)
 docker compose -f compose.dev.yaml up -d --build web          production image on :8091
 docker compose -f compose.dev.yaml --profile dev up -d dev     hot-reload dev server on :4321
                        (athena's gitignored .env sets LAN_BIND=0.0.0.0 → http://192.168.55.10:8091 / :4321)

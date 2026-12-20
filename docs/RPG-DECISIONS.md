@@ -226,3 +226,33 @@ If they want it interactive, we show them the game mode." And: drop level and XP
 - **Emoji → pixel icons** (scroll in the tracker); the welcome has none.
 - **Side menus** start at the room's top and sit right next to it on desktop.
 - **hreflang** alternates are per page (`/nl/cv/` ↔ `/en/cv/`).
+
+## Round 5: the room as the menu, seasonal rooms, Recruit me, Inter (2026-12-20)
+
+Florian: "Go ahead" (phase 7 steps 3 and 4, with the decorations as proposed), "Change guild to
+Recruit me or something more fitting", and "The font isn't all that good, we might have to stick with
+something more readable".
+
+- **Objects in the room open panels:** bookshelf → Trophies, monitor → Quest log, controller → Side
+  quests, desk drawers → Inventory, server rack → Recruit me. Not as proposed for Nala: clicking her
+  stays "play" (zoomies), the most fun thing in the room; Companion is in the menu. No object for
+  Stats. The spots are links (`#panel`), shown only with JS, with a name label on hover. They are
+  `aria-hidden` and `tabindex="-1"`: mouse shortcuts only, the menus do the same for everyone.
+- **Number keys 1–7** open the panels in menu order from anywhere (not while typing, not with
+  Ctrl/Alt/Cmd); the same number again closes it. A small number badge on each tab shows only with a
+  mouse and JS; tabs carry `aria-keyshortcuts`.
+- **Welcome copy** now says "click around the room" (was "click me or Nala").
+- **Decorations** (`decorOf()` in `src/lib/season.ts`, tested), chosen at build time like the
+  weather: December = tree (twinkling), fairy lights on the window, Santa hats (Florian's follows his
+  idle bob); 15–31 October = jack-o'-lantern and a bat flapping past the window; March–May = blossoms
+  on the plant; June–August = a floor fan and a sunbeam (daytime only). The lights, tree and pumpkin
+  glow at night. `SCENE_DATE=2026-10-20 npm run build` previews another date.
+- **Guild → "Recruit me"** in English (matches the quest "Recruit the developer"). Dutch "Werf me
+  aan" rather than "Rekruteer mij": natural Dutch for hiring, and short enough for its tab. Panel id
+  and anchor are `#recruit`, the component `panels/Recruit.astro`. The menu's label: "Gear and
+  contact" / "Uitrusting en contact".
+- **Font:** game mode uses Inter for everything (bold for headings, menus and buttons);
+  `@fontsource/pixelify-sans` is gone. The OG image was re-rendered in Inter.
+- **Tracker** always sits under the room, full width, objectives in two columns: over the room it
+  covered Florian (1024 px) or the clickable monitor and server rack (1440 px).
+- Tab labels are 1 rem (was 1.125) so every label fits one line in both languages.

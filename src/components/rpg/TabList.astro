@@ -2,7 +2,7 @@
 // One side of the character-screen menu. Plain anchor links, so they work without JavaScript;
 // the script adds roving focus (↑/↓ within a list, ←/→ to the other side) and opens panels.
 import PixelIcon from './PixelIcon.astro';
-import { tabsOn, type Side } from './tabs';
+import { tabs, tabsOn, type Side } from './tabs';
 import type { Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
 
@@ -22,12 +22,21 @@ const t = useTranslations(locale);
   <ul data-tablist={side}>
     {tabsOn(side).map((tab) => (
       <li>
-        <a class="tab" href={`#${tab.id}`} data-tab={tab.id} aria-controls={tab.id}>
+        <a
+          class="tab"
+          href={`#${tab.id}`}
+          data-tab={tab.id}
+          aria-controls={tab.id}
+          aria-keyshortcuts={String(tabs.indexOf(tab) + 1)}
+        >
           <span class="cursor" aria-hidden="true">
             ▸
           </span>
           <PixelIcon name={tab.icon} />
           <span class="label">{t.rpg.tabs[tab.key]}</span>
+          <kbd class="key" aria-hidden="true">
+            {tabs.indexOf(tab) + 1}
+          </kbd>
         </a>
       </li>
     ))}
@@ -53,12 +62,12 @@ const t = useTranslations(locale);
     border: 2px solid var(--color-line);
     box-shadow: 0 3px 0 var(--color-line);
     font-family: var(--font-heading);
-    font-size: 1.125rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.1;
     text-decoration: none;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
   }
 
   .cursor {
@@ -95,11 +104,55 @@ const t = useTranslations(locale);
     min-width: 0;
   }
 
+  /* Number keys 1–7 open the panels (src/scripts/character-screen.ts): shown where there's a
+     keyboard and a mouse, and only when the script runs. */
+  .key {
+    position: absolute;
+    top: -0.55rem;
+    right: -0.55rem;
+    display: none;
+    min-width: 1.4em;
+    padding: 0 0.25em;
+    background: var(--color-bg);
+    border: 2px solid var(--color-line);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(.js) .key {
+      display: inline-block;
+    }
+  }
+
+  /* Phones: two narrow columns. Normal capitalisation fits every label on one line
+     (uppercase broke "Inventaris" and "Questlog" mid-word at 360 px). */
+  @media (max-width: 35.99rem) {
+    .tab {
+      padding-left: 1.3rem;
+      font-size: 0.9375rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .cursor {
+      left: 0.3rem;
+    }
+  }
+
   @media (min-width: 64rem) {
     .tabs-right .tab {
       flex-direction: row-reverse;
       padding: var(--space-2xs) 1.6rem var(--space-2xs) var(--space-s);
       text-align: right;
+    }
+
+    .tabs-right .key {
+      right: auto;
+      left: -0.55rem;
     }
 
     .tabs-right .cursor {

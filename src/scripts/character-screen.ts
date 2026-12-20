@@ -5,8 +5,10 @@
 //   A tab (or any in-page link to a panel) opens it; ◂ ▸ or ←/→ step through the panels; Esc / ✕
 //   close it and return focus. The menus stay usable. The URL hash follows, so #quests links and
 //   the back button work.
-// - Menu keyboard: ↑/↓ move between tabs in a list, ←/→ jump to the other list (roving tabindex).
-// - In the scene: click Florian to talk (the about text, page by page), click Nala to play.
+// - Menu keyboard: ↑/↓ move between tabs in a list, ←/→ jump to the other list (roving tabindex);
+//   number keys 1–7 open the panels from anywhere.
+// - In the scene: click Florian to talk (the about text, page by page), click Nala to play, click
+//   the bookshelf, monitor, controller, drawers or server rack to open their window.
 // - First visit: a welcome under the room says what this is: Play, or go to the classic site
 //   (public/theme.js remembers that choice). Then the first quest's objective tracker and a reward
 //   toast. Its state is stored in localStorage, never sent anywhere.
@@ -14,7 +16,7 @@
 //   prefers-reduced-motion.
 
 const STORAGE_KEY = 'rpg-quest';
-const OBJECTIVES = ['stats', 'quests', 'companion', 'guild'];
+const OBJECTIVES = ['stats', 'quests', 'companion', 'recruit'];
 
 interface QuestState {
   dismissed: boolean;
@@ -201,6 +203,22 @@ function initKeyboard() {
       else closeDialogs();
       return;
     }
+    // 1–7 open the panels in menu order (the same number again closes it).
+    const number = Number(event.key);
+    if (
+      number >= 1 &&
+      number <= order.length &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey
+    ) {
+      if (target.closest('input, textarea, select, [contenteditable]')) return;
+      const id = order[number - 1]!;
+      closeDialogs();
+      if (current?.id === id) closePanel();
+      else openPanel(id);
+      return;
+    }
     // ←/→ step through the panels while focus is inside the open window.
     if (current && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       if (!current.contains(target)) return;
@@ -316,6 +334,9 @@ function initDialogs() {
     );
   }
   $('[data-play]')?.addEventListener('click', () => closeDialog(questDialog!));
+
+  // Objects in the room that open a window (bookshelf, monitor, …).
+  for (const spot of $$('[data-spot]')) spot.hidden = false;
 
   // Talking to Florian: the about text, page by page.
   const talkButton = $<HTMLButtonElement>('[data-talk]');

@@ -1,0 +1,17 @@
+# Jack-o'-lantern, 14×11: face lit from inside. Second half of October (Halloween).
+O #e08a2e  # pumpkin
+o #b8641c  # pumpkin, shadow
+n #26140b  # outline and carved face
+
+---
+......nn......
+.....njn......
+...nnnjnnnn...
+..nOOoOoOOon..
+.nOOooOooOOon.
+.nOnnoOonnOon.
+.nOonOoOonOon.
+.nOOooOooOOon.
+.nOonnnnnoOon.
+..nOooOooOon..
+...nnnnnnnn...

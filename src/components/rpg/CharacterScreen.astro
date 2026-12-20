@@ -12,7 +12,7 @@ import Scene from './Scene.astro';
 import TabList from './TabList.astro';
 import { tabs } from './tabs';
 import Companion from './panels/Companion.astro';
-import Guild from './panels/Guild.astro';
+import Recruit from './panels/Recruit.astro';
 import Inventory from './panels/Inventory.astro';
 import Quests from './panels/Quests.astro';
 import SideQuests from './panels/SideQuests.astro';
@@ -37,7 +37,7 @@ const content = {
   inventory: Inventory,
   companion: Companion,
   'side-quests': SideQuests,
-  guild: Guild,
+  recruit: Recruit,
 } as const;
 ---
 
@@ -100,7 +100,7 @@ const content = {
               </span>
             </button>
             <div class="cta" data-cta>
-              <a class="button" href="#guild">
+              <a class="button" href="#recruit">
                 {t.hero.hire}
               </a>
               <a class="button secondary" href={site.cv.href} download>
@@ -432,19 +432,10 @@ const content = {
     animation: window-in 0.16s steps(3, end);
   }
 
+  /* The quest tracker sits under the room, full width: on top of it, it would cover Florian or the
+     things you can click. */
   :global(.js) .stage > :global(.tracker) {
-    position: absolute;
-    top: calc(var(--space-s) + 8px);
-    right: calc(var(--space-s) + 8px);
-    z-index: 5;
-  }
-
-  /* Phones and tablets: the tracker sits under the scene; on top of it, it would cover Florian. */
-  @media (max-width: 63.99rem) {
-    :global(.js) .stage > :global(.tracker) {
-      position: static;
-      width: 100%;
-    }
+    width: 100%;
   }
 
   /* Panels: one window at a time over the game screen. Header and menus stay usable. */

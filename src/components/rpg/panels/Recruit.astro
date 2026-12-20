@@ -1,5 +1,5 @@
 ---
-// Guild: the freelance offer ("recruit me") and every way to get in touch.
+// Recruit me: the freelance offer and every way to get in touch.
 import Icon, { type IconName } from '../../Icon.astro';
 import { site } from '../../../data/site';
 import type { Locale } from '../../../i18n/locales';
@@ -20,8 +20,8 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(t.freelance.mail
 ---
 
 <div class="layout">
-  <section aria-labelledby="guild-freelance">
-    <h3 id="guild-freelance">{t.freelance.title}</h3>
+  <section aria-labelledby="recruit-freelance">
+    <h3 id="recruit-freelance">{t.freelance.title}</h3>
     <p class="intro">{t.freelance.intro}</p>
     <ul class="points">
       {offer.map((point) => (
@@ -39,8 +39,8 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(t.freelance.mail
       {t.freelance.cta}
     </a>
   </section>
-  <section aria-labelledby="guild-contact">
-    <h3 id="guild-contact">{t.contact.title}</h3>
+  <section aria-labelledby="recruit-contact">
+    <h3 id="recruit-contact">{t.contact.title}</h3>
     <p class="intro">{t.contact.intro}</p>
     <ul class="channels">
       <li>

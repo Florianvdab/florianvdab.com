@@ -327,12 +327,9 @@ main:focus {
    The classic site (/nl/cv/, /en/cv/) keeps the original look above.
    ========================================================================== */
 :root.game {
-  /* Pixel font for headings and menus; long text stays in Inter, which reads better. */
-  --font-heading: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
-}
-
-.game body {
-  font-variant-ligatures: no-common-ligatures; /* Pixelify Sans' "fl" ligature is hard to read */
+  /* Headings, menus and buttons in Inter too (bold): a pixel font read badly at these sizes
+     (Florian, 2026-12-20). The game look comes from the art, frames and square buttons. */
+  --font-heading: var(--font-body);
 }
 
 .game :is(h1, h2, h3, h4) {

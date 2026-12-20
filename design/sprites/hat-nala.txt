@@ -1,0 +1,13 @@
+# Santa hat for Nala, 12×8. December only.
+R #c8323c  # red
+X #8e1f2a  # red, shadow
+
+---
+.........ww.
+......nnnww.
+.....nRRRn..
+....nRRRXn..
+...nRRRRXn..
+..nRRRRRRXn.
+.nwcwwcwwwn.
+..nnnnnnnn..

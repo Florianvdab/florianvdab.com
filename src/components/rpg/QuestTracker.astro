@@ -15,7 +15,7 @@ const objectives = [
   { panel: 'stats', text: q.objectives.stats },
   { panel: 'quests', text: q.objectives.quests },
   { panel: 'companion', text: q.objectives.companion },
-  { panel: 'guild', text: q.objectives.guild },
+  { panel: 'recruit', text: q.objectives.recruit },
 ];
 ---
 
@@ -55,7 +55,7 @@ const objectives = [
 
 <style>
   .tracker {
-    width: min(15rem, 100%);
+    width: 100%;
     padding: var(--space-xs) var(--space-s);
     background: color-mix(in srgb, var(--color-bg) 94%, transparent);
     font-size: var(--step--1);
@@ -104,6 +104,13 @@ const objectives = [
     margin-top: var(--space-xs);
     padding: 0;
     list-style: none;
+  }
+
+  /* Wide enough (it spans the room's width): objectives in two columns. */
+  @media (min-width: 40rem) {
+    .tracker-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .tracker-list[hidden] {
