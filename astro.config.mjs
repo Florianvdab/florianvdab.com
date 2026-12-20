@@ -22,4 +22,11 @@ export default defineConfig({
     // Keep all CSS in external files so the CSP can stay `style-src 'self'`.
     inlineStylesheets: 'never',
   },
+  vite: {
+    build: {
+      // Never inline fonts as data: URIs (the CSP's font-src is 'self'); small sprites may be inlined
+      // (img-src allows data:).
+      assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+    },
+  },
 });

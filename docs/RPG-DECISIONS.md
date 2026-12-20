@@ -130,3 +130,7 @@ stop and ask. Each one is easy to revisit.
 - **README screenshot** replaced with the character screen (Stats and Companion open).
 - **Not done:** Lighthouse performance is 98, not 100: LCP ≈ 2.1–2.3 s on the simulated mobile
   connection and CLS ≈ 0.05 (the Pixelify Sans swap in the header). Both within the plan's ≥ 95.
+- **Fonts are never inlined.** The production image (with its CSP) showed Vite inlining small font
+  subsets as `data:` URIs, which `font-src 'self'` blocks. `astro.config.mjs` now keeps font files
+  external; small sprites may still be inlined (`img-src` allows `data:`). Re-checked in the
+  production image: no CSP errors, 32/32 walkthrough checks, Lighthouse mobile 98–99 / 100 / 100 / 100.
