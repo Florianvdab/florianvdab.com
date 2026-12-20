@@ -83,3 +83,34 @@ stop and ask. Each one is easy to revisit.
   the rug. No level in the image, since it would go stale.
 - **Ligatures off** site-wide: Pixelify Sans turns "fl" into a glyph that's hard to read.
 - No downloaded art, so no credits line in the footer (`design/sprites/CREDITS.md` says so).
+
+## Phase 4: interaction
+
+- **One module, ~2.4 KB gzipped** (`src/scripts/character-screen.ts`), imported from
+  `CharacterScreen.astro` so Astro bundles it to `/_astro/`. CI now allows `dist/theme.js` plus at most
+  one `dist/_astro/*.js`, and fails on any `<script>` without `src` (JSON-LD excepted).
+- **Hash and history:** opening a panel pushes `#id`; closing removes it (or falls back to the other
+  open panel's id). Back/forward and typed hashes re-sync. A URL with `#quests` opens that panel.
+  Opening a panel moves focus into it (`preventScroll`); closing returns focus to its tab.
+- **Esc** closes the quest dialogue if focus is inside it, otherwise the panel that has focus, else the
+  most recently opened one. A second click on an open tab closes it.
+- **Roving tabindex:** each tab list has one tab stop (two in total). ↑/↓/Home/End inside a list,
+  ←/→ jump to the same row in the other list, Space activates like Enter.
+- **Phones and tablets (< 64rem):** only one sheet at a time (opening one closes the other side), the
+  page behind doesn't scroll while a sheet is open.
+- **Every in-page link to a panel** ("Hire me", tracker objectives, quest choices) opens the panel
+  instead of jumping, so the whole page behaves the same way.
+- **First quest:** the tracker appears after the dialogue is closed by any route (a choice, ✕ or
+  Esc), and disappears once the quest is complete. Every choice dismisses the dialogue. "I'm a
+  recruiter" keeps its default action (the CV download) and opens the quest log. The header's
+  "❗ Quest" button reopens the dialogue and focuses it (a deliberate click, so moving focus is
+  expected); on first load the dialogue never takes focus. The reward toast stays until closed.
+  Stored state (`localStorage["rpg-quest"]`): dismissed, ticked objectives, completed, tracker
+  collapsed. Nothing else.
+- **Typewriter only on the quest line**, ~1.5 s whatever the length; a click or key finishes it; off
+  with reduced motion. The real text stays in the DOM for screen readers (an `aria-hidden` copy is
+  what types). The about text under the scene is CV content and shows at once.
+- **Easter egg:** `xyzzy` or ↑↑↓↓←→←→BA. Nala barks ("WOOF!") and runs a lap. With reduced motion she
+  only barks.
+- **Risk accepted:** `theme.js` sets `html.js` before the module runs. If the module failed to load
+  while `theme.js` did, panels would be hidden. Both are same-origin static files, so this is unlikely.

@@ -115,6 +115,31 @@ const content = {
   </div>
 </main>
 <Footer locale={locale} />
+<div class="toast-region" aria-live="polite">
+  <div class="toast frame" data-toast hidden>
+    <span class="sparkle" aria-hidden="true"></span>
+    <p class="toast-title">
+      {q.complete} <span class="xp">{q.xp}</span>
+    </p>
+    <p>{q.reward}</p>
+    <div class="toast-actions">
+      <a class="button" href={`mailto:${site.email}`}>
+        {t.rpg.getInTouch}
+      </a>
+      <a class="button secondary" href={site.cv.href} download>
+        {t.hero.downloadCv}
+      </a>
+    </div>
+    <button type="button" class="dialog-close" data-toast-close hidden>
+      <span aria-hidden="true">✕</span>
+      <span class="visually-hidden">{t.rpg.close}</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  import '../../scripts/character-screen';
+</script>
 
 <style>
   /* ---- Layout without JS, phones first: scene, menu (2 columns), intro, then every panel. ---- */
@@ -256,6 +281,209 @@ const content = {
 
     .screen > :global(.tabs) :global(.tab) {
       width: 12.5rem;
+    }
+  }
+  /* ---- Toast (quest complete) ---- */
+  .toast {
+    position: fixed;
+    bottom: var(--space-m);
+    left: 50%;
+    z-index: 60;
+    display: grid;
+    gap: var(--space-xs);
+    width: min(26rem, calc(100vw - 2 * var(--space-m)));
+    padding: var(--space-m) var(--space-l) var(--space-m) var(--space-m);
+    background: var(--color-bg);
+    translate: -50% 0;
+    box-shadow: 0 8px 0 rgb(0 0 0 / 0.2);
+  }
+
+  .toast[hidden] {
+    display: none;
+  }
+
+  .toast.is-shown {
+    animation: toast-in 0.25s steps(4, end);
+  }
+
+  .toast-title {
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .xp {
+    display: inline-block;
+    padding: 0 var(--space-xs);
+    background: var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    font-size: var(--step-0);
+    vertical-align: middle;
+  }
+
+  .toast-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-xs);
+  }
+
+  /* One subtle sparkle in the corner: four pixels that twinkle twice. */
+  .sparkle {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 4px;
+    height: 4px;
+    background: #f2c94c;
+    box-shadow:
+      0 -6px #f2c94c,
+      0 6px #f2c94c,
+      -6px 0 #f2c94c,
+      6px 0 #f2c94c;
+    opacity: 0;
+    animation: twinkle 0.6s steps(2, jump-none) 2;
+  }
+
+  @keyframes toast-in {
+    from {
+      translate: -50% 40px;
+    }
+  }
+
+  @keyframes twinkle {
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Typewriter overlay (src/scripts/character-screen.ts) ---- */
+  .stage :global(.typing) {
+    position: relative;
+    color: transparent;
+  }
+
+  .stage :global(.typewriter) {
+    position: absolute;
+    inset: 0;
+    color: var(--color-text);
+  }
+
+  /* ==== With JavaScript (html.js, set by public/theme.js) ==== */
+  :global(.js) .stage > :global(.quest-dialog:not(.is-open)),
+  :global(.js) .stage > :global(.quest-dialog[hidden]) {
+    display: none;
+  }
+
+  :global(.js) .stage > :global(.tracker) {
+    position: absolute;
+    top: var(--space-s);
+    right: var(--space-s);
+    z-index: 5;
+  }
+
+  /* Phones and tablets: the quest docks at the bottom as a sheet, panels are full-screen sheets. */
+  @media (max-width: 63.99rem) {
+    :global(.js) .stage > :global(.quest-dialog) {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 40;
+      max-height: 40svh;
+      overflow-y: auto;
+      box-shadow: 0 -6px 0 rgb(0 0 0 / 0.15);
+    }
+
+    :global(.js) .stage > :global(.tracker) {
+      top: calc(var(--space-2xs) + 4px);
+      right: calc(var(--space-2xs) + 4px);
+    }
+
+    :global(.js) .panels {
+      display: contents;
+    }
+
+    :global(.js) .panels > :global(.panel) {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      visibility: hidden;
+      translate: -100% 0;
+      transition:
+        translate 0.2s steps(5, end),
+        visibility 0.2s;
+    }
+
+    :global(.js) .panels > :global(.panel-right) {
+      translate: 100% 0;
+    }
+
+    :global(.js) .panels > :global(.panel.is-open) {
+      visibility: visible;
+      translate: 0 0;
+    }
+
+    :global(.js.sheet-open) {
+      overflow: hidden;
+    }
+  }
+
+  /* Desktop: the quest overlays the bottom of the scene; panels slide over their side of it. */
+  @media (min-width: 64rem) {
+    :global(.js) .screen {
+      position: relative;
+    }
+
+    :global(.js) .stage > :global(.quest-dialog) {
+      position: absolute;
+      inset: auto calc(var(--space-s) + 8px) calc(var(--space-s) + 8px);
+      z-index: 6;
+      padding: var(--space-s) var(--space-m);
+      box-shadow: 0 6px 0 rgb(0 0 0 / 0.25);
+      font-size: var(--step--1);
+    }
+
+    :global(.js) .stage > :global(.quest-dialog) .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2xs) var(--space-s);
+    }
+
+    /* An absolutely positioned grid child is placed in its grid area: row 1, all columns. */
+    :global(.js) .panels {
+      grid-area: 1 / 1 / 2 / -1;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    :global(.js) .panels > :global(.panel) {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 20;
+      width: min(34rem, 38%);
+      pointer-events: auto;
+      visibility: hidden;
+      transition:
+        translate 0.2s steps(5, end),
+        visibility 0.2s;
+    }
+
+    :global(.js) .panels > :global(.panel-left) {
+      left: 0;
+      translate: -105% 0;
+    }
+
+    :global(.js) .panels > :global(.panel-right) {
+      right: 0;
+      translate: 105% 0;
+    }
+
+    :global(.js) .panels > :global(.panel.is-open) {
+      visibility: visible;
+      translate: 0 0;
     }
   }
 </style>

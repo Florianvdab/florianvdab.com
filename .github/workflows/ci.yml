@@ -31,12 +31,16 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      - name: No client-side JavaScript except the theme toggle
+      - name: Only the allowed scripts, never inline
         run: |
-          extra=$(find dist -name '*.js' ! -path dist/theme.js)
+          # Allowed: dist/theme.js (theme toggle) and one bundled module in dist/_astro/ (character screen).
+          extra=$(find dist -name '*.js' ! -path dist/theme.js ! -path 'dist/_astro/*')
           if [ -n "$extra" ]; then echo "::error::unexpected JavaScript in dist/:"; echo "$extra"; exit 1; fi
-          if grep -rlE '<script(>| (type="module"|async|defer))' dist --include='*.html'; then
-            echo "::error::inline or bundled <script> found (CSP allows only /theme.js)"; exit 1
+          bundles=$(find dist/_astro -name '*.js' | wc -l)
+          if [ "$bundles" -gt 1 ]; then echo "::error::expected at most one script bundle, found $bundles"; find dist/_astro -name '*.js'; exit 1; fi
+          # Every <script> must load a file (src=), except JSON-LD data blocks. CSP: script-src 'self'.
+          if grep -rPo '<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>' dist --include='*.html'; then
+            echo "::error::inline <script> found (CSP allows only same-origin files)"; exit 1
           fi
 
   docker:
