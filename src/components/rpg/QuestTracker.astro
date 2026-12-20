@@ -19,7 +19,7 @@ const objectives = [
 ];
 ---
 
-<aside class="tracker frame" data-tracker hidden aria-labelledby="tracker-title">
+<aside class="tracker chrome" data-tracker hidden aria-labelledby="tracker-title">
   <div class="tracker-head">
     <p id="tracker-title" class="tracker-title">
       <PixelIcon name="scroll" />
@@ -54,11 +54,11 @@ const objectives = [
 </aside>
 
 <style>
+  /* A small chrome panel (docs/RPG-V2.md): top right over the room on the game screen, under the
+     room on phones. */
   .tracker {
-    width: 100%;
-    padding: var(--space-xs) var(--space-s);
-    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
-    font-size: var(--step--1);
+    padding: 0.7rem 0.9rem 0.85rem;
+    font-size: 0.875rem;
   }
 
   .tracker[hidden] {
@@ -68,16 +68,16 @@ const objectives = [
   .tracker-head {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
+    gap: 0.5rem;
   }
 
   .tracker-title {
     display: flex;
-    align-items: center;
-    gap: var(--space-2xs);
     flex: 1;
-    font-family: var(--font-heading);
-    font-weight: 700;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ui-gold);
+    font-weight: 800;
     line-height: 1.2;
   }
 
@@ -87,10 +87,19 @@ const objectives = [
     width: 2rem;
     height: 2rem;
     padding: 0;
-    background: none;
-    color: var(--color-text);
-    border: 2px solid var(--color-text);
+    background: var(--ui-chrome-hi);
+    color: var(--ui-cream);
+    border: 0;
+    box-shadow:
+      0 -2px 0 var(--ui-ink),
+      0 2px 0 var(--ui-ink),
+      -2px 0 0 var(--ui-ink),
+      2px 0 0 var(--ui-ink);
     cursor: pointer;
+  }
+
+  .tracker-toggle:hover {
+    color: var(--ui-gold);
   }
 
   .tracker-toggle[aria-expanded='false'] .when-open,
@@ -100,17 +109,10 @@ const objectives = [
 
   .tracker-list {
     display: grid;
-    gap: var(--space-2xs);
-    margin-top: var(--space-xs);
+    gap: 0.35rem;
+    margin-top: 0.55rem;
     padding: 0;
     list-style: none;
-  }
-
-  /* Wide enough (it spans the room's width): objectives in two columns. */
-  @media (min-width: 40rem) {
-    .tracker-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   .tracker-list[hidden] {
@@ -122,27 +124,42 @@ const objectives = [
     padding-left: 1.6em;
   }
 
+  /* A pixel check box; done = gold with a tick. */
   .tracker-list li::before {
     content: '';
     position: absolute;
-    top: 0.3em;
+    top: 0.2em;
     left: 0;
-    width: 0.95em;
-    height: 0.95em;
-    border: 2px solid var(--color-text);
-    background: var(--color-bg);
+    display: grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+    background: var(--ui-chrome-lo);
+    box-shadow: 0 0 0 2px var(--ui-muted);
+    color: var(--ui-paper-text);
+    font-size: 0.95em;
+    font-weight: 900;
+    line-height: 1;
   }
 
   .tracker-list li.done::before {
     content: '✓';
-    display: grid;
-    place-items: center;
-    font-size: 0.8em;
-    font-weight: 800;
-    line-height: 1;
+    background: var(--ui-gold);
+    box-shadow: 0 0 0 2px var(--ui-gold-lo);
+  }
+
+  .tracker-list a {
+    color: var(--ui-cream);
+    text-decoration-color: rgb(247 241 222 / 0.45);
+  }
+
+  .tracker-list a:hover {
+    color: var(--ui-gold);
+    text-decoration-color: currentColor;
   }
 
   .tracker-list li.done a {
+    color: var(--ui-muted);
     text-decoration: line-through;
   }
 </style>

@@ -1,0 +1,10 @@
+# Nala's food bowl with kibble, 12×6. On the floor next to her; opens Companion.
+R #8e1f2a  # red, shadow
+
+---
+...DlDlD....
+..DlDDlDD...
+.nnnnnnnnnn.
+nrrrrrrrrRRn
+.nrrrrrrRRn.
+..nnnnnnnn..

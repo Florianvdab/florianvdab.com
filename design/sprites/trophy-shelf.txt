@@ -1,0 +1,20 @@
+# Trophy shelf: a wall shelf with a gold cup, a medal and a framed certificate, 28×16.
+# On the wall above the bookshelf; opens Trophies.
+
+---
+............................
+............................
+...................nnnnnnnn.
+............r...r..nddddddn.
+..nnnnnnn...ur.ru..ndccccdn.
+.nnwyyyYnn...uru...ndeeecdn.
+.nnyyyyYnn...nnn...ndccccdn.
+...nyyYn....nyyYn..ndeecedn.
+....nYn.....nyYYn..ndccccdn.
+....nYn......nnn...ndccrcdn.
+...nyyYn...........nddddddn.
+..nnnnnnn..........nnnnnnnn.
+llllllllllllllllllllllllllll
+nddddddddddddddddddddddddddn
+...DD..................DD...
+....D..................D....

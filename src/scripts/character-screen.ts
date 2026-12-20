@@ -5,8 +5,8 @@
 //   A tab (or any in-page link to a panel) opens it; ◂ ▸ or ←/→ step through the panels; Esc / ✕
 //   close it and return focus. The menus stay usable. The URL hash follows, so #quests links and
 //   the back button work.
-// - Menu keyboard: ↑/↓ move between tabs in a list, ←/→ jump to the other list (roving tabindex);
-//   number keys 1–7 open the panels from anywhere.
+// - Hotbar keyboard: ←/→ (and ↑/↓, Home/End) move between slots (roving tabindex); number keys
+//   1–7 open the windows from anywhere.
 // - In the scene: click Florian to talk (the about text, page by page), click Nala to play, click
 //   the bookshelf, monitor, controller, drawers or server rack to open their window.
 // - Conversations in speech bubbles attached to Florian: a welcome on the first visit (play, or
@@ -23,7 +23,8 @@ interface QuestState {
   dismissed: boolean;
   done: string[];
   completed: boolean;
-  collapsed: boolean;
+  /** null = not chosen yet: collapsed where the tracker would cover the room. */
+  collapsed: boolean | null;
   talked: boolean;
 }
 
@@ -40,7 +41,7 @@ function loadState(): QuestState {
     dismissed: false,
     done: [],
     completed: false,
-    collapsed: false,
+    collapsed: null,
     talked: false,
   };
   try {
@@ -157,7 +158,7 @@ function initPanels() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Keyboard: roving tabindex over both menu lists, Esc, ←/→ in the overlay
+// Keyboard: roving tabindex over the hotbar, number keys, Esc, ←/→ in an open window
 // ---------------------------------------------------------------------------------------------
 
 const lists = $$('[data-tablist]').map((list) => $$<HTMLAnchorElement>('[data-tab]', list));
@@ -171,18 +172,17 @@ function rove(target: HTMLElement) {
 function initKeyboard() {
   for (const list of lists) list.forEach((tab, i) => (tab.tabIndex = i === 0 ? 0 : -1));
 
-  for (const [l, list] of lists.entries()) {
+  for (const list of lists) {
     list.forEach((tab, i) => {
       tab.addEventListener('keydown', (event) => {
         let next: HTMLElement | undefined;
-        if (event.key === 'ArrowDown') next = list[(i + 1) % list.length];
-        else if (event.key === 'ArrowUp') next = list[(i - 1 + list.length) % list.length];
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown')
+          next = list[(i + 1) % list.length];
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+          next = list[(i - 1 + list.length) % list.length];
         else if (event.key === 'Home') next = list[0];
         else if (event.key === 'End') next = list.at(-1);
-        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-          const other = lists[l === 0 ? 1 : 0];
-          if (other) next = other[Math.min(i, other.length - 1)];
-        } else if (event.key === ' ') {
+        else if (event.key === ' ') {
           event.preventDefault();
           tab.click();
           return;
@@ -336,15 +336,23 @@ function renderQuest() {
     item.classList.toggle('done', state.done.includes(item.dataset.objective!));
   }
   if (trackerList && trackerToggle) {
-    trackerList.hidden = state.collapsed;
-    trackerToggle.setAttribute('aria-expanded', String(!state.collapsed));
-    const label = state.collapsed
+    const collapsed = state.collapsed ?? coversRoom();
+    trackerList.hidden = collapsed;
+    trackerToggle.setAttribute('aria-expanded', String(!collapsed));
+    const label = collapsed
       ? trackerToggle.dataset.labelExpand
       : trackerToggle.dataset.labelCollapse;
     trackerToggle.title = label ?? '';
     const hiddenLabel = $('.visually-hidden', trackerToggle);
     if (hiddenLabel) hiddenLabel.textContent = label ?? '';
   }
+}
+
+/** Whether the open tracker would cover the room's furniture (game screen, not much room). */
+function coversRoom() {
+  const room = $('.room')?.getBoundingClientRect();
+  if (!tracker || !room || getComputedStyle(tracker).position !== 'absolute') return false;
+  return tracker.getBoundingClientRect().left < room.right;
 }
 
 function tick(panelId: string) {
@@ -406,7 +414,7 @@ function initDialogs() {
   }
 
   trackerToggle?.addEventListener('click', () => {
-    state.collapsed = !state.collapsed;
+    state.collapsed = trackerList ? !trackerList.hidden : false;
     saveState();
     renderQuest();
   });

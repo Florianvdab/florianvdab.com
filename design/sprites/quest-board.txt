@@ -1,0 +1,28 @@
+# Quest board: a cork board with pinned notes, 32×22. On the wall above the desk; opens the Quest log.
+k #c9955b  # cork
+K #a8763f  # cork, dark
+C #d9cfb4  # note shadow
+
+---
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+nlllllllllllllllllllllllllllllln
+nddddddddddddddddddddddddddddddn
+nddkkkkkkkkkKKkkkkkkkkKkkkKkkddn
+nddkkkKkKkkkkkcccycckkkkkkkkkddn
+nddkkcccrccckkcccccckkccucckKddn
+nddkkcccccccKkceeeecKkccccckkddn
+nddkkceeeeeckkccYccckkceeeckkddn
+nddkkccccccckkceYeeckkccccckkddn
+nddkkceeeeeckkcccccckkceeeckkddn
+nddkkcCCCCCCkkcCYCCCKKcCCCCkkddn
+nddkkkkkkKkkkkkkkkKkkkkKkkkkkddn
+nddkkkkkcccvcckkkccccrcccckKkddn
+nddkkkkkcccccckkkccccccccckkkddn
+nddkkKkKceeeeckkkceeeeeeeckkkddn
+nddkkkkkcccccckkKccccccccckkkddn
+nddkkkkkcCCCCCkkkcCCCCCCCCkkkddn
+nddkkkkkkkkkkkkKkkkkkkkkkkkkkddn
+nddkkKkKkKkKkkKkkkkkKkkKkkkkkddn
+nddddddddddddddddddddddddddddddn
+nDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDn
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn

@@ -74,22 +74,36 @@
   }
 }
 
-/* The scene grows with the screen, but only while it still fits next to the menus and under the header. */
-@media (min-width: 80rem) and (min-height: 38rem) {
+/* Game screen (≥ 48 rem wide and ≥ 34 rem tall, docs/RPG-V2.md §2.2): the room fills the browser
+   window, drawn as large as fits both ways (160 × 104 art px, plus room for the HUD and hotbar).
+   Keep in sync with the "game screen" media query in rpg/CharacterScreen.astro. */
+@media (min-width: 44rem) and (min-height: 42rem) {
   :root {
     --px: 4px;
   }
 }
 
-@media (min-width: 90rem) and (min-height: 46rem) {
+@media (min-width: 54rem) and (min-height: 52rem) {
   :root {
     --px: 5px;
   }
 }
 
-@media (min-width: 110rem) and (min-height: 56rem) {
+@media (min-width: 64rem) and (min-height: 62rem) {
   :root {
     --px: 6px;
+  }
+}
+
+@media (min-width: 74rem) and (min-height: 72rem) {
+  :root {
+    --px: 7px;
+  }
+}
+
+@media (min-width: 84rem) and (min-height: 84rem) {
+  :root {
+    --px: 8px;
   }
 }
 
@@ -374,4 +388,177 @@ main:focus {
   border-image: url('../assets/sprites/frame.png') 4 / 8px / 0 stretch;
   background-clip: padding-box;
   image-rendering: pixelated;
+}
+
+/* --------------------------------------------------------------------------
+   Game UI kit (docs/RPG-V2.md §2.3). Fixed colours: the game's UI looks the same by day and by
+   night; only the room changes. Every piece has a notched pixel outline (box-shadows on the four
+   sides, no corners) and a bevel (light top, dark bottom).
+   -------------------------------------------------------------------------- */
+:root.game {
+  --ui-ink: #120a05; /* outline */
+  --ui-chrome: #2b1a10; /* dark wood/leather */
+  --ui-chrome-hi: #3d2616;
+  --ui-chrome-lo: #1c110a;
+  --ui-cream: #f7f1de;
+  --ui-muted: #d9c9a8; /* secondary text on chrome: 9:1 */
+  --ui-gold: #f2c94c;
+  --ui-gold-hi: #fbe49a;
+  --ui-gold-lo: #c8962e;
+  --ui-parchment: #f7f1de;
+  --ui-paper-text: #26140b;
+  /* Accent per window (title band, slot glow). Light text on all but the quest log's gold. */
+  --accent-stats: #b8323a;
+  --accent-quests: #e0a82e;
+  --accent-trophies: #6f4a9a;
+  --accent-inventory: #356a9c;
+  --accent-companion: #3a7a3f;
+  --accent-side-quests: #2a7773;
+  --accent-recruit: #8a552e;
+  /* Rarity (months of work experience): always paired with a text label. */
+  --rarity-common: #7c7c7c;
+  --rarity-magic: #356a9c;
+  --rarity-rare: #c8962e;
+  --rarity-legendary: #d0601c;
+}
+
+.game .outline {
+  box-shadow:
+    0 -3px 0 var(--ui-ink),
+    0 3px 0 var(--ui-ink),
+    -3px 0 0 var(--ui-ink),
+    3px 0 0 var(--ui-ink);
+}
+
+/* A chrome panel: the HUD plate, tray, hotbar, tracker, window frames. */
+.game .chrome {
+  background: var(--ui-chrome);
+  color: var(--ui-cream);
+  box-shadow:
+    0 -3px 0 var(--ui-ink),
+    0 3px 0 var(--ui-ink),
+    -3px 0 0 var(--ui-ink),
+    3px 0 0 var(--ui-ink),
+    inset 0 2px 0 rgb(255 255 255 / 0.1),
+    inset 0 -3px 0 rgb(0 0 0 / 0.35),
+    inset 0 0 0 4px var(--ui-chrome),
+    inset 0 0 0 5px rgb(242 201 76 / 0.28),
+    0 8px 0 rgb(0 0 0 / 0.25);
+}
+
+/* Buttons on chrome. */
+.game .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.9rem;
+  background: var(--ui-chrome-hi);
+  color: var(--ui-cream);
+  border: 0;
+  box-shadow:
+    0 -2px 0 var(--ui-ink),
+    0 2px 0 var(--ui-ink),
+    -2px 0 0 var(--ui-ink),
+    2px 0 0 var(--ui-ink),
+    inset 0 2px 0 rgb(255 255 255 / 0.12),
+    inset 0 -3px 0 rgb(0 0 0 / 0.35);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.game .btn:hover,
+.game .btn:focus-visible {
+  background: #4d311d;
+  color: var(--ui-gold);
+  text-decoration: none;
+}
+
+.game .btn:active {
+  translate: 0 2px;
+  box-shadow:
+    0 -2px 0 var(--ui-ink),
+    0 2px 0 var(--ui-ink),
+    -2px 0 0 var(--ui-ink),
+    2px 0 0 var(--ui-ink),
+    inset 0 2px 0 rgb(0 0 0 / 0.35);
+}
+
+/* The one main action in a context (Start, Download CV, Let's play). */
+.game .btn.gold {
+  background: var(--ui-gold);
+  color: var(--ui-paper-text);
+  box-shadow:
+    0 -2px 0 var(--ui-ink),
+    0 2px 0 var(--ui-ink),
+    -2px 0 0 var(--ui-ink),
+    2px 0 0 var(--ui-ink),
+    inset 0 2px 0 var(--ui-gold-hi),
+    inset 0 -3px 0 var(--ui-gold-lo);
+}
+
+.game .btn.gold:hover,
+.game .btn.gold:focus-visible {
+  background: var(--ui-gold-hi);
+  color: var(--ui-paper-text);
+}
+
+.game .btn.square {
+  width: 2.5rem;
+  padding: 0;
+}
+
+.game .btn[hidden] {
+  display: none;
+}
+
+/* Focus on chrome: a gold ring (the page-colour gap of the default ring is invisible here). */
+.game :is(.chrome, .btn, .slot):focus-visible,
+.game .chrome :focus-visible {
+  outline: 3px solid var(--ui-gold);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Accent per window: --accent, and the text colour that reads on it (--on-accent). */
+.game :is(.accent-stats, .accent-quests, .accent-trophies, .accent-inventory) {
+  --on-accent: #fff;
+}
+
+.game .accent-stats {
+  --accent: var(--accent-stats);
+}
+
+.game .accent-quests {
+  --accent: var(--accent-quests);
+  --on-accent: var(--ui-paper-text);
+}
+
+.game .accent-trophies {
+  --accent: var(--accent-trophies);
+}
+
+.game .accent-inventory {
+  --accent: var(--accent-inventory);
+}
+
+.game .accent-companion {
+  --accent: var(--accent-companion);
+  --on-accent: #fff;
+}
+
+.game .accent-side-quests {
+  --accent: var(--accent-side-quests);
+  --on-accent: #fff;
+}
+
+.game .accent-recruit {
+  --accent: var(--accent-recruit);
+  --on-accent: #fff;
 }

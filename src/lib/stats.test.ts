@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { groupStats, skillAliases, skillMonths, skillName } from './stats';
+import {
+  experienceMonths,
+  groupStats,
+  rarityOf,
+  skillAliases,
+  skillMonths,
+  skillName,
+} from './stats';
 
 const now = new Date(Date.UTC(2026, 11, 20)); // Dec 2026
 const jobs = [
@@ -53,5 +60,40 @@ describe('skills', () => {
       { name: 'Vue', months: null },
       { name: 'React', months: null },
     ]);
+  });
+});
+
+describe('experienceMonths', () => {
+  it('counts every month with a job once, gaps excluded', () => {
+    const jobs = [
+      { start: '2021-02', end: '2021-05', skills: [] },
+      { start: '2021-08', end: '2021-10', skills: [] },
+      { start: '2021-09', end: '2021-12', skills: [] },
+    ];
+    expect(experienceMonths(jobs)).toBe(4 + 5);
+  });
+
+  it('runs an open job up to now', () => {
+    const jobs = [{ start: '2026-01', end: null, skills: [] }];
+    expect(experienceMonths(jobs, new Date(Date.UTC(2026, 2, 15)))).toBe(3);
+  });
+});
+
+describe('rarityOf', () => {
+  it('maps months of experience to a rarity', () => {
+    expect([1, 11, 12, 23, 24, 47, 48, 70].map(rarityOf)).toEqual([
+      'common',
+      'common',
+      'magic',
+      'magic',
+      'rare',
+      'rare',
+      'legendary',
+      'legendary',
+    ]);
+  });
+
+  it('has no rarity for self-taught skills', () => {
+    expect(rarityOf(null)).toBeNull();
   });
 });

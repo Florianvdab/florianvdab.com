@@ -3,9 +3,9 @@
 // choices inside the bubble (src/scripts/character-screen.ts drives it). The lines live below as
 // hidden script nodes, built from the site's own copy (about, tagline, freelance) split into
 // sentences; the questions and the welcome are UI text in ui.ts (rpg.chat).
-// Big room (4× and up): the bubble floats above Florian's head inside the room. Smaller rooms: it
-// hangs just under the room with its tail pointing up at him. Without JavaScript none of this
-// shows; the about text is a plain box under the room instead (CharacterScreen.astro).
+// Game screen: the bubble floats above Florian's head in the room. Handheld (phones): it
+// hangs just under the room with its tail pointing up at him.
+// Without JavaScript none of this shows; the about text is a plain box instead (CharacterScreen).
 import { site } from '../../data/site';
 import { cvPath, type Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
@@ -336,22 +336,23 @@ const tailRects = tail.flatMap((row, y) =>
   .bubble-tail {
     position: absolute;
     bottom: 100%;
-    left: calc(80 * var(--px) - 5 * var(--t)); /* tip under Florian (art x 80) */
+    left: calc(50% - 5 * var(--t)); /* tip under Florian (the middle of the room) */
     width: calc(7 * var(--t));
     height: calc(5 * var(--t));
     margin-bottom: calc(var(--b) - var(--t));
     scale: 1 -1;
   }
 
-  /* Big room (--px ≥ 4, global.css): the bubble floats above Florian's head, inside the room. */
-  @media (min-width: 80rem) and (min-height: 38rem) {
+  /* Game screen: the bubble floats above Florian's head (art y 39), in screen coordinates: the room
+     box's middle is at 50% / --cy of the screen. */
+  @media (min-width: 48rem) and (min-height: 34rem) {
     .bubble {
       --t: var(--b);
       position: absolute;
       margin: 0;
       top: auto;
-      bottom: calc(100% - 8px - 39 * var(--px));
-      left: calc(8px + 16 * var(--px));
+      bottom: calc(100% - var(--cy) + 13 * var(--px));
+      left: calc(50% - 64 * var(--px));
       right: auto;
       width: calc(128 * var(--px));
     }

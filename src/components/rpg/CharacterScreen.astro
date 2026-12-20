@@ -1,16 +1,17 @@
 ---
-// The whole page for one locale: the header and the character screen (menu tabs, scene, dialogues,
-// panels). Without JavaScript every panel is a normal section below the scene and the about
-// dialogue shows in full, so the whole CV is readable. src/scripts/character-screen.ts turns the
-// panels into windows over the game screen and the dialogues into conversations under the room.
-// Visitors who'd rather not play get the classic site (/nl/cv/, /en/cv/: components/classic/).
+// The game page for one locale (docs/RPG-V2.md). Game screen (≥ 48 rem wide, ≥ 34 rem tall): the
+// room fills the browser window, the HUD floats in the top corners, the hotbar stands on the
+// floor and windows open over the room. Handheld: the same pieces stacked, the page scrolls.
+// Without JavaScript the room is the first screen and every window follows as a normal section,
+// so the whole CV is readable. src/scripts/character-screen.ts adds the windows, conversations,
+// keyboard and the first quest. Visitors who'd rather not play get the classic site (/nl/cv/).
 import Chat from './Chat.astro';
 import DialogueBox from './DialogueBox.astro';
+import Hotbar from './Hotbar.astro';
 import Hud from './Hud.astro';
 import Panel from './Panel.astro';
 import QuestTracker from './QuestTracker.astro';
 import Scene from './Scene.astro';
-import TabList from './TabList.astro';
 import { tabs } from './tabs';
 import Companion from './panels/Companion.astro';
 import Recruit from './panels/Recruit.astro';
@@ -19,9 +20,12 @@ import Quests from './panels/Quests.astro';
 import SideQuests from './panels/SideQuests.astro';
 import Stats from './panels/Stats.astro';
 import Trophies from './panels/Trophies.astro';
+import { getCollection } from 'astro:content';
 import { site } from '../../data/site';
 import type { Locale } from '../../i18n/locales';
-import { useTranslations } from '../../i18n/ui';
+import { skillGroups, useTranslations } from '../../i18n/ui';
+import { formatMonths } from '../../lib/duration';
+import { experienceMonths } from '../../lib/stats';
 
 interface Props {
   locale: Locale;
@@ -40,78 +44,98 @@ const content = {
   'side-quests': SideQuests,
   recruit: Recruit,
 } as const;
+
+// Window subtitles, computed from the data (docs/RPG-V2.md §2.6).
+const jobs = (await getCollection('experience')).map((job) => job.data);
+const projects = await getCollection('projects');
+const fill = (template: string, n: number | string) => template.replace(/\{[nt]\}/, String(n));
+const isTool = (name: string) => ['AI', 'Other'].includes(name);
+const count = (tools: boolean) =>
+  skillGroups
+    .filter((group) => isTool(group.name.en) === tools)
+    .reduce((sum, group) => sum + group.skills.length, 0);
+const sub = t.rpg.sub;
+const subtitles: Record<keyof typeof content, string> = {
+  stats: `${fill(sub.skills, count(false))} · ${fill(sub.experience, formatMonths(experienceMonths(jobs), locale))}`,
+  quests: `${fill(sub.quests, jobs.length)} · ${fill(sub.active, jobs.filter((job) => job.end === null).length)}`,
+  trophies: fill(sub.projects, projects.length),
+  inventory: `${fill(sub.equipped, Object.keys(t.ai.points).length)} · ${fill(sub.backpack, count(true))}`,
+  companion: t.rpg.companion.speciesValue,
+  'side-quests': fill(sub.sideQuests, 4),
+  recruit: `${t.freelance.title} · ${t.contact.title}`,
+};
 ---
 
 <Hud locale={locale} />
 <main id="main" tabindex="-1">
-  <div class="screen container wide" data-screen>
-    <TabList side="left" locale={locale} />
-    <div class="stage">
-      <div class="scene-wrap">
-        <Scene locale={locale} />
+  <div class="screen" data-screen>
+    <Scene locale={locale} />
+    <!-- With JS: conversations as speech bubbles attached to Florian. -->
+    <Chat locale={locale} />
+    <QuestTracker locale={locale} />
+    <Hotbar locale={locale} />
+  </div>
 
-        <!-- With JS: conversations as speech bubbles attached to Florian. -->
-        <Chat locale={locale} />
-
-        <!-- Without JS: the about text as a plain box under the room (with JS it's a conversation). -->
-        <DialogueBox
-          id="about-dialog"
-          class="about-box"
-          speaker={firstName}
-          portrait="portrait"
-          label={t.rpg.talk}
-        >
-          <div class="page" data-page>
-            <p class="greeting">{t.hero.greeting}</p>
-            <p class="tagline">{t.tagline}</p>
-          </div>
-          {t.about.paragraphs.map((paragraph) => (
-            <div class="page" data-page>
-              <p>{paragraph}</p>
-            </div>
-          ))}
-          <div class="dialog-actions">
-            <div class="cta">
-              <a class="button" href="#recruit">
-                {t.hero.hire}
-              </a>
-              <a class="button secondary" href={site.cv.href} download>
-                {t.hero.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
-              </a>
-            </div>
-          </div>
-        </DialogueBox>
+  <!-- Without JS: the about text as a plain box under the room (with JS it's a conversation). -->
+  <div class="about container wide">
+    <DialogueBox
+      id="about-dialog"
+      class="about-box"
+      speaker={firstName}
+      portrait="portrait"
+      label={t.rpg.talk}
+    >
+      <div class="page">
+        <p class="greeting">{t.hero.greeting}</p>
+        <p class="tagline">{t.tagline}</p>
       </div>
-      <QuestTracker locale={locale} />
-    </div>
-    <TabList side="right" locale={locale} />
+      {t.about.paragraphs.map((paragraph) => (
+        <div class="page">
+          <p>{paragraph}</p>
+        </div>
+      ))}
+      <div class="cta">
+        <a class="button" href="#recruit">
+          {t.hero.hire}
+        </a>
+        <a class="button secondary" href={site.cv.href} download>
+          {t.hero.downloadCv} <span class="meta">(PDF, {site.cv.size})</span>
+        </a>
+      </div>
+    </DialogueBox>
+  </div>
 
-    <div class="panels" data-panels>
-      {tabs.map((tab) => {
-        const Content = content[tab.id];
-        return (
-          <Panel id={tab.id} title={t.rpg.tabs[tab.key]} icon={tab.icon} locale={locale}>
-            <Content locale={locale} />
-          </Panel>
-        );
-      })}
-    </div>
+  <div class="panels" data-panels>
+    {tabs.map((tab) => {
+      const Content = content[tab.id];
+      return (
+        <Panel
+          id={tab.id}
+          title={t.rpg.tabs[tab.key]}
+          icon={tab.icon}
+          subtitle={subtitles[tab.id]}
+          locale={locale}
+        >
+          <Content locale={locale} />
+        </Panel>
+      );
+    })}
   </div>
 </main>
 <div class="toast-region" aria-live="polite">
-  <div class="toast frame" data-toast hidden>
+  <div class="toast chrome" data-toast hidden>
     <span class="sparkle" aria-hidden="true"></span>
     <p class="toast-title">{q.complete}</p>
     <p>{q.reward}</p>
     <div class="toast-actions">
-      <a class="button" href={`mailto:${site.email}`}>
+      <a class="btn gold" href={`mailto:${site.email}`}>
         {t.rpg.getInTouch}
       </a>
-      <a class="button secondary" href={site.cv.href} download>
+      <a class="btn" href={site.cv.href} download>
         {t.hero.downloadCv}
       </a>
     </div>
-    <button type="button" class="dialog-close" data-toast-close hidden>
+    <button type="button" class="btn square toast-close" data-toast-close hidden>
       <span aria-hidden="true">✕</span>
       <span class="visually-hidden">{t.rpg.close}</span>
     </button>
@@ -123,73 +147,42 @@ const content = {
 </script>
 
 <style>
-  /* ---- Layout without JS, phones first: scene + dialogues, menu (2 columns), every panel. ---- */
+  /* ==== Handheld (phones), and the base for everything ==== */
+  :global(html.game body) {
+    background: var(--ui-chrome-lo);
+  }
+
   .screen {
-    /* Wider than the usual content width: menus + a scene of up to 160 × 6 px. */
-    width: min(100% - 2 * var(--gutter), 96rem);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      'stage stage'
-      'left right'
-      'panels panels';
-    gap: var(--space-m);
-    padding-block: var(--space-m) var(--space-xl);
-  }
-
-  .screen > :global(.tabs-left) {
-    grid-area: left;
-  }
-
-  .screen > :global(.tabs-right) {
-    grid-area: right;
-  }
-
-  .stage {
-    grid-area: stage;
     position: relative;
     display: grid;
-    gap: var(--space-m);
-    min-width: 0;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .screen > :global(.tracker),
+  .screen > :global(.hotbar) {
+    margin-inline: 0.75rem;
+  }
+
+  /* No-JS fallback content: on parchment, like the windows. */
+  .about {
+    padding-block: var(--space-l);
+  }
+
+  main {
+    background: var(--color-bg);
+  }
+
+  .screen {
+    background: var(--ui-chrome-lo);
   }
 
   .panels {
-    grid-area: panels;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-l);
-    min-width: 0;
-  }
-
-  /* ---- Dialogue content ---- */
-  .scene-wrap {
-    position: relative;
-    display: grid;
-    gap: var(--space-m);
-  }
-
-  .dialog-close {
-    position: absolute;
-    top: var(--space-2xs);
-    right: var(--space-2xs);
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    background: var(--color-bg);
-    color: var(--color-text);
-    border: 2px solid var(--color-text);
-    cursor: pointer;
-  }
-
-  .dialog-close:hover {
-    background: var(--color-text);
-    color: var(--color-bg);
-  }
-
-  .dialog-close[hidden] {
-    display: none;
+    width: min(100% - 2 * var(--gutter), 72rem);
+    margin-inline: auto;
+    padding-bottom: var(--space-xl);
   }
 
   .page {
@@ -198,23 +191,14 @@ const content = {
   }
 
   .greeting {
-    font-family: var(--font-heading);
     font-size: var(--step-2);
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.15;
   }
 
   .tagline {
     font-size: var(--step-1);
     font-weight: 500;
-  }
-
-  .dialog-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s);
   }
 
   .cta {
@@ -224,50 +208,117 @@ const content = {
   }
 
   .meta {
-    font-family: var(--font-body);
     font-size: var(--step--1);
     font-weight: 500;
   }
 
-  /* ---- Desktop: menu | scene | menu. The scene grows with the screen (--px in global.css). ---- */
-  @media (min-width: 64rem) {
+  /* ==== Game screen: the room fills the window; HUD, tracker and hotbar float over it ==== */
+  @media (min-width: 48rem) and (min-height: 34rem) {
     .screen {
-      grid-template-columns: minmax(12.5rem, 1fr) auto minmax(12.5rem, 1fr);
-      grid-template-areas:
-        'left stage right'
-        'panels panels panels';
-      align-items: center;
-      gap: var(--space-l);
+      --cy: 46%; /* the room's middle: a little above centre, the hotbar stands on the floor */
+      display: block;
+      height: 100svh;
+      min-height: 34rem;
+      padding: 0;
+      overflow: hidden;
     }
 
-    /* The menus hug the room and line up with its top, like a game's side bars. */
-    .screen > :global(.tabs) {
-      align-self: start;
-      margin-top: var(--space-l);
+    .screen > :global(.scene) {
+      --cy: inherit;
+      position: absolute;
+      inset: 0;
+      height: auto;
     }
 
-    .screen > :global(.tabs-left) :global(ul) {
-      justify-items: end;
+    .screen > :global(.hotbar) {
+      position: absolute;
+      bottom: 1.25rem;
+      left: 50%;
+      z-index: 60;
+      margin: 0;
+      translate: -50% 0;
     }
 
-    .screen > :global(.tabs) :global(.tab) {
-      width: 12.5rem;
+    .screen > :global(.tracker) {
+      position: absolute;
+      top: 6.25rem;
+      right: 1.25rem;
+      z-index: 15;
+      width: 18rem;
+      margin: 0;
+    }
+
+    /* With JS the page doesn't scroll: everything is in the game. */
+    :global(html.js.game body) {
+      overflow: hidden;
     }
   }
 
-  /* ---- Toast (quest complete) ---- */
+  /* ==== With JavaScript (html.js, set by public/theme.js) ==== */
+
+  /* The about text is a conversation (Chat.astro); the plain box is the no-JS fallback. */
+  :global(.js) .about {
+    display: none;
+  }
+
+  /* Windows: one at a time. */
+  :global(.js) .panels {
+    display: contents;
+  }
+
+  :global(.js) .panels > :global(.panel:not(.is-open)) {
+    display: none;
+  }
+
+  :global(.js) .panels > :global(.panel.is-open) {
+    animation: window-in 0.16s steps(3, end);
+  }
+
+  @keyframes window-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
+  /* Handheld: a full-screen sheet. */
+  :global(.js) .panels > :global(.panel) {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+  }
+
+  /* Game screen: a big window centred over the dimmed room; the hotbar stays visible and usable. */
+  @media (min-width: 48rem) and (min-height: 34rem) {
+    :global(.js) .panels > :global(.panel) {
+      inset: 1.25rem 0 auto;
+      z-index: 50;
+      width: min(72rem, 100vw - 3rem);
+      height: calc(100svh - 1.25rem - 9.5rem);
+      margin-inline: auto;
+    }
+
+    /* Dim the room behind an open window (the hotbar sits above the dim). */
+    :global(.js) main:has(.panel.is-open) .screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgb(18 10 5 / 0.55);
+    }
+  }
+
+  /* ==== Toast (quest complete) ==== */
   .toast {
     position: fixed;
-    bottom: var(--space-m);
+    bottom: 1rem;
     left: 50%;
-    z-index: 70;
+    z-index: 80;
     display: grid;
-    gap: var(--space-xs);
-    width: min(26rem, calc(100vw - 2 * var(--space-m)));
-    padding: var(--space-m) var(--space-l) var(--space-m) var(--space-m);
-    background: var(--color-bg);
+    gap: 0.5rem;
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 1.25rem 3.5rem 1.25rem 1.25rem;
     translate: -50% 0;
-    box-shadow: 0 8px 0 rgb(0 0 0 / 0.2);
   }
 
   .toast[hidden] {
@@ -279,17 +330,23 @@ const content = {
   }
 
   .toast-title {
-    font-family: var(--font-heading);
-    font-size: var(--step-2);
-    font-weight: 700;
+    color: var(--ui-gold);
+    font-size: 1.5rem;
+    font-weight: 800;
     line-height: 1.1;
   }
 
   .toast-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-s);
-    margin-top: var(--space-xs);
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .toast-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
   }
 
   /* One subtle sparkle in the corner: four pixels that twinkle twice. */
@@ -318,69 +375,6 @@ const content = {
   @keyframes twinkle {
     50% {
       opacity: 1;
-    }
-  }
-
-  /* ==== With JavaScript (html.js, set by public/theme.js) ==== */
-
-  /* With JS the about text is a conversation (Chat.astro); the plain box is the no-JS fallback. */
-  :global(.js) .scene-wrap > :global(.about-box) {
-    display: none;
-  }
-
-  /* The quest tracker sits under the room, full width: on top of it, it would cover Florian or the
-     things you can click. */
-  :global(.js) .stage > :global(.tracker) {
-    width: 100%;
-  }
-
-  /* Panels: one window at a time over the game screen. Header and menus stay usable. */
-  :global(.js) .panels > :global(.panel:not(.is-open)) {
-    display: none;
-  }
-
-  :global(.js) .panels > :global(.panel.is-open) {
-    animation: window-in 0.16s steps(3, end);
-  }
-
-  @keyframes window-in {
-    from {
-      opacity: 0;
-      scale: 0.96;
-    }
-  }
-
-  /* Phones and tablets: the game screen is small, so the window pops up from the bottom. */
-  @media (max-width: 63.99rem) {
-    :global(.js) .panels {
-      display: contents;
-    }
-
-    :global(.js) .panels > :global(.panel) {
-      position: fixed;
-      inset: auto var(--space-xs) var(--space-xs);
-      z-index: 50;
-      height: min(78svh, 42rem);
-      box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.25);
-    }
-  }
-
-  /* Desktop: the window covers exactly the game screen (the scene's grid cell). */
-  @media (min-width: 64rem) {
-    :global(.js) .panels {
-      grid-area: stage;
-      align-self: stretch; /* the screen centres its rows; the window must fill the scene's cell */
-      position: relative;
-      z-index: 20;
-      display: block;
-      pointer-events: none;
-    }
-
-    :global(.js) .panels > :global(.panel) {
-      position: absolute;
-      inset: 0;
-      pointer-events: auto;
-      box-shadow: 0 8px 0 rgb(0 0 0 / 0.2);
     }
   }
 </style>

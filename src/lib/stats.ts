@@ -53,3 +53,29 @@ export function groupStats(skills: Skill[], jobs: Job[], locale: Locale, now?: D
     .sort((a, b) => (b.months ?? -1) - (a.months ?? -1) || a.order - b.order)
     .map(({ name, months }) => ({ name, months }));
 }
+
+/** Months of work experience overall: every month covered by a job, overlapping jobs counted once. */
+export function experienceMonths(jobs: Job[], now: Date = new Date()): number {
+  const months = new Set<number>();
+  for (const job of jobs) {
+    const last = monthIndex(job.end ?? currentYearMonth(now));
+    for (let m = monthIndex(job.start); m <= last; m++) months.add(m);
+  }
+  return months.size;
+}
+
+export const rarities = ['common', 'magic', 'rare', 'legendary'] as const;
+export type Rarity = (typeof rarities)[number];
+
+/**
+ * Diablo-style rarity for a skill or tool from its months of work experience (docs/RPG-V2.md
+ * §2.3): under a year common, 1–2 years magic, 2–4 years rare, 4 years and more legendary.
+ * `null` for self-taught (no job lists it).
+ */
+export function rarityOf(months: number | null): Rarity | null {
+  if (months === null) return null;
+  if (months >= 48) return 'legendary';
+  if (months >= 24) return 'rare';
+  if (months >= 12) return 'magic';
+  return 'common';
+}
