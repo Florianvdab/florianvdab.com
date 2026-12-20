@@ -1,0 +1,14 @@
+# Stat group icon: database (data & ops). 12×12.
+---
+...nnnnnn...
+.nnxxxxxxnn.
+nxxxxxxxxxxn
+nmxxxxxxxxmn
+nmmmmmmmmmmn
+nmxxxxxxxxmn
+nmmmmmvmmmmn
+nmxxxxxxxxmn
+nmmmmmmmmmmn
+nmxxxxxxxxmn
+.nnmmmmmmnn.
+...nnnnnn...

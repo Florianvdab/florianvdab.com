@@ -12,7 +12,13 @@ interface Props {
 const t = useTranslations(Astro.props.locale);
 const s = t.rpg.sideQuests;
 const quests = [
-  { icon: 'controller', title: t.about.hobbies.gaming, text: s.games },
+  {
+    icon: 'controller',
+    title: t.about.hobbies.gaming,
+    text: s.games,
+    // Generic genre icons: shooters, space games, Diablo-likes (loot), story games. No game art.
+    extras: ['crosshair', 'planet', 'chest', 'bubble'],
+  },
   { icon: 'book', title: t.about.hobbies.reading },
   { icon: 'server', title: t.about.hobbies.server },
 ];
@@ -26,6 +32,13 @@ const quests = [
       <div>
         <h3>{quest.title}</h3>
         {quest.text && <p>{quest.text}</p>}
+        {quest.extras && (
+          <span class="genres">
+            {quest.extras.map((icon) => (
+              <PixelIcon name={icon} />
+            ))}
+          </span>
+        )}
       </div>
     </li>
   ))}
@@ -59,6 +72,12 @@ const quests = [
     padding: var(--space-s) var(--space-m);
     background: var(--color-surface);
     border: 2px solid var(--color-line);
+  }
+
+  .genres {
+    display: flex;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
   }
 
   .grow {

@@ -1,0 +1,14 @@
+# Gaming icon: crosshair. 12×12.
+---
+.....nn.....
+...nnrrnn...
+..n..rr..n..
+.n...rr...n.
+.n........n.
+nrrr....rrrn
+nrrr.nn.rrrn
+.n........n.
+.n...rr...n.
+..n..rr..n..
+...nnrrnn...
+.....nn.....

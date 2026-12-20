@@ -1,0 +1,25 @@
+# Desk with drawers, 50×22.
+
+---
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+nlllllllllllllllllllllllllllllllllllllllllllllllln
+nddddddddddddddddddddddddddddddddddddddddddddddddn
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+..nDDn........................nddddddddddddddddn..
+..nDDn........................ndlllllllllllllldn..
+..nDDn........................ndlllllllllllllldn..
+..nDDn........................ndlllllYYYYllllldn..
+..nDDn........................ndlllllllllllllldn..
+..nDDn........................ndDDDDDDDDDDDDDDdn..
+..nDDn........................nddddddddddddddddn..
+..nDDn........................ndlllllllllllllldn..
+..nDDn........................ndlllllllllllllldn..
+..nDDn........................ndlllllYYYYllllldn..
+..nDDn........................ndlllllllllllllldn..
+..nDDn........................ndDDDDDDDDDDDDDDdn..
+..nDDn........................nddddddddddddddddn..
+..nDDn........................ndDDDDDDDDDDDDDDdn..
+..nDDn........................ndDDDDDDDDDDDDDDdn..
+..nDDn........................ndDDDDDDDDDDDDDDdn..
+..nDDn........................nddddddddddddddddn..
+..nnnn........................nnnnnnnnnnnnnnnnnn..

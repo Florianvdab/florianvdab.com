@@ -1,0 +1,14 @@
+# Item icon: hourglass. 12×12.
+---
+nnnnnnnnnnnn
+nddddddddddn
+.nccccccccn.
+..nyyyyyyn..
+...nyyyyn...
+....nyyn....
+....ncyn....
+...ncyccn...
+..ncyyyccn..
+.nyyyyyyyyn.
+nddddddddddn
+nnnnnnnnnnnn

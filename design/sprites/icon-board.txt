@@ -1,0 +1,14 @@
+# Item icon: task board with cards. 12×12.
+---
+nnnnnnnnnnnn
+nddddddddddd
+ndcccdccccdn
+ndyycdrrrcdn
+ndcccdccccdn
+ndvvcdccccdn
+ndcccdccccdn
+ndyycdccccdn
+ndcccdccccdn
+nddddddddddn
+nnnnnnnnnnnn
+..n......n..

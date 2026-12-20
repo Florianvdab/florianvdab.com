@@ -1,0 +1,18 @@
+# Favicon: pixel "F" monogram, 16×16 (rendered at 2× to public/favicon.ico and as public/favicon.svg).
+---
+..nnnnnnnnnnnn..
+.noooooooooooon.
+noooooooooooooon
+noooccccccccooon
+nooocccccccceoon
+noooccceeeeeeoon
+noooccceooooooon
+noooccccccooooon
+nooocccccceoooon
+noooccceeeeoooon
+noooccceooooooon
+noooccceooooooon
+noooccceooooooon
+nooooeeeooooooon
+.noooooooooooon.
+..nnnnnnnnnnnn..

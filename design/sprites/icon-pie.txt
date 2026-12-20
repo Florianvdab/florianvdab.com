@@ -1,0 +1,14 @@
+# Item icon: a pie. 12×12.
+---
+............
+............
+....nnnn....
+..nnOOOOnn..
+.nOOlOOlOOn.
+nOOOOOOOOOOn
+nlOlOlOlOlOn
+nooooooooooo
+nrrrrrrrrrrn
+.nooooooooon
+..nnnnnnnn..
+............

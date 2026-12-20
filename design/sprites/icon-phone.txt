@@ -1,0 +1,14 @@
+# Stat group icon: phone (mobile). 12×12.
+---
+...nnnnnn...
+..nmmmmmmn..
+..nmuuuumn..
+..nmuvvumn..
+..nmuuuumn..
+..nmucuumn..
+..nmuuuumn..
+..nmuuuumn..
+..nmuuuumn..
+..nmmxxmmn..
+..nmmmmmmn..
+...nnnnnn...

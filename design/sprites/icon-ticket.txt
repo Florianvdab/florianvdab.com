@@ -1,0 +1,14 @@
+# Item icon: ticket. 12×12.
+---
+............
+............
+nnnnnnnnnnnn
+nyyyynyyyyyn
+nyrrynyeeeyn
+.nyyyyyyyyn.
+.nyyynyeeyn.
+nyrrynyyyyyn
+nyyyynyyyyyn
+nnnnnnnnnnnn
+............
+............

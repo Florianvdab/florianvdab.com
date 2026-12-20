@@ -18,7 +18,9 @@ const stats = (['guard', 'bark', 'play', 'cuddle'] as const).map((key) => ({
 ---
 
 <div class="card">
-  <slot name="portrait" />
+  <div class="portrait" aria-hidden="true">
+    <div class="nala"></div>
+  </div>
   <div class="info">
     <h3>{c.name}</h3>
     <dl>
@@ -54,6 +56,23 @@ const stats = (['guard', 'bark', 'play', 'cuddle'] as const).map((key) => ({
     flex-wrap: wrap;
     gap: var(--space-m);
     align-items: center;
+  }
+
+  .portrait {
+    display: grid;
+    place-items: center;
+    width: calc(34 * 3px + 2 * var(--space-s));
+    height: calc(26 * 3px + 2 * var(--space-s));
+    background: var(--color-chip);
+    border: 2px solid var(--color-text);
+  }
+
+  /* First frame of the Nala sprite sheet at 3×. */
+  .nala {
+    width: calc(34 * 3px);
+    height: calc(26 * 3px);
+    background: url('../../../assets/sprites/nala.png') 0 0 / calc(34 * 6 * 3px) 100% no-repeat;
+    image-rendering: pixelated;
   }
 
   .info {

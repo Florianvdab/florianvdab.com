@@ -1,0 +1,20 @@
+# Apple touch icon: the same "F", 18×18, rendered at 10× (180×180) to public/apple-touch-icon.png.
+---
+..nnnnnnnnnnnnnn..
+.noooooooooooooon.
+noooooooooooooooon
+noooooooooooooooon
+nooooccccccccoooon
+noooocccccccceooon
+nooooccceeeeeeooon
+nooooccceoooooooon
+nooooccccccoooooon
+noooocccccceooooon
+nooooccceeeeooooon
+nooooccceoooooooon
+nooooccceoooooooon
+nooooccceoooooooon
+noooooeeeoooooooon
+noooooooooooooooon
+.noooooooooooooon.
+..nnnnnnnnnnnnnn..

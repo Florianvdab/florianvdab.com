@@ -1,0 +1,14 @@
+# Stat group icon: browser window (frontend). 12×12.
+---
+nnnnnnnnnnnn
+nrnynvnmmmmn
+nnnnnnnnnnnn
+nccccccccccn
+ncoocccccccn
+ncccuuuucccn
+nccccccccccn
+ncuuuuuuuucn
+nccccccccccn
+ncuuuucccccn
+nccccccccccn
+nnnnnnnnnnnn

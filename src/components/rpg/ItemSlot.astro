@@ -30,7 +30,8 @@ const { name, icon } = Astro.props;
     place-items: center;
     width: 4rem;
     height: 4rem;
-    background: var(--color-chip);
+    /* Lighter than the dark-theme chip so dark metal sprites (gears, rune) stay visible. */
+    background: light-dark(var(--color-chip), #7a6a55);
     border: 2px solid var(--color-text);
     box-shadow:
       inset 2px 2px 0 var(--color-bg),

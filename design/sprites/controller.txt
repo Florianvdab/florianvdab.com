@@ -1,0 +1,9 @@
+# Game controller (generic), 10×6.
+
+---
+.nnnnnnnn.
+nmmmmmmmmn
+nmxmmmmrmn
+nxxxmmrmrn
+nmmnnnnmmn
+.nn....nn.

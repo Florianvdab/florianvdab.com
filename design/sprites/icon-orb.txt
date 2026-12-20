@@ -1,0 +1,14 @@
+# Item icon: crystal orb. 12×12.
+---
+....nnnn....
+..nnuuUUnn..
+.nuwwuuuUUn.
+.nuwuuuuuUn.
+nuuuuuuuuUUn
+nuuuuuuuUUUn
+.nuuuuuUUUn.
+.nnuuUUUUnn.
+..nnnnnnnn..
+...nolllon..
+..nooooooon.
+..nnnnnnnnn.

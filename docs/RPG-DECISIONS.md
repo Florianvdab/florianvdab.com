@@ -55,3 +55,31 @@ stop and ask. Each one is easy to revisit.
   One bar scale for the whole panel (the top skill fills it). Months are counted like the job
   durations (start and end month both count).
 - **Unused interface keys removed** (old nav, hero and section titles).
+
+## Phase 3: art
+
+- **Avatar route A**, 32×48, from the profile photo. Six frames: rest, bob, rest, blink, glance left,
+  glance right. The dialogue portrait (24×24) is a crop of the head.
+- **Nala** is 34×26, side view facing the avatar. Frames: rest, rest, tail wag, blink, run ×2
+  (the run frames are for the easter egg).
+- **Room layout** (art pixels): window and bookshelf left, rug + Florian in the middle, Nala beside
+  him, desk with lamp, monitor (blinking cursor), keyboard, controller and mug on the right, server
+  rack with blinking LEDs at the far right. Wall, skirting and floorboards are CSS gradients in
+  art-pixel steps, not a sprite.
+- **Night:** a `multiply` overlay whose colour is white in the light theme (no effect), plus lamp and
+  monitor glow (`screen`) whose colours are black in the light theme. The window swaps sun/clouds
+  for moon/stars. The monitor sits above the overlay so the screen stays lit.
+- **Glance:** the avatar looks at a hovered or focused tab via CSS `:has()`, no JavaScript.
+- **Inventory icons** are generic objects picked per tool (orb = Claude Code, gem = Gemini CLI, pie =
+  oh-my-pi, compass = OpenRouter, potion = Ollama, sailboat = Odysseus, gears = multi-agent
+  workflows, hourglass = Scrum, board = Kanban, ticket = Jira, book = Confluence, quill = Figma, rune
+  = .NET/C#, bolt = OCPI). Item names stay visible under each slot (no hover-only tooltips).
+- **Side quests:** gaming shows four genre icons (crosshair, planet, loot chest, speech bubble);
+  sports uses a greyed dumbbell with an empty bar.
+- **Favicon:** a pixel "F" (copper tile, cream letter, espresso shadow), rendered by the sprite
+  pipeline to `favicon.ico` (32×32), `favicon.svg` (one rect per run, `crispEdges`) and the 180×180
+  apple-touch icon. The old SVG sources in `design/` are gone.
+- **OG image:** pixel frame, name in Pixelify Sans, the existing approved tagline, avatar + Nala on
+  the rug. No level in the image, since it would go stale.
+- **Ligatures off** site-wide: Pixelify Sans turns "fl" into a glyph that's hard to read.
+- No downloaded art, so no credits line in the footer (`design/sprites/CREDITS.md` says so).

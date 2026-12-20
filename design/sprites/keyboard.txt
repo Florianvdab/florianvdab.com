@@ -1,0 +1,6 @@
+# Keyboard, 16×3.
+
+---
+nnnnnnnnnnnnnnnn
+nxmxmxmxmxmxmxxn
+nnnnnnnnnnnnnnnn

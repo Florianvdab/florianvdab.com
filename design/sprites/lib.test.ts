@@ -1,6 +1,14 @@
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { encodePng, parseColor, parsePalette, parseSprite, toSheet } from './lib.mjs';
+import {
+  encodePng,
+  parseColor,
+  parsePalette,
+  parseSprite,
+  pngToIco,
+  toSheet,
+  toSvg,
+} from './lib.mjs';
 
 describe('parseColor', () => {
   it('reads #rgb, #rrggbb and #rrggbbaa', () => {
@@ -120,5 +128,27 @@ describe('encodePng', () => {
 
   it('checks the buffer size', () => {
     expect(() => encodePng(2, 2, new Uint8Array(4))).toThrow(/expected 16 bytes/);
+  });
+});
+
+describe('pngToIco', () => {
+  it('wraps the PNG after a one-image ICO header', () => {
+    const png = encodePng(1, 1, new Uint8Array([0, 0, 0, 0]));
+    const ico = pngToIco(png, 32);
+    expect(ico.readUInt16LE(2)).toBe(1); // icon
+    expect(ico.readUInt16LE(4)).toBe(1); // one image
+    expect(ico[6]).toBe(32);
+    expect(ico.readUInt32LE(14)).toBe(png.length);
+    expect(ico.subarray(22).equals(png)).toBe(true);
+  });
+});
+
+describe('toSvg', () => {
+  it('merges runs of one colour into a rect and skips transparent pixels', () => {
+    const svg = toSvg(parseSprite('---\naa.b', parsePalette('a #ff0000\nb #00ff0080')));
+    expect(svg).toContain('viewBox="0 0 4 1"');
+    expect(svg).toContain('<rect x="0" y="0" width="2" height="1" fill="#ff0000"/>');
+    expect(svg).toContain('<rect x="3" y="0" width="1" height="1" fill="#00ff0080"/>');
+    expect(svg.match(/<rect/g)).toHaveLength(2);
   });
 });

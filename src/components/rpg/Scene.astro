@@ -1,6 +1,9 @@
 ---
-// The pixel room in the middle of the character screen. Sizes are in art pixels (160 × 104),
-// multiplied by --px (2, 3 or 4 CSS px) so every sprite is scaled by a whole number.
+// The pixel room in the middle of the character screen. Everything is in art pixels (160 × 104)
+// multiplied by --px (2, 3 or 4 CSS px), so every sprite is scaled by a whole number and stays crisp.
+// Sprites are CSS backgrounds (no inline styles: the CSP forbids them); animations use steps() on
+// sprite sheets and stop with prefers-reduced-motion. Night (dark theme) = a multiply overlay plus
+// lamp and monitor glow. The avatar glances at a hovered/focused tab with :has(), no JS needed.
 import type { Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
 
@@ -13,18 +16,37 @@ const t = useTranslations(Astro.props.locale);
 
 <div class="scene frame" role="img" aria-label={t.rpg.sceneAlt}>
   <div class="room">
-    <div class="wall"></div>
-    <div class="floor"></div>
+    <div class="sky"></div>
+    <div class="sp sky-day"></div>
+    <div class="sp sky-night"></div>
+    <div class="sp window"></div>
+    <div class="sp bookshelf"></div>
+    <div class="sp plant"></div>
+    <div class="sp rug"></div>
+    <div class="sp desk"></div>
+    <div class="sp lamp"></div>
+    <div class="sp monitor"></div>
+    <div class="sp keyboard"></div>
+    <div class="sp controller"></div>
+    <div class="sp mug"></div>
+    <div class="sp rack"></div>
+    <div class="sp avatar" data-avatar></div>
+    <div class="sp nala" data-nala>
+      <span class="woof" aria-hidden="true">
+        WOOF!
+      </span>
+    </div>
+    <div class="night"></div>
+    <div class="glow lamp-glow"></div>
+    <div class="glow monitor-glow"></div>
   </div>
 </div>
 
 <style>
   .scene {
-    --w: 160;
-    --h: 104;
     box-sizing: content-box;
-    width: calc(var(--w) * var(--px));
-    height: calc(var(--h) * var(--px));
+    width: calc(160 * var(--px));
+    height: calc(104 * var(--px));
     margin-inline: auto;
     background: var(--color-surface);
   }
@@ -42,19 +64,368 @@ const t = useTranslations(Astro.props.locale);
     width: 100%;
     height: 100%;
     overflow: hidden;
+    /* Wall with faint stripes, skirting board, floorboards. */
+    background:
+      linear-gradient(#8a5a36, #8a5a36) 0 calc(70 * var(--px)) / 100% calc(4 * var(--px)) no-repeat,
+      repeating-linear-gradient(180deg, #946139 0 var(--px), #a8744a var(--px) calc(6 * var(--px)))
+        0 calc(74 * var(--px)) / 100% calc(30 * var(--px)) no-repeat,
+      repeating-linear-gradient(90deg, #e2d6b8 0 var(--px), #e9dfc4 var(--px) calc(8 * var(--px)));
   }
 
-  .wall {
+  /* ---- Sprites: --x/--y/--w/--h in art pixels; --frames for sprite sheets. ---- */
+  .sp {
+    --frames: 1;
     position: absolute;
-    inset: 0 0 calc(30 * var(--px)) 0;
-    background: light-dark(#e9dfc4, #3a2618);
+    left: calc(var(--x) * var(--px));
+    top: calc(var(--y) * var(--px));
+    width: calc(var(--w) * var(--px));
+    height: calc(var(--h) * var(--px));
+    background-repeat: no-repeat;
+    background-size: calc(var(--w) * var(--frames) * var(--px)) 100%;
+    image-rendering: pixelated;
   }
 
-  .floor {
+  .sky {
     position: absolute;
-    inset: auto 0 0 0;
-    height: calc(30 * var(--px));
-    background: light-dark(#a8744a, #4a2c18);
-    border-top: var(--px) solid light-dark(#6b4127, #2b170c);
+    left: calc(47 * var(--px));
+    top: calc(13 * var(--px));
+    width: calc(24 * var(--px));
+    height: calc(20 * var(--px));
+    background: light-dark(#9fd0ea, #1e2a4a);
+  }
+
+  .sky-day {
+    --x: 47;
+    --y: 13;
+    --w: 24;
+    --h: 20;
+    background-image: url('../../assets/sprites/sky-day.png');
+  }
+
+  .sky-night {
+    --x: 47;
+    --y: 13;
+    --w: 24;
+    --h: 20;
+    display: none;
+    background-image: url('../../assets/sprites/sky-night.png');
+  }
+
+  .window {
+    --x: 44;
+    --y: 10;
+    --w: 30;
+    --h: 28;
+    background-image: url('../../assets/sprites/window.png');
+  }
+
+  .bookshelf {
+    --x: 6;
+    --y: 32;
+    --w: 28;
+    --h: 46;
+    background-image: url('../../assets/sprites/bookshelf.png');
+  }
+
+  .plant {
+    --x: 34;
+    --y: 60;
+    --w: 12;
+    --h: 18;
+    background-image: url('../../assets/sprites/plant.png');
+  }
+
+  .rug {
+    --x: 48;
+    --y: 86;
+    --w: 64;
+    --h: 10;
+    background-image: url('../../assets/sprites/rug.png');
+  }
+
+  .desk {
+    --x: 94;
+    --y: 56;
+    --w: 50;
+    --h: 22;
+    background-image: url('../../assets/sprites/desk.png');
+  }
+
+  .lamp {
+    --x: 96;
+    --y: 38;
+    --w: 12;
+    --h: 18;
+    background-image: url('../../assets/sprites/lamp.png');
+  }
+
+  .monitor {
+    --x: 108;
+    --y: 37;
+    --w: 24;
+    --h: 20;
+    --frames: 2;
+    background-image: url('../../assets/sprites/monitor.png');
+    animation: sheet 1.2s steps(2, jump-none) infinite alternate;
+  }
+
+  .keyboard {
+    --x: 108;
+    --y: 54;
+    --w: 16;
+    --h: 3;
+    background-image: url('../../assets/sprites/keyboard.png');
+  }
+
+  .controller {
+    --x: 132;
+    --y: 51;
+    --w: 10;
+    --h: 6;
+    background-image: url('../../assets/sprites/controller.png');
+  }
+
+  .mug {
+    --x: 138;
+    --y: 49;
+    --w: 6;
+    --h: 7;
+    background-image: url('../../assets/sprites/mug.png');
+  }
+
+  .rack {
+    --x: 144;
+    --y: 32;
+    --w: 16;
+    --h: 46;
+    --frames: 2;
+    background-image: url('../../assets/sprites/server-rack.png');
+    animation: sheet 0.9s steps(2, jump-none) infinite alternate;
+  }
+
+  /* Florian: frames 0–3 idle (0 rest, 1 bob, 3 blink), 4 glance left, 5 glance right. */
+  .avatar {
+    --x: 64;
+    --y: 46;
+    --w: 32;
+    --h: 48;
+    --frames: 6;
+    background-image: url('../../assets/sprites/avatar.png');
+    animation: avatar-idle 4.2s step-end infinite;
+  }
+
+  /* Nala: frames 0–1 rest, 2 tail wag, 3 blink, 4–5 run (easter egg, src/scripts). */
+  .nala {
+    --x: 94;
+    --y: 70;
+    --w: 34;
+    --h: 26;
+    --frames: 6;
+    background-image: url('../../assets/sprites/nala.png');
+    animation: nala-idle 3s step-end infinite;
+  }
+
+  .woof {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    display: none;
+    padding: 0 var(--px);
+    background: #fff;
+    color: #26140b;
+    border: var(--px) solid #26140b;
+    font-family: var(--font-heading);
+    font-size: calc(5 * var(--px));
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  @keyframes sheet {
+    from {
+      background-position-x: 0;
+    }
+
+    to {
+      background-position-x: calc(-1 * (var(--frames) - 1) * var(--w) * var(--px));
+    }
+  }
+
+  @keyframes avatar-idle {
+    0% {
+      background-position-x: 0;
+    }
+
+    30% {
+      background-position-x: calc(-1 * var(--w) * var(--px));
+    }
+
+    42% {
+      background-position-x: 0;
+    }
+
+    88% {
+      background-position-x: calc(-3 * var(--w) * var(--px));
+    }
+
+    92% {
+      background-position-x: 0;
+    }
+  }
+
+  @keyframes nala-idle {
+    0% {
+      background-position-x: 0;
+    }
+
+    10% {
+      background-position-x: calc(-2 * var(--w) * var(--px));
+    }
+
+    20% {
+      background-position-x: 0;
+    }
+
+    30% {
+      background-position-x: calc(-2 * var(--w) * var(--px));
+    }
+
+    40% {
+      background-position-x: 0;
+    }
+
+    75% {
+      background-position-x: calc(-3 * var(--w) * var(--px));
+    }
+
+    80% {
+      background-position-x: 0;
+    }
+  }
+
+  /* Glance at the tab under the pointer or keyboard focus. */
+  :global(.screen:has(.tabs-left .tab:is(:hover, :focus-visible))) .avatar {
+    animation: none;
+    background-position-x: calc(-4 * var(--w) * var(--px));
+  }
+
+  :global(.screen:has(.tabs-right .tab:is(:hover, :focus-visible))) .avatar {
+    animation: none;
+    background-position-x: calc(-5 * var(--w) * var(--px));
+  }
+
+  /* Easter egg (xyzzy / Konami code): Nala barks and runs a lap. */
+  :global(.nala-zoomies) .nala {
+    animation:
+      sheet-run 0.25s steps(2, jump-none) infinite alternate,
+      lap 2.4s linear 1;
+  }
+
+  :global(.nala-zoomies) .woof {
+    display: block;
+  }
+
+  @keyframes sheet-run {
+    from {
+      background-position-x: calc(-4 * var(--w) * var(--px));
+    }
+
+    to {
+      background-position-x: calc(-5 * var(--w) * var(--px));
+    }
+  }
+
+  @keyframes lap {
+    0% {
+      translate: 0 0;
+      scale: 1 1;
+    }
+
+    45% {
+      translate: calc(-90 * var(--px)) 0;
+      scale: 1 1;
+    }
+
+    50% {
+      translate: calc(-90 * var(--px)) 0;
+      scale: -1 1;
+    }
+
+    95% {
+      translate: 0 0;
+      scale: -1 1;
+    }
+
+    100% {
+      translate: 0 0;
+      scale: 1 1;
+    }
+  }
+
+  /* ---- Night: darken everything (multiply), then add warm lamp and cool monitor glow (screen).
+     In the light theme both colours are neutral, so the layers do nothing. ---- */
+  .night,
+  .glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .night {
+    z-index: 1;
+    background: light-dark(#fff, #5d618f);
+    mix-blend-mode: multiply;
+  }
+
+  .glow {
+    z-index: 3;
+    mix-blend-mode: screen;
+  }
+
+  /* The screen stays lit at night. */
+  .monitor {
+    z-index: 2;
+  }
+
+  .lamp-glow {
+    background: radial-gradient(
+      circle at calc(102 * var(--px)) calc(46 * var(--px)),
+      light-dark(#000, #8a5a22) 0,
+      light-dark(#000, #4a2c10) calc(18 * var(--px)),
+      #000 calc(40 * var(--px))
+    );
+  }
+
+  .monitor-glow {
+    background: radial-gradient(
+      circle at calc(120 * var(--px)) calc(45 * var(--px)),
+      light-dark(#000, #2c4f6e) 0,
+      light-dark(#000, #142536) calc(16 * var(--px)),
+      #000 calc(34 * var(--px))
+    );
+  }
+
+  :global(:root[data-theme='dark']) .sky-day {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .sky-night {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .sky-day {
+      display: none;
+    }
+
+    :global(:root:not([data-theme='light'])) .sky-night {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp {
+      animation: none !important;
+    }
   }
 </style>

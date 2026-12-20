@@ -1,0 +1,14 @@
+# Item icon: compass. 12×12.
+---
+...nnnnnn...
+..nOOOOOOn..
+.nOccccccOn.
+nOcccrrcccOn
+nOccrrrrccOn
+nOccrrrrccOn
+nOccmmmmccOn
+nOccmmmmccOn
+nOcccmmcccOn
+.nOccccccOn.
+..nOOOOOOn..
+...nnnnnn...

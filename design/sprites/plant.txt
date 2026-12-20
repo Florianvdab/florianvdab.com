@@ -1,0 +1,21 @@
+# Potted plant, 12×18.
+
+---
+.....j......
+....jgj..j..
+..j.jgj.jg..
+.jgj.gjjgj..
+.jggjgjgg.j.
+..jgggggjjg.
+j..jgggGgj..
+jg.jgGgGg.j.
+.jggGgGgjjg.
+..jgGGGgg...
+....gGg.....
+..nnnnnnnn..
+..nooooOon..
+...nooooOn..
+...nooooon..
+...nooooon..
+....noooon..
+....nnnnnn..

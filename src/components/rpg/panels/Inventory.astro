@@ -1,7 +1,8 @@
 ---
 // Inventory: the AI way of working as equipped items, plus the AI and other tools in the backpack.
+import ItemSlot from '../ItemSlot.astro';
 import type { Locale } from '../../../i18n/locales';
-import { skillGroups, tr, useTranslations } from '../../../i18n/ui';
+import { skillGroups, tr, useTranslations, type Skill } from '../../../i18n/ui';
 import { skillName } from '../../../lib/stats';
 
 interface Props {
@@ -13,6 +14,25 @@ const t = useTranslations(locale);
 const { points } = t.ai;
 const equipped = [points.sandbox, points.workflows, points.docs, points.models, points.local];
 const tools = skillGroups.filter((group) => ['AI', 'Other'].includes(group.name.en));
+
+/** A generic item sprite per tool, by English name. Never a product logo. */
+const itemIcons: Record<string, string> = {
+  'Claude Code': 'orb',
+  'Gemini CLI': 'gem',
+  'oh-my-pi': 'pie',
+  OpenRouter: 'compass',
+  Ollama: 'potion',
+  Odysseus: 'boat',
+  'Multi-agent workflows': 'gears',
+  'Agile (Scrum)': 'hourglass',
+  Kanban: 'board',
+  Jira: 'ticket',
+  Confluence: 'book',
+  Figma: 'quill',
+  '.NET/C#': 'rune',
+  OCPI: 'bolt',
+};
+const iconFor = (skill: Skill) => itemIcons[skillName(skill, 'en')] ?? 'gem';
 ---
 
 <section aria-labelledby="inventory-ai">
@@ -32,9 +52,9 @@ const tools = skillGroups.filter((group) => ['AI', 'Other'].includes(group.name.
   {tools.map((group) => (
     <>
       <h4 class="group-name">{tr(group.name, locale)}</h4>
-      <ul class="chips">
+      <ul class="slots">
         {group.skills.map((skill) => (
-          <li>{skillName(skill, locale)}</li>
+          <ItemSlot name={skillName(skill, locale)} icon={iconFor(skill)} />
         ))}
       </ul>
     </>
@@ -61,12 +81,21 @@ const tools = skillGroups.filter((group) => ['AI', 'Other'].includes(group.name.
     padding: var(--space-s) var(--space-m);
     background: var(--color-surface);
     border: 2px solid var(--color-line);
+    box-shadow: inset 4px 0 0 var(--color-accent);
   }
 
   h4 {
     font-family: var(--font-heading);
     font-size: var(--step-0);
     font-weight: 700;
+  }
+
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: var(--space-m) var(--space-s);
+    padding: 0;
+    list-style: none;
   }
 
   .group-name {

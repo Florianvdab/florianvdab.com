@@ -2,13 +2,14 @@
 
 Sources for the generated images in `public/`. Edit these, then re-render.
 
-| Source                                                 | Output                                              |
-| ------------------------------------------------------ | --------------------------------------------------- |
-| `og-image.html`                                        | `public/og-image.png` (1200×630 social preview)     |
-| `apple-touch-icon.svg`                                 | `public/apple-touch-icon.png` (180×180, full-bleed) |
-| `favicon.svg` (keep in sync with `public/favicon.svg`) | `public/favicon.ico` (32×32 PNG in an ICO wrapper)  |
+| Source                                      | Output                                                    |
+| ------------------------------------------- | --------------------------------------------------------- |
+| `sprites/*.txt`                             | `src/assets/sprites/*.png` (`npm run sprites`, see below) |
+| `sprites/favicon.txt`                       | `public/favicon.ico` (32×32) + `public/favicon.svg`       |
+| `sprites/apple-touch-icon.txt`              | `public/apple-touch-icon.png` (180×180)                   |
+| `og-image.html` (uses the rendered sprites) | `public/og-image.png` (1200×630 social preview, Chromium) |
 
-Render with headless Chromium in Docker, from the repo root (after `npm ci`, so the fonts exist):
+The OG image needs Chromium. Render it with headless Chromium in Docker, from the repo root (after `npm ci`, so the fonts exist):
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/repo" -w /repo \

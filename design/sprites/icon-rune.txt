@@ -1,0 +1,14 @@
+# Item icon: rune stone. 12×12.
+---
+...nnnnnn...
+..nxxxxxxn..
+.nxxsxxxxxn.
+.nxxxsxsxxn.
+.nxxxxsxxxn.
+.nxxxsxsxxn.
+.nxxsxxxsxn.
+.nxxxxxxxxn.
+.nmxxxxxxmn.
+..nmmmmmmn..
+...nnnnnn...
+............

@@ -4,14 +4,18 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { encodePng, parsePalette, parseSprite, toSheet } from './lib.mjs';
+import { encodePng, parsePalette, parseSprite, pngToIco, toSheet, toSvg } from './lib.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const outDir = path.join(root, 'src/assets/sprites');
 
-/** Extra renders at a whole-number scale, for files that must exist at a fixed size. */
-const exports = [];
+/** Extra renders for files that must exist at a fixed size or format. */
+const exports = [
+  { sprite: 'favicon', scale: 2, out: 'public/favicon.ico', format: 'ico' },
+  { sprite: 'favicon', out: 'public/favicon.svg', format: 'svg' },
+  { sprite: 'apple-touch-icon', scale: 10, out: 'public/apple-touch-icon.png', format: 'png' },
+];
 
 const shared = parsePalette(readFileSync(path.join(here, 'palette.txt'), 'utf8'));
 const only = process.argv.slice(2);
@@ -43,11 +47,16 @@ for (const file of readdirSync(here).filter((f) => f.endsWith('.txt') && f !== '
 for (const job of exports) {
   const sprite = sprites.get(job.sprite);
   if (!sprite) continue;
-  const sheet = toSheet(sprite, job.scale);
   const out = path.join(root, job.out);
   if (!existsSync(path.dirname(out))) mkdirSync(path.dirname(out), { recursive: true });
-  writeFileSync(out, encodePng(sheet.width, sheet.height, sheet.data));
-  console.log(`${job.out}  ${sheet.width}×${sheet.height}`);
+  if (job.format === 'svg') {
+    writeFileSync(out, toSvg(sprite));
+  } else {
+    const sheet = toSheet(sprite, job.scale);
+    const png = encodePng(sheet.width, sheet.height, sheet.data);
+    writeFileSync(out, job.format === 'ico' ? pngToIco(png, sheet.width) : png);
+  }
+  console.log(job.out);
 }
 
 if (failed) process.exit(1);

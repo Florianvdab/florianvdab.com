@@ -51,6 +51,7 @@ const content = {
         id="quest-dialog"
         class="quest-dialog"
         speaker={firstName}
+        portrait="portrait"
         label={`${q.badge} ${q.name}`}
       >
         <p class="quest-title">
@@ -86,7 +87,7 @@ const content = {
       </DialogueBox>
     </div>
     <TabList side="right" locale={locale} />
-    <DialogueBox class="about" speaker={firstName}>
+    <DialogueBox class="about" speaker={firstName} portrait="portrait">
       <p class="greeting">{t.hero.greeting}</p>
       <p class="tagline">{t.tagline}</p>
       {t.about.paragraphs.map((paragraph) => (

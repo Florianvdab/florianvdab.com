@@ -175,3 +175,53 @@ export function encodePng(width, height, rgba) {
     chunk('IEND', new Uint8Array(0)),
   ]);
 }
+
+/**
+ * Wraps a PNG in an ICO container (Vista+ ICOs may embed PNG data directly):
+ * 6-byte header + one 16-byte directory entry + the PNG.
+ * @param {Buffer} png
+ * @param {number} size width and height in pixels (≤ 256)
+ * @returns {Buffer}
+ */
+export function pngToIco(png, size) {
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // type: icon
+  header.writeUInt16LE(1, 4); // image count
+  header.writeUInt8(size % 256, 6); // width (0 = 256)
+  header.writeUInt8(size % 256, 7); // height
+  header.writeUInt16LE(1, 10); // colour planes
+  header.writeUInt16LE(32, 12); // bits per pixel
+  header.writeUInt32LE(png.length, 14);
+  header.writeUInt32LE(22, 18); // image data offset
+  return Buffer.concat([header, png]);
+}
+
+/**
+ * The first frame as an SVG of 1×1 rects (one per horizontal run of equal colour), so it stays
+ * crisp at any size.
+ * @param {Sprite} sprite
+ * @returns {string}
+ */
+export function toSvg(sprite) {
+  const hex = (/** @type {Rgba} */ [r, g, b, a]) =>
+    `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}${a < 255 ? a.toString(16).padStart(2, '0') : ''}`;
+  const rects = [];
+  sprite.frames[0].forEach((row, y) => {
+    for (let x = 0; x < row.length;) {
+      const char = row[x];
+      let end = x + 1;
+      while (end < row.length && row[end] === char) end++;
+      if (char !== TRANSPARENT) {
+        const color = hex(/** @type {Rgba} */ (sprite.palette.get(char)));
+        rects.push(`<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${color}"/>`);
+      }
+      x = end;
+    }
+  });
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sprite.width} ${sprite.height}" shape-rendering="crispEdges">` +
+    rects.join('') +
+    '</svg>\n'
+  );
+}

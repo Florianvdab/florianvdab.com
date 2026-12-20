@@ -1,14 +1,15 @@
 <!doctype html>
-<!-- Source of public/og-image.png (1200×630). Regenerate: see design/README.md -->
+<!-- Source of public/og-image.png (1200×630). Regenerate: see design/README.md.
+     Pixel style: sprites from src/assets/sprites (npm run sprites first), Pixelify Sans + Inter. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <style>
       @font-face {
-        font-family: 'Fraunces';
-        src: url('../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2')
+        font-family: 'Pixelify Sans';
+        src: url('../node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2')
           format('woff2');
-        font-weight: 100 900;
+        font-weight: 700;
       }
       @font-face {
         font-family: 'Inter';
@@ -27,73 +28,108 @@
         overflow: hidden;
       }
       body {
+        position: relative;
         display: flex;
         flex-direction: column;
-        padding: 80px 96px 0;
+        padding: 72px 80px 0;
         background: #f7f1de;
         color: #4e220f;
         font-family: 'Inter', sans-serif;
+        font-variant-ligatures: no-common-ligatures; /* Pixelify's "fl" ligature is hard to read */
+        border: 24px solid transparent;
+        border-image: url('../src/assets/sprites/frame.png') 4 / 24px stretch;
+        image-rendering: pixelated;
       }
       .eyebrow {
-        font-size: 26px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
+        font-family: 'Pixelify Sans', monospace;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
       }
       h1 {
-        margin-top: 20px;
-        font-family: 'Fraunces', serif;
-        font-size: 84px;
-        font-weight: 650;
+        margin-top: 16px;
+        font-family: 'Pixelify Sans', monospace;
+        font-size: 76px;
+        font-weight: 700;
         line-height: 1.05;
-        white-space: nowrap;
-      }
-      .rule {
-        width: 120px;
-        height: 8px;
-        margin: 32px 0;
-        background: #9d6638;
-        border-radius: 4px;
+        text-transform: uppercase;
+        max-width: 640px;
       }
       .tagline {
-        max-width: 900px;
-        font-size: 34px;
+        max-width: 600px;
+        margin-top: 28px;
+        font-size: 30px;
         line-height: 1.35;
       }
       footer {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 18px;
         margin-top: auto;
-        padding-bottom: 56px;
-        font-size: 28px;
-        font-weight: 600;
+        padding-bottom: 48px;
+        font-family: 'Pixelify Sans', monospace;
+        font-size: 30px;
+        font-weight: 700;
       }
-      .monogram {
-        width: 56px;
-        height: 56px;
+      footer img {
+        width: 48px;
+        height: 48px;
       }
-      .band {
-        height: 28px;
-        margin: 0 -96px;
-        background: #b0ba99;
+      .stage {
+        position: absolute;
+        right: 40px;
+        bottom: 0;
+        width: 420px;
+        height: 400px;
+      }
+      .floor {
+        position: absolute;
+        inset: auto -16px 0 -16px;
+        height: 70px;
+        background: repeating-linear-gradient(180deg, #946139 0 5px, #a8744a 5px 30px);
+      }
+      .rug {
+        position: absolute;
+        left: 20px;
+        bottom: 12px;
+        width: 320px;
+        height: 50px;
+        background: url('../src/assets/sprites/rug.png') 0 0 / 100% 100%;
+      }
+      .avatar {
+        position: absolute;
+        left: 50px;
+        bottom: 34px;
+        width: 192px;
+        height: 288px;
+        background: url('../src/assets/sprites/avatar.png') 0 0 / 1152px 288px no-repeat;
+      }
+      .nala {
+        position: absolute;
+        left: 220px;
+        bottom: 26px;
+        width: 170px;
+        height: 130px;
+        background: url('../src/assets/sprites/nala.png') 0 0 / 1020px 130px no-repeat;
       }
     </style>
   </head>
   <body>
-    <p class="eyebrow">Full-stack developer · West Flanders, Belgium</p>
+    <p class="eyebrow">Full-stack developer · West Flanders</p>
     <h1>Florian Vandenabeele</h1>
-    <div class="rule"></div>
     <p class="tagline">
       Java/Spring, Vue/Nuxt and Flutter. Reliable software for government, payments and ERP.
     </p>
     <footer>
-      <svg class="monogram" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="12" fill="#9D6638" />
-        <path d="M22 50V14h24v7H30v8h13v7H30v14z" fill="#F7F1DE" />
-      </svg>
+      <img src="../public/favicon.svg" alt="" />
       florianvdab.com
     </footer>
-    <div class="band"></div>
+    <div class="stage">
+      <div class="floor"></div>
+      <div class="rug"></div>
+      <div class="avatar"></div>
+      <div class="nala"></div>
+    </div>
   </body>
 </html>

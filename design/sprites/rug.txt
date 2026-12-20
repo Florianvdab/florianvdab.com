@@ -1,0 +1,13 @@
+# Rug, 64×10.
+
+---
+..SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..
+S.SssssssssssssssssssssssssssssssssssssssssssssssssssssssssssS.S
+..SssccccccccccccccccccccccccccccccccccccccccccccccccccccccssS..
+S.SsscsssssssssssssssssssssssssssssssssssssssssssssssssssscssS.S
+..SsscssososssososssososssososssososssososssososssosossssscssS..
+S.SsscsssosssssosssssosssssosssssosssssosssssosssssosssssscssS.S
+..SsscsssssssssssssssssssssssssssssssssssssssssssssssssssscssS..
+S.SssccccccccccccccccccccccccccccccccccccccccccccccccccccccssS.S
+..SssssssssssssssssssssssssssssssssssssssssssssssssssssssssssS..
+..SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..
