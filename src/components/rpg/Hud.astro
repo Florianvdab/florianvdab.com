@@ -83,10 +83,10 @@ const nextLevel = `${t.rpg.nextLevel} ${formatMonths(level.monthsToNext, locale)
         href={homePath(other)}
         hreflang={htmlLang[other]}
         lang={htmlLang[other]}
-        aria-label={t.switchTo.title}
         title={t.switchTo.title}
       >
         {t.switchTo.label}
+        <span class="visually-hidden">: {t.switchTo.title}</span>
       </a>
     </div>
   </div>

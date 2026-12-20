@@ -1,14 +1,17 @@
 # florianvdab.com
 
-Personal portfolio site for Florian Vandenabeele. Static Astro site, served by nginx in Docker
+Personal portfolio site for Florian Vandenabeele, styled as a pixel-art RPG character screen. Static Astro site, served by nginx in Docker
 on the home server `athena`, public via the host's Cloudflare Tunnel.
-The full roadmap and phase status live in [`docs/PLAN.md`](docs/PLAN.md). Read it before starting work.
+The full roadmap and phase status live in [`docs/PLAN.md`](docs/PLAN.md); the RPG redesign in
+[`docs/RPG-PLAN.md`](docs/RPG-PLAN.md) + [`docs/RPG-DECISIONS.md`](docs/RPG-DECISIONS.md). Read them before starting work.
 
 ## Stack
 
 - Astro 7 (static output), TypeScript strict, content collections with Zod schemas.
 - Plain CSS: tokens + reset in `src/styles/global.css`, scoped `<style>` in components. No Tailwind.
-- Fonts self-hosted via Fontsource (Inter Variable body, Fraunces Variable headings). No external requests.
+- Fonts self-hosted via Fontsource (Inter Variable body, Pixelify Sans headings/menus/buttons). No external requests.
+- Pixel art as code: `design/sprites/*.txt` → `npm run sprites` → `src/assets/sprites/*.png` (+ favicons). Draw at 1×;
+  the scene scales by whole numbers via `--px` (2/3/4 px). No downloaded art; licences go in `design/sprites/CREDITS.md`.
 - Node 24 (`.nvmrc`), managed with fnm on athena.
 
 ## Commands
@@ -43,8 +46,12 @@ docker compose -f compose.dev.yaml --profile dev up -d dev     hot-reload dev se
   `<style>`/`style=""` either: the CSP is `script-src 'self'; style-src 'self'` (hence
   `build.inlineStylesheets: 'never'`; dynamic widths are segmented bars computed at build time).
 - Durations are computed at build time from `start`/`end`, never hard-coded.
-- Components in `src/components/`; `Home.astro` is the whole page for one locale, `Section.astro` wraps each page section (heading + `aria-labelledby`).
-  Shared classes (`.container`, `.wide`, `.button`, `.chips`) live in `global.css`.
+- Components in `src/components/`; `Home.astro` is the whole page for one locale and renders
+  `rpg/CharacterScreen.astro` (header `Hud`, `TabList`s, `Scene`, `DialogueBox`es, one `Panel` per tab with
+  its content in `rpg/panels/`). Tabs/panels are defined once in `rpg/tabs.ts`. Panels are anchored
+  `<section>`s; the script only adds behaviour. Level/XP (`lib/level.ts`) and skill bars (`lib/stats.ts`,
+  months of experience per skill, `match` aliases in `skillGroups`) are computed at build time.
+  Shared classes (`.container`, `.wide`, `.button`, `.chips`, `.frame`, `.pixel`) live in `global.css`.
 - Semantic HTML, visible focus (copper outline), respect `prefers-reduced-motion`. Mobile-first, must work at 360px.
 
 ## Palette and contrast (WCAG AA)

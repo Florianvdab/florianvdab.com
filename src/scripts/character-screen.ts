@@ -124,6 +124,8 @@ function initPanels() {
     });
   }
   for (const tab of tabs) tab.setAttribute('aria-expanded', 'false');
+  // As panels, the bodies scroll on their own: make them reachable for keyboard scrolling.
+  for (const body of $$('.panel-body')) body.tabIndex = 0;
 
   // Any in-page link to a panel (tabs, "Hire me", tracker objectives, …) opens it instead of jumping.
   document.addEventListener('click', (event) => {
@@ -141,6 +143,12 @@ function initPanels() {
   window.addEventListener('hashchange', syncFromHash);
   narrow.addEventListener('change', syncSheetLock);
   syncFromHash();
+  // A #panel URL opens the panel in place; undo the browser's jump to the (formerly in-flow) anchor.
+  if (panels.has(location.hash.slice(1))) {
+    const top = () => window.scrollTo(0, 0);
+    top();
+    window.addEventListener('load', top, { once: true });
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

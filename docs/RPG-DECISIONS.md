@@ -114,3 +114,19 @@ stop and ask. Each one is easy to revisit.
   only barks.
 - **Risk accepted:** `theme.js` sets `html.js` before the module runs. If the module failed to load
   while `theme.js` did, panels would be hidden. Both are same-origin static files, so this is unlikely.
+
+## Phase 5: polish and verification
+
+- **Focus ring:** square 3px copper outline with a 2px gap in the page colour, so it reads on cream,
+  sage, night and copper surfaces alike.
+- **404:** framed "404" with the map icon and Nala, Dutch headline "Je bent van de kaart gewandeld."
+  (translation of the plan's "You wandered off the map"), English below it, the old explanation
+  text kept.
+- **Audit fixes:** the language switch's accessible name now starts with its visible text ("EN:
+  English version"); panel bodies get `tabindex="0"` when they become scrollable panels (axe
+  `scrollable-region-focusable`).
+- **Deep links:** loading `/en/#quests` opens the panel and resets the scroll to the top, instead of
+  the browser jumping past the header to where the anchor used to be.
+- **README screenshot** replaced with the character screen (Stats and Companion open).
+- **Not done:** Lighthouse performance is 98, not 100: LCP ≈ 2.1–2.3 s on the simulated mobile
+  connection and CLS ≈ 0.05 (the Pixelify Sans swap in the header). Both within the plan's ≥ 95.

@@ -4,7 +4,7 @@ Working plan for Claude Code sessions. It revises the original hand-off plan
 with what is actually true on the build/host machine (`athena`). Work phase by
 phase; every phase ends with acceptance criteria that must pass before moving on.
 
-Last revised: 2026-09-29.
+Last revised: 2026-12-20 (phase 7, RPG redesign).
 
 ---
 
@@ -418,6 +418,25 @@ Known cosmetic gap: the image's `revision` label is `unknown` when built from th
 - [ ] Job dates: CV says CCV Lab → 03/2025 and The Beehive from 05/2025; site says 05/2025 and 06/2025.
 - [x] CV typo fixed by Florian and re-copied (2026-09-29).
 - [ ] Check the OG preview with a debugger now that the apex is live.
+
+### Phase 7: RPG redesign _(built 2026-12-20 on branch `rpg-redesign`, not merged)_
+
+The site became a pixel-art RPG character screen. Plan: [`RPG-PLAN.md`](RPG-PLAN.md); every call
+made during the build: [`RPG-DECISIONS.md`](RPG-DECISIONS.md).
+
+- [x] Phase 0: sprite pipeline (`design/sprites/`, `npm run sprites`, tested PNG encoder), Pixelify Sans.
+- [x] Phase 1: character-screen layout without JS, level/XP at build time; old section components removed.
+- [x] Phase 2: content in every panel; skill bars = months of experience (`src/lib/stats.ts`).
+- [x] Phase 3: art (avatar from the photo, Nala, room with day/night, icons, frame, favicon, OG image).
+- [x] Phase 4: sliding panels, keyboard, hash/back, first quest with tracker and reward toast.
+- [x] Phase 5: night theme, pixel focus ring, 404 "You wandered off the map", docs, audits.
+
+**Result (2026-12-20):** Lighthouse mobile `/nl/` and `/en/`: performance 98, accessibility 100,
+best practices 100, SEO 100 (LCP 2.1–2.3 s, CLS ≈ 0.05, TBT 40–110 ms). axe (WCAG 2.2 AA +
+best-practice): 0 violations on 12 runs (both languages, light/dark, 1440/360 px, every panel open,
+404); one "needs review" (contrast on `color-mix()` tab backgrounds, espresso on a sage/cream mix,
+
+> 9:1). Client JS: `theme.js` + one module of 2.4 KB gzipped; no inline scripts or styles.
 
 ---
 

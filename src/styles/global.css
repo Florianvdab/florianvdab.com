@@ -194,10 +194,12 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* Pixel focus ring: square, thick, with a gap in the page colour so it reads on any surface. */
 :focus-visible {
   outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-bg);
+  border-radius: 0;
 }
 
 ::selection {

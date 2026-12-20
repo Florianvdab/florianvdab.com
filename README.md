@@ -8,9 +8,15 @@ full-stack developer in West Flanders, Belgium.
 
 ![Screenshot of florianvdab.com](docs/screenshot.png)
 
-A single-page static site: resume timeline, projects, and an offer for freelance static websites.
-It ships **zero client-side JavaScript**, scores 100 on Lighthouse (mobile), and runs as a ~13 MB
-non-root nginx container on a home server, published through a Cloudflare Tunnel.
+A single-page static site styled as a pixel-art **RPG character screen**: Florian's avatar (and his
+dog Nala) in a little room, with menu tabs on both sides that slide out panels for stats, quest log
+(experience), trophies (projects), inventory (tools), companion, side quests (hobbies) and the guild
+(freelance + contact). A first-visit "quest" points recruiters to the CV.
+
+It's still a plain document underneath: without JavaScript every panel is a normal section, so the
+whole CV is readable, indexable and screen-reader friendly. The only scripts are a theme toggle and
+one small bundled module (~2.4 KB gzipped). It scores 98–100 on Lighthouse (mobile) and runs as a
+~13 MB non-root nginx container on a home server, published through a Cloudflare Tunnel.
 
 ## Tech stack
 
@@ -19,7 +25,8 @@ non-root nginx container on a home server, published through a Cloudflare Tunnel
 | Framework | [Astro](https://astro.build) (static output), TypeScript strict                               |
 | Content   | Astro content collections: JSON and Markdown, validated with Zod at build time                |
 | Styling   | Plain CSS with custom properties, scoped component styles. No framework                       |
-| Fonts     | Inter and Fraunces, self-hosted via Fontsource (no third-party requests)                      |
+| Pixel art | Sprites drawn as text grids, rendered to PNG by a dependency-free Node script                 |
+| Fonts     | Pixelify Sans (headings, menus) and Inter (text), self-hosted via Fontsource                  |
 | Tests     | Vitest, `astro check`, Prettier                                                               |
 | Serving   | `nginx-unprivileged` (alpine-slim) with a strict CSP and long-lived caching for hashed assets |
 | CI        | GitHub Actions: checks, tests, build, Docker build + smoke test                               |
@@ -47,6 +54,7 @@ npm run dev          # http://localhost:4321
 | `npm run check`   | Type-check `.astro` and `.ts` files                    |
 | `npm test`        | Run unit tests (Vitest)                                |
 | `npm run format`  | Format everything with Prettier (`format:check` in CI) |
+| `npm run sprites` | Render `design/sprites/*.txt` to PNG                   |
 
 ## Editing content
 
@@ -87,6 +95,23 @@ order: 5
 ```
 
 Social preview and icons are rendered from sources in [`design/`](design/README.md).
+
+## Pixel art
+
+Every sprite (avatar, Nala, furniture, icons, the panel frame, the favicon) is a text file in
+`design/sprites/`: palette lines, then one character per pixel, `---` between animation frames.
+
+```text
+o #9d6638          # a palette entry: one character, one colour
+---
+..oo..             # "." is transparent
+.oOOo.
+```
+
+`npm run sprites` turns them into PNG sprite sheets in `src/assets/sprites/` (and the favicons in
+`public/`). The scene scales them by whole numbers only (2×, 3× or 4×, `image-rendering: pixelated`),
+so pixels stay sharp. The skill bars are computed: months of work experience per skill, from the
+experience files.
 
 ## Running with Docker
 
@@ -138,18 +163,20 @@ which are computed at build time.
 ```
 .github/workflows/ci.yml   checks, tests, build, Docker smoke test
 deploy/                    example production compose file
-design/                    sources + render script for og-image and icons
+design/                    og-image source; sprites/ = pixel art as text + the PNG renderer
 docker/                    nginx server config and security headers
-docs/PLAN.md               roadmap and decisions
+docs/                      PLAN.md (roadmap), RPG-PLAN.md + RPG-DECISIONS.md (the redesign)
 public/                    favicons, og-image, robots.txt (copied as-is)
 src/
-  components/              page sections (Hero, Experience, ProjectCard, …)
+  assets/sprites/          rendered pixel art (from design/sprites)
+  components/rpg/          the character screen: header, tabs, scene, panels, dialogue, quest
   content/                 experience (JSON) and projects (Markdown), text in { en, nl }
   content.config.ts        Zod schemas
   data/site.ts             name, email, links, CV
   i18n/                    locales and all interface text (ui.ts)
   layouts/Base.astro       <head>: SEO, Open Graph, icons
-  lib/duration.ts          date formatting + tests
+  lib/                     durations, level/XP, skill stats (+ tests)
+  scripts/                 the one client module (panels, keyboard, first quest)
   pages/                   /nl/, /en/, the bilingual 404 and a dev-only fallback for /
   styles/global.css        design tokens, reset, shared classes
 ```

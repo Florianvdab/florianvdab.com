@@ -1,5 +1,6 @@
 ---
 // One 404 for every URL (nginx serves it), so it speaks both languages: Dutch first, as the default.
+import PixelIcon from '../components/rpg/PixelIcon.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 ---
@@ -14,18 +15,23 @@ import { site } from '../data/site';
     <a class="wordmark" href="/">
       {site.name}
     </a>
-    <p class="code" aria-hidden="true">
-      404
-    </p>
-    <h1>Deze pagina bestaat niet.</h1>
+    <div class="lost frame" aria-hidden="true">
+      <PixelIcon name="map" scale={4} />
+      <span class="code">404</span>
+      <div class="nala"></div>
+    </div>
+    <h1>Je bent van de kaart gewandeld.</h1>
     <p>
-      Misschien is ze verhuisd, of zit er een typfout in de link. Alles wat de moeite waard is, vind
-      je op de homepagina.
+      Deze pagina bestaat niet. Misschien is ze verhuisd, of zit er een typfout in de link. Alles
+      wat de moeite waard is, vind je op de homepagina.
     </p>
-    <p lang="en">
-      This page doesn't exist. It may have moved, or the link has a typo. Everything worth seeing is
-      on the home page.
-    </p>
+    <div lang="en" class="english">
+      <p class="h1-like">You wandered off the map.</p>
+      <p>
+        This page doesn't exist. It may have moved, or the link has a typo. Everything worth seeing
+        is on the home page.
+      </p>
+    </div>
     <div class="actions">
       <a class="button" href="/nl/">
         Naar de homepagina
@@ -52,6 +58,43 @@ import { site } from '../data/site';
     font-size: var(--step-1);
     font-weight: 700;
     text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .lost {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-surface);
+  }
+
+  .code {
+    font-family: var(--font-heading);
+    font-size: clamp(4rem, 3rem + 6vw, 7rem);
+    font-weight: 700;
+    line-height: 0.9;
+    color: var(--color-accent);
+  }
+
+  /* Nala, sniffing around: first frame of her sprite sheet at 3×. */
+  .nala {
+    width: calc(34 * 3px);
+    height: calc(26 * 3px);
+    background: url('../assets/sprites/nala.png') 0 0 / calc(34 * 6 * 3px) 100% no-repeat;
+    image-rendering: pixelated;
+  }
+
+  .english {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .h1-like {
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1.15;
   }
 
   .actions {
@@ -60,11 +103,9 @@ import { site } from '../data/site';
     gap: var(--space-s);
   }
 
-  .code {
-    font-family: var(--font-heading);
-    font-size: clamp(5rem, 3rem + 10vw, 9rem);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--color-accent);
+  @media (max-width: 29.99rem) {
+    .nala {
+      display: none;
+    }
   }
 </style>
