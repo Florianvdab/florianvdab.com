@@ -12,6 +12,7 @@ import Hud from './Hud.astro';
 import Panel from './Panel.astro';
 import QuestTracker from './QuestTracker.astro';
 import Scene from './Scene.astro';
+import TitleScreen from './TitleScreen.astro';
 import { tabs } from './tabs';
 import Companion from './panels/Companion.astro';
 import Recruit from './panels/Recruit.astro';
@@ -122,6 +123,7 @@ const subtitles: Record<keyof typeof content, string> = {
     })}
   </div>
 </main>
+<TitleScreen locale={locale} />
 <div class="toast-region" aria-live="polite">
   <div class="toast chrome" data-toast hidden>
     <span class="sparkle" aria-hidden="true"></span>

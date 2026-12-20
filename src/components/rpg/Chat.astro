@@ -26,10 +26,22 @@ type Choice =
   | { label: string; goto: string; primary?: boolean }
   | { label: string; href: string; view?: string; primary?: boolean };
 
-const nodes: { id: string; lines: string[]; choices: Choice[] }[] = [
+/** A line, optionally with a spotlight on part of the screen (a CSS selector) for the tutorial. */
+type Line = string | { text: string; spot: string };
+
+const tut = c.tutorial;
+const nodes: { id: string; lines: Line[]; choices: Choice[] }[] = [
   {
+    // First visit, after the title screen: who this is, then a tour of the screen.
     id: 'welcome',
-    lines: [t.hero.greeting, ...c.welcome],
+    lines: [
+      t.hero.greeting,
+      c.welcome,
+      { text: tut.hotbar, spot: '.hotbar' },
+      { text: tut.room, spot: '.spot-quest-board' },
+      { text: tut.tray, spot: '.tray' },
+      tut.fun,
+    ],
     choices: [
       { label: c.play, goto: 'play', primary: true },
       { label: t.view.classic, href: cvPath(locale), view: 'classic' },
@@ -103,6 +115,9 @@ const tailRects = tail.flatMap((row, y) =>
       <span aria-hidden="true">▼</span>
       <span class="visually-hidden">{c.next}</span>
     </button>
+    <button type="button" class="bubble-skip" data-bubble-skip hidden>
+      {t.rpg.boot.skip}
+    </button>
     <button type="button" class="bubble-close" data-bubble-close title={t.rpg.close}>
       <span aria-hidden="true">✕</span>
       <span class="visually-hidden">{t.rpg.close}</span>
@@ -122,12 +137,14 @@ const tailRects = tail.flatMap((row, y) =>
   </svg>
 </div>
 
+<div class="spotlight" data-spotlight hidden></div>
+
 <div class="chat-script" hidden>
   {nodes.map((node) => (
     <div data-node={node.id}>
-      {node.lines.map((line) => (
-        <p>{line}</p>
-      ))}
+      {node.lines.map((line) =>
+        typeof line === 'string' ? <p>{line}</p> : <p data-spot={line.spot}>{line.text}</p>,
+      )}
       <div data-choices>
         {node.choices.map((choice) =>
           'goto' in choice ? (
@@ -352,9 +369,9 @@ const tailRects = tail.flatMap((row, y) =>
       margin: 0;
       top: auto;
       bottom: calc(100% - var(--cy) + 13 * var(--px));
-      left: calc(50% - 64 * var(--px));
+      left: calc(50% - 48 * var(--px));
       right: auto;
-      width: calc(128 * var(--px));
+      width: calc(96 * var(--px)); /* clear of the bookshelf and the rack */
     }
 
     .bubble-text {
@@ -364,9 +381,81 @@ const tailRects = tail.flatMap((row, y) =>
     .bubble-tail {
       top: 100%;
       bottom: auto;
-      left: calc(64 * var(--px) - 5 * var(--b)); /* tip over his head (art x 80) */
+      left: calc(48 * var(--px) - 5 * var(--b)); /* tip over his head (art x 80) */
       margin: 0;
       scale: 1 1;
+    }
+  }
+
+  /* Tutorial: Skip, the spotlight, and the bubble above the dim layer. */
+  .bubble-skip {
+    position: absolute;
+    top: -0.85rem;
+    right: 2.75rem;
+    padding: 0 0.5rem;
+    background: var(--paper);
+    color: var(--ink);
+    border: 0;
+    box-shadow:
+      0 -2px 0 var(--ink),
+      0 2px 0 var(--ink),
+      -2px 0 0 var(--ink),
+      2px 0 0 var(--ink);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .bubble-skip[hidden] {
+    display: none;
+  }
+
+  .bubble-skip:hover,
+  .bubble-skip:focus-visible {
+    background: var(--gold);
+  }
+
+  .spotlight {
+    position: fixed;
+    z-index: 90;
+    box-shadow:
+      0 0 0 4px #f2c94c,
+      0 0 0 8px #26140b,
+      0 0 0 200vmax rgb(18 10 5 / 0.62);
+    pointer-events: none;
+    animation: spot-pulse 1.2s steps(2, jump-none) infinite;
+  }
+
+  .spotlight[hidden] {
+    display: none;
+  }
+
+  @keyframes spot-pulse {
+    50% {
+      box-shadow:
+        0 0 0 6px #fbe49a,
+        0 0 0 10px #26140b,
+        0 0 0 200vmax rgb(18 10 5 / 0.62);
+    }
+  }
+
+  :global(html.tutorial) .bubble {
+    z-index: 95;
+  }
+
+  /* Phones: during the tour the bubble stays at the bottom of the screen while the page scrolls
+     to what the spotlight shows. */
+  @media not ((min-width: 48rem) and (min-height: 34rem)) {
+    :global(html.tutorial) .bubble {
+      position: fixed;
+      inset: auto 0.75rem 0.75rem;
+      margin: 0;
+    }
+
+    :global(html.tutorial) .bubble-tail {
+      display: none;
     }
   }
 

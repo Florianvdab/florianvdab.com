@@ -216,12 +216,18 @@ const en = {
       sports: 'Get into sports',
       sportsStatus: 'Status: not started',
     },
+    // Title screen on the first visit (rpg/TitleScreen.astro).
+    boot: { start: 'Start', hint: 'or press Enter', skip: 'Skip tutorial' },
     // Speech-bubble conversations (rpg/Chat.astro). Answers reuse the about/tagline/freelance copy.
     chat: {
-      welcome: [
-        'This is my CV, as a little game.',
-        'Click around the room to get to know me: the bookshelf, the monitor, the server rack… or me!',
-      ],
+      welcome: 'This is my CV, as a little game.',
+      // The first-visit tutorial (a spotlight on each part of the screen).
+      tutorial: {
+        hotbar: 'Everything about me is in this bar. The number keys 1–7 work too.',
+        room: 'Or click things in the room: my quest log hangs on the wall, my trophies stand on the shelf.',
+        tray: 'In a hurry? My CV and contact details are always up here.',
+        fun: 'Have fun!',
+      },
       play: "Let's play",
       ask: 'What would you like to know?',
       topics: {
@@ -465,11 +471,15 @@ const nl = {
       sports: 'Begin met sporten',
       sportsStatus: 'Status: nog niet gestart',
     },
+    boot: { start: 'Start', hint: 'of druk op Enter', skip: 'Tutorial overslaan' },
     chat: {
-      welcome: [
-        'Dit is mijn cv, als een klein spel.',
-        'Klik rond in de kamer om me te leren kennen: de boekenkast, de monitor, het serverrack… of mij!',
-      ],
+      welcome: 'Dit is mijn cv, als een klein spel.',
+      tutorial: {
+        hotbar: 'Alles over mij zit in deze balk. De cijfertoetsen 1–7 werken ook.',
+        room: 'Of klik op dingen in de kamer: mijn questlog hangt aan de muur, mijn trofeeën staan op de plank.',
+        tray: 'Haast? Mijn cv en contactgegevens staan altijd hierboven.',
+        fun: 'Veel plezier!',
+      },
       play: 'Spelen',
       ask: 'Wat wil je weten?',
       topics: {

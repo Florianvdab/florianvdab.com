@@ -5,6 +5,8 @@
 //   script in /_astro/ then makes them work).
 // - Game or classic site: a visitor who chose the classic site (a [data-view] link) gets it again
 //   when they come back to the home page, unless the URL points into the game (#panel).
+// - First visit to the game: marks <html class="boot"> so the title screen shows from the first
+//   paint (the module script starts the game from there).
 // - Closes a popover menu when a link inside it is followed (the classic site's phone menu).
 // Choices live in localStorage only after a click; they are never sent anywhere.
 (function () {
@@ -38,6 +40,21 @@
     /^\/(en|nl)\/$/.test(location.pathname)
   ) {
     location.replace(location.pathname + 'cv/');
+  }
+
+  // First visit to the game's home page (no quest state yet, no #panel link): the title screen.
+  if (
+    root.classList.contains('game') &&
+    /^\/(en|nl)\/$/.test(location.pathname) &&
+    !location.hash
+  ) {
+    var quest = null;
+    try {
+      quest = JSON.parse(load('rpg-quest') || 'null');
+    } catch (e) {
+      quest = null;
+    }
+    if (!quest || !quest.dismissed) root.classList.add('boot');
   }
 
   function current() {

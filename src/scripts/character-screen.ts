@@ -197,6 +197,7 @@ function initKeyboard() {
 
   document.addEventListener('keydown', (event) => {
     const target = event.target as Element;
+    if (root.classList.contains('boot')) return; // the title screen is up
     if (event.key === 'Escape') {
       if (current) closePanel();
       else closeBubble();
@@ -245,10 +246,13 @@ const tracker = $('[data-tracker]');
 const trackerList = $('#tracker-list');
 const trackerToggle = $<HTMLButtonElement>('[data-tracker-toggle]');
 const toast = $('[data-toast]');
+const skipButton = $<HTMLButtonElement>('[data-bubble-skip]');
+const spotlight = $('[data-spotlight]');
 let node: HTMLElement | null = null;
-let lines: string[] = [];
+let lines: HTMLElement[] = [];
 let line = 0;
 let finishTyping: (() => void) | null = null;
+let spotted: string | undefined;
 
 /** Starts a conversation node ("welcome", "talk", "who", …). */
 function talkAbout(id: string, { focus = true } = {}) {
@@ -256,10 +260,42 @@ function talkAbout(id: string, { focus = true } = {}) {
   if (!bubble || !next) return;
   if (current) closePanel({ updateHash: true });
   node = next;
-  lines = $$('p', next).map((p) => p.textContent ?? '');
+  lines = $$('p', next);
   bubble.hidden = false;
   bubble.dataset.node = id;
+  // The welcome is the tutorial: a Skip button and a spotlight on the parts of the screen.
+  const tour = id === 'welcome';
+  root.classList.toggle('tutorial', tour);
+  if (skipButton) skipButton.hidden = !tour;
   showLine(0, focus);
+}
+
+/**
+ * Tutorial spotlight: a gold-framed hole in a dim layer over `selector` (scrolled into view on
+ * phones). The room step also shows every clickable thing's name. Off without a selector.
+ */
+function spot(selector?: string) {
+  spotted = selector;
+  root.classList.toggle('show-spots', selector === '.spot-quest-board');
+  const target = selector ? $(selector) : null;
+  if (!spotlight) return;
+  if (!target) {
+    spotlight.hidden = true;
+    return;
+  }
+  // Only scroll when it's off-screen (phones): on the game screen nothing may move.
+  let box = target.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > window.innerHeight) {
+    target.scrollIntoView({ block: 'center', inline: 'nearest' });
+    box = target.getBoundingClientRect();
+  }
+  const pad = 10;
+  // CSSOM, not a style attribute: allowed under the CSP.
+  spotlight.style.left = `${box.left - pad}px`;
+  spotlight.style.top = `${box.top - pad}px`;
+  spotlight.style.width = `${box.width + 2 * pad}px`;
+  spotlight.style.height = `${box.height + 2 * pad}px`;
+  spotlight.hidden = false;
 }
 
 function showLine(index: number, focus: boolean) {
@@ -267,7 +303,8 @@ function showLine(index: number, focus: boolean) {
   const last = index === lines.length - 1;
   choices?.replaceChildren();
   if (nextButton) nextButton.hidden = last;
-  type(lines[index] ?? '', () => {
+  spot(lines[index]?.dataset.spot);
+  type(lines[index]?.textContent ?? '', () => {
     if (!last || !node) return;
     choices?.replaceChildren(...$$('[data-choices] > *', node).map((c) => c.cloneNode(true)));
     if (focus) $('.choice', choices!)?.focus();
@@ -286,6 +323,8 @@ function closeBubble() {
   const hadFocus = bubble.contains(document.activeElement);
   finishTyping?.();
   bubble.hidden = true;
+  root.classList.remove('tutorial');
+  spot();
   if (bubble.dataset.node === 'welcome') {
     state.dismissed = true;
     saveState();
@@ -382,6 +421,8 @@ function initDialogs() {
     if (!(event.target as Element).closest('.choice, [data-bubble-close]')) advance();
   });
   $('[data-bubble-close]')?.addEventListener('click', closeBubble);
+  skipButton?.addEventListener('click', closeBubble);
+  window.addEventListener('resize', () => spotted && spot(spotted));
   choices?.addEventListener('click', (event) => {
     const choice = (event.target as Element).closest<HTMLElement>('[data-goto]');
     if (!choice) return; // links: #panel opens a window (closes the bubble), others navigate
@@ -427,7 +468,43 @@ function initDialogs() {
   }
   renderQuest();
   // First visit: Florian says hello (without taking focus from wherever the visitor is).
-  if (!state.dismissed && !current) talkAbout('welcome', { focus: false });
+  if (root.classList.contains('boot')) initBoot();
+  else if (!state.dismissed && !current) talkAbout('welcome', { focus: false });
+}
+
+/**
+ * The title screen (rpg/TitleScreen.astro; public/theme.js set html.boot before the first paint).
+ * The rest of the page is inert until Start (or Enter); then the title slides away and the
+ * tutorial begins.
+ */
+function initBoot() {
+  const behind = [$('.hud'), $('main')].filter((e): e is HTMLElement => !!e);
+  const start = $<HTMLButtonElement>('[data-boot-start]');
+  for (const e of behind) e.inert = true;
+  start?.focus();
+  let started = false;
+  const go = () => {
+    if (started) return;
+    started = true;
+    document.removeEventListener('keydown', onKey);
+    for (const e of behind) e.inert = false;
+    root.classList.add('boot-out');
+    window.setTimeout(
+      () => {
+        root.classList.remove('boot', 'boot-out');
+        talkAbout('welcome');
+      },
+      reducedMotion.matches ? 0 : 450,
+    );
+  };
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' && !(event.target as Element).closest('a')) {
+      event.preventDefault();
+      go();
+    }
+  };
+  start?.addEventListener('click', go);
+  document.addEventListener('keydown', onKey);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -475,5 +552,6 @@ initPanels();
 initKeyboard();
 initDialogs();
 initEasterEgg();
+root.classList.add('ready');
 
 export {};

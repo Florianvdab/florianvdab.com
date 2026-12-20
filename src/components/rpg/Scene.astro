@@ -586,7 +586,7 @@ const spots = [
     color: #26140b;
     border: var(--px) solid #26140b;
     font-family: var(--font-heading);
-    font-size: max(0.8rem, calc(5 * var(--px)));
+    font-size: max(0.75rem, calc(3.4 * var(--px)));
     font-weight: 700;
     line-height: 1.2;
     white-space: nowrap;
@@ -599,6 +599,35 @@ const spots = [
     translate: none;
   }
 
+  /* Where each name goes, so no two collide and none is cut off by the room's top edge (phones)
+     or covered by the tutorial's bubble: tall furniture inside its top, the quest board and the
+     monitor below, the rest above. */
+  .spot-bookshelf .spot-label,
+  .spot-rack .spot-label {
+    top: calc(3 * var(--px));
+    bottom: auto;
+  }
+
+  .spot-monitor .spot-label {
+    top: calc(100% + var(--px));
+    bottom: auto;
+  }
+
+  .spot-controller .spot-label {
+    top: calc(100% + var(--px));
+    bottom: auto;
+    left: 0;
+    translate: none;
+  }
+
+  /* Phones: the room's top edge is the scene's, so the quest board's name goes inside it. */
+  @media not ((min-width: 48rem) and (min-height: 34rem)) {
+    .spot-quest-board .spot-label {
+      top: calc(2 * var(--px));
+      bottom: auto;
+    }
+  }
+
   .spot-bookshelf .spot-label,
   .spot-trophy-shelf .spot-label {
     left: 0;
@@ -606,6 +635,17 @@ const spots = [
   }
 
   .spot:hover .spot-label {
+    display: block;
+  }
+
+  /* Tutorial, room step: every clickable thing shows its name and a gold outline. */
+  :global(html.show-spots) .spot {
+    outline: var(--px) dashed #f2c94c;
+    outline-offset: 0;
+    background: rgb(242 201 76 / 0.18);
+  }
+
+  :global(html.show-spots) .spot-label {
     display: block;
   }
 
